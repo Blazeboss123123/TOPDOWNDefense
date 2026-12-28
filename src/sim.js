@@ -17,7 +17,7 @@ const U=[
  {k:'ring',n:'Ring',role:'Boosts nearby allies: 20% faster and stronger',hp:270,dmg:12,cd:1.1,rng:11,sp:4.4,r:0.8,f:2,cost:8,kind:'shot',pv:22,aura:7,gives:.2},
  {k:'needle',n:'Needle',role:'Long-range precision unit. One heavy shot at a time',hp:46,dmg:78,cd:1.75,rng:36,sp:3,r:0.86,f:2,cost:5,kind:'snipe'},
  {k:'octagon',n:'Octagon',role:'Heavy defensive fortress. Very slow, very hard to kill',hp:1200,dmg:36,cd:1.1,rng:1.9,sp:1.8,r:1.2,f:3,cost:30,kind:'melee'},
- {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:170,dmg:84,cd:3.4,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
+ {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:170,dmg:76,cd:3.4,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
  {k:'king',n:'King',role:'Double-click a circle to crown him. Nearby troops are 30% faster and stronger',hp:1500,dmg:40,cd:.8,rng:2,sp:3.8,r:1.02,f:3,cost:40,kind:'arc',aoe:3,aura:10,gives:.3},
 ];
 // one loop: each troop counters the next. Hits on the troop you counter do x times the damage, hits back are weakened.
@@ -36,6 +36,14 @@ const MAPS=[
  {n:'High ground',d(p){p.blob(T.HILL,40,36,9);p.river(50,1.5,2.4,[24,58,102,136],7);p.blob(T.WOODS,80,28,5)}},
  {n:'Causeway',d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4)}},
  {n:'Old forest',d(p){for(const q of[[18,48],[44,42],[66,52],[30,24],[80,38]])p.blob(T.WOODS,q[0],q[1],7)}},
+ {n:'Two rivers',d(p){p.river(37,1.5,2,[20,56,104,140],7);p.blob(T.WOODS,80,50,6)}},
+ {n:'One bridge',d(p){p.river(50,0,3.5,[80],10);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
+ {n:'Big lake',d(p){p.blob(T.WATER,80,50,12);p.blob(T.HILL,28,46,7)}},
+ {n:'Twin peaks',d(p){p.blob(T.HILL,44,50,11);p.blob(T.WOODS,80,44,5);p.blob(T.WOODS,12,30,6)}},
+ {n:'Three lanes',d(p){for(let y=34;y<=50;y+=6){p.blob(T.WATER,54,y,4.5);p.blob(T.WATER,106,y,4.5)}}},
+ {n:'Islands',d(p){for(const q of[[24,50],[52,40],[80,50],[108,38],[136,46]])p.blob(T.WATER,q[0],q[1],4.5)}},
+ {n:'Hill forest',d(p){p.blob(T.HILL,80,50,17);p.blob(T.WOODS,80,50,8);p.blob(T.WATER,16,42,6)}},
+ {n:'Marsh',d(p){for(const q of[[20,34],[42,48],[66,36],[88,46],[112,34],[134,48]]){p.blob(T.WATER,q[0],q[1],3);p.blob(T.WOODS,q[0]+9,q[1]-4,3.5)}}},
 ];
 function makeMap(id,seed=1){
   const R=rng(seed*7919+id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{g[y*W+x]=t;g[(H-1-y)*W+W-1-x]=t};
@@ -83,7 +91,7 @@ class Sim{
     this.ter=ter;this.blk=shore(ter);this.R=rng(seed);this.time=0;this.tick=0;this.cx=COUNTERS;
     this.m=[0,1].map(k=>U.map((_,t)=>({hp:1,dmg:1,sp:1,rng:1,cd:1,aura:1,boost:1,...(opt.mods&&opt.mods[k]&&opt.mods[k][t])})));
     for(const f of['x','y','a','hp','mx','cd','fl','kick','boost','bv','run','px','py','sx','sy','pr'])this[f]=F();
-    this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
+    this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.hot=new Uint8Array(n);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
     this.cnt=[0,0];this.kills=[0,0];this.worth=[0,0];this.groups=[];const by=new Map();
     for(let i=0;i<n;i++){const u=units[i];this.t[i]=u.t;this.team[i]=u.team;this.x[i]=this.px[i]=u.x;this.y[i]=this.py[i]=u.y;
       this.a[i]=u.team?-Math.PI/2:Math.PI/2;this.hp[i]=this.mx[i]=U[u.t].hp*this.m[u.team][u.t].hp;this.cd[i]=this.R()*.8;this.cnt[u.team]++;
@@ -169,6 +177,7 @@ class Sim{
       // follow the route map when far from a target, or when water or rough ground lies ahead
       if(st[i]==FREE&&(j<0||((mx||my)&&(d>5||this.dist[k][cell]>d*1.5+3)))||st[i]==DETOUR){const D=st[i]==DETOUR?this.groups[this.g[i]].D:this.dist[k],cx=Math.min(W-1,x[i]|0),cy=Math.min(H-1,y[i]|0);let b=D[cell],bx=0,by=0;
         for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const nx=cx+p,ny=cy+q;if((p||q)&&nx>=0&&ny>=0&&nx<W&&ny<H){const v=D[ny*W+nx]+(p&&q?.41:0);if(v<b){b=v;bx=p;by=q}}}
+        const e=cx<W-1?D[cell+1]:1e9,w=cx?D[cell-1]:1e9,s=cy<H-1?D[cell+W]:1e9,o=cy?D[cell-W]:1e9;if(e<1e8&&w<1e8&&s<1e8&&o<1e8&&(e!=w||s!=o)){bx=w-e;by=o-s}
         if(bx||by){const l=hy(bx,by);mx=bx/l;my=by/l;if(j<0||!inReach){fx=mx;fy=my}}}
       if(u.charge){if(st[i]!=HOLD&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
       // keep apart, heavier pieces shove lighter ones
@@ -176,14 +185,21 @@ class Sim{
       for(let s=0;s<2;s++){const h=this.head[s],l=this.list[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m==i)continue;
         const dx=x[i]-x[m],dy=y[i]-y[m],rr=(u.r+U[t[m]].r)*.98,dd=dx*dx+dy*dy;if(dd<rr*rr){const L=Math.sqrt(dd)||.01,a1=u.r*u.r,a2=U[t[m]].r*U[t[m]].r,o=(rr-L)*a2/(a1+a2);ox+=dd?dx/L*o:.05;oy+=dd?dy/L*o:(i&1?.05:-.05)}}}
       // squeezed troops stop pressing forward, so a crowd packs side by side instead of piling up
-      let ol=hy(ox,oy);if(ol>.04){const dot=mx*ox+my*oy;if(dot<0){const q=Math.max(0,1-ol*6);mx*=q;my*=q}}if(ol>.5){ox*=.5/ol;oy*=.5/ol}
-      this.go(i,x[i]+mx*sp*dt+ox*.8,y[i]+my*sp*dt+oy*.8);
+      let ol=hy(ox,oy);if(ol>.04){const dot=mx*ox+my*oy;if(dot<0){const q=Math.max(0,1-ol*6);mx*=q;my*=q}}
+      if(mx||my)this.go(i,x[i]+mx*sp*dt,y[i]+my*sp*dt);
       if(fx||fy){let da=Math.atan2(fy,fx)-a[i];da=Math.atan2(Math.sin(da),Math.cos(da));a[i]+=da*Math.min(1,dt*9)} // facing is only for show
     }
-    this.shots(dt);
+    this.apart();this.shots(dt);
     if(!this.cnt[0]||!this.cnt[1])this.over=this.cnt[0]?0:this.cnt[1]?1:2;
     else if(this.time>300)this.over=this.cnt[0]*this.start[1]>=this.cnt[1]*this.start[0]?0:1;
   }
+  // push overlapping troops apart, a few passes so a packed crowd settles; big ones shove small ones
+  apart(){const{n,hp,x,y,t}=this,H0=this.head,LL=this.list;
+    const hot=this.hot;hot.fill(1);for(let it=1;it<8;it++)for(let i=0;i<n;i++){if(hp[i]<=0||hot[i]<it)continue;const ri=U[t[i]].r,qr=ri+1.5,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
+      for(let s=0;s<2;s++){const h=H0[s],l=LL[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m<=i||hp[m]<=0)continue;
+        const dx=x[i]-x[m],dy=y[i]-y[m],rm=U[t[m]].r,rr=ri+rm+.05,dd=dx*dx+dy*dy;if(dd>=rr*rr)continue;
+        const L=Math.sqrt(dd),ux=L>.001?dx/L:(i&1?1:-1),uy=L>.001?dy/L:.3,o=Math.min(.4,(rr-L)*.9),a=ri*ri,b=rm*rm,wi=b/(a+b);if(rr-L>.08)hot[i]=hot[m]=it+1;
+        this.go(i,x[i]+ux*o*wi,y[i]+uy*o*wi);this.go(m,x[m]-ux*o*(1-wi),y[m]-uy*o*(1-wi))}}}}
   attack(i,j,u,d,dx,dy,mul){const{x,y}=this,k=this.team[i],by=this.t[i];let dm=u.dmg*mul;
     this.cd[i]=u.cd*(.9+this.R()*.2);this.kick[i]=1;
     if(u.kind=='melee'){if(u.charge&&this.run[i]>.45){dm*=1+3*this.run[i];this.ev.push({e:'crash',x:x[j],y:y[j],team:k})}if(u.charge)this.run[i]=0;this.hit(j,dm,by);this.ev.push({e:'hit',x:(x[i]+x[j])/2,y:(y[i]+y[j])/2})}

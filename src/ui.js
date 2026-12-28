@@ -104,6 +104,8 @@ const keys={};addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tag
   if(mode=='plan'){const m={b:'paint',r:'fill',e:'erase',q:'select'}[k];if(m)setTool(m);if(k=='['||k==']'){size=clamp(size+(k==']'?1:-1),1,12);$('#size').value=size}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==' ')space=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;space=false});
 // ---- menu bar ----
+// shrink the menu a little on narrower screens rather than wrap it
+const scale=()=>{const w=innerWidth;document.documentElement.style.setProperty('--z',w<880?1:Math.min(S.big?1.22:1,(w-24)/1190))};
 const css=k=>PALS[S.pal][1][k],mk=(k,col)=>{const c=document.createElement('canvas');icon(c,k,col);return c};
 for(let t=0;t<10;t++){const b=document.createElement('button');b.className='key troop';b.dataset.t=t;b.setAttribute('aria-label',U[t].n);b.append(mk(U[t].k,'#fff'),document.createElement('span'));b.onclick=()=>{ut=t;if(tool!='fill')tool='paint';pasting=arm=false;sel.clear();sync()};$('#troops').append(b)}
 $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));$('#size').oninput=e=>{size=+e.target.value};
@@ -124,7 +126,7 @@ function sync(){const plan=mode=='plan',N=net.on;$('#bar').hidden=!plan;$('#bar2
   $('#lvl').textContent=N?`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:'Level '+S.level;
   if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,n[t]));b.classList.toggle('out',n[t]<=0)});
     const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=N?net.budget:en;$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
-    const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready (friend is)':'Ready'):'Fight';
+    const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
     if(sel.size){const h=new Set(list().map(u=>u.o?u.o.h:0)),v=h.size==1?[...h][0]:null;$('#seln').textContent=fmt(sel.size)+' selected';$('#waitv').textContent=v==null?'mixed':waitTxt(v);if(v!=null)$('#wait').value=Math.max(0,WAITS.indexOf(v));$('#noord').disabled=!list().some(u=>u.o)}}
   else['#fhold','#fsend','#fgo'].forEach(q=>$(q).disabled=!sel.size||mode!='fight');
   tally()}
@@ -135,7 +137,7 @@ $$('[data-close]').forEach(b=>b.onclick=()=>{closeAll();sync()});
 $('#menu').onclick=()=>{menuText();show('#v-menu')};const menuText=()=>{$('#m-snd').textContent='Sound: '+(S.mute?'off':'on');$('#m-col').textContent='Colours: '+PALS[S.pal][0];$('#m-big').textContent='Menu size: '+(S.big?'large':'normal');$('#m-reset').hidden=net.on};
 $('#m-snd').onclick=()=>{S.mute=!S.mute;menuText();save()};$('#m-col').onclick=()=>{S.pal^=1;paint();menuText();save()};$('#m-big').onclick=()=>{S.big=!S.big;paint();menuText();save()};$('#m-help').onclick=()=>show('#v-help');
 $('#m-reset').onclick=()=>{if(!confirm('Start solo over from level 1?'))return;const k=S;S=fresh();Object.assign(S,{pal:k.pal,mute:k.mute,big:k.big,seen:1});units=[];closeAll();loadLevel(1);formation('line');undo=[];sync()};
-function paint(){const c=PALS[S.pal][1],r=document.documentElement.style;g.col=c.map(hex);r.setProperty('--me',c[me]);r.setProperty('--foe',c[1-me]);r.setProperty('--z',S.big?1.22:1);$$('.troop canvas').forEach((v,t)=>icon(v,U[t].k,'#'+hex(c[me]).map(x=>Math.round((x*.72+.28)*255).toString(16).padStart(2,'0')).join('')))}
+function paint(){const c=PALS[S.pal][1],r=document.documentElement.style;g.col=c.map(hex);r.setProperty('--me',c[me]);r.setProperty('--foe',c[1-me]);scale();$$('.troop canvas').forEach((v,t)=>icon(v,U[t].k,'#'+hex(c[me]).map(x=>Math.round((x*.72+.28)*255).toString(16).padStart(2,'0')).join('')))}
 // upgrade tree
 let node=null;const NP=(b,i)=>{const a=b/12*2*Math.PI-Math.PI/2,r=[19.5,32.5,45.5][i];return[50+Math.cos(a)*r,50+Math.sin(a)*r]};
 const nst=(b,i)=>S.up[b+'.'+i]?'have':i&&!S.up[b+'.'+(i-1)]?'no':'can';
@@ -217,14 +219,14 @@ function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=view[
   if(blots.length){g.bake(blots);blots=[]}
   g.begin();const gs=mode=='over'?[]:groups();
   if(sim){const s=sim,f=paused||s.over>=0?1:clamp(acc*30,0,1);for(let i=0;i<s.n;i++){if(s.hp[i]<=0){if(sel.has(i))sel.delete(i);continue}const u=U[s.t[i]],K=Math.max(0,s.kick[i])*.22,x=s.px[i]+(s.x[i]-s.px[i])*f,y=s.py[i]+(s.y[i]-s.py[i])*f;
-      g.unit(s.t[i],x+Math.cos(s.a[i])*K,y+Math.sin(s.a[i])*K,0,s.a[i],u.r,Math.max(s.fl[i],s.boost[i]>0?.16:0),clamp(s.hp[i]/s.mx[i],0,1),s.team[i]);
+      g.unit(s.t[i],x+Math.cos(s.a[i])*K,y+Math.sin(s.a[i])*K,0,s.a[i],u.r,Math.max(s.fl[i],sel.has(i)?.62:s.boost[i]>0?.16:0),clamp(s.hp[i]/s.mx[i],0,1),s.team[i]);
       if(u.gives){const r=u.aura*s.m[s.team[i]][s.t[i]].aura;g.fx(4,x,y,.06,0,r,r,s.t[i]==KING?.75:.35,...(s.t[i]==KING?[.93,.67,.1]:g.col[s.team[i]]))}
-      if(sel.has(i))g.fx(1,x,y,.06,0,u.r*1.12,u.r*1.12,.9,...INK)}
+      }
     for(const p of s.p){const a=Math.atan2(p.vy,p.vx),q=1-p.l/p.l0,z=(p.arch||0)*4*q*(1-q)*(p.k==1?.8:1);if(p.k==1){g.fx(6,p.x,p.y,.05,0,.45,.45,.15,...INK);const k=.42*(1+z*.07);g.fx(6,p.x,p.y,z+.5,0,k,k,1,...INK)}else if(p.k==2)g.fx(2,p.x-p.vx*.02,p.y-p.vy*.02,.5,a,2.4,.14,1,...INK);else g.fx(2,p.x,p.y,z+.4,a,.75,.13,.95,...g.col[p.team].map(v=>v*.6))}
     for(const q of gs)if(q.G.m){let b=[q.x,q.y];if(q.st!=HOLD){const pr=s.pr[q.ids[0]],m=q.G.m,r=1-pr;b=[q.x,q.y];dots(b,[r*m[0]+pr*m[2],r*m[1]+pr*m[3],m[2],m[3]],INK,.55)}else dots(b,q.G.m,INK,.8)}
     if((tl+=dt)>.12){tl=0;tally();if(mode=='fight'){const d=!sel.size;if($('#fgo').disabled!=d)sync()}}
   }else{const off=drag&&drag.k=='move'?[Math.round(drag.b[0]-drag.a[0]),Math.round(drag.b[1]-drag.a[1])]:[0,0];
-    for(const u of units){const s=sel.has(u),e=n-u.b,k=spring(e);if(e<=0)continue;const x=u.x+(s?off[0]:0),y=u.y+(s?off[1]:0);g.unit(u.t,x,y,e<.2?(1-e/.2)*2:s?.3:0,u.team?-PI/2:PI/2,U[u.t].r*(.6+.4*k),s?.3:0,1,u.team);if(s)g.fx(1,x,y,.06,0,U[u.t].r*1.12,U[u.t].r*1.12,.9,...INK);if(u.t==KING)g.fx(4,x,y,.06,0,U[KING].aura,U[KING].aura,.7,.93,.67,.1)}
+    for(const u of units){const s=sel.has(u),e=n-u.b,k=spring(e);if(e<=0)continue;const x=u.x+(s?off[0]:0),y=u.y+(s?off[1]:0);g.unit(u.t,x,y,e<.2?(1-e/.2)*2:s?.3:0,u.team?-PI/2:PI/2,U[u.t].r*(.6+.4*k),s?.62:0,1,u.team);if(u.t==KING)g.fx(4,x,y,.06,0,U[KING].aura,U[KING].aura,.7,.93,.67,.1)}
     for(const q of gs)if(q.o.m){const on=q.ids.some(u=>sel.has(u));dots([q.x+(on?off[0]:0),q.y+(on?off[1]:0)],q.o.m,INK,on?1:.45);if(on){const b=bez({m:q.o.m,cx:q.x,cy:q.y},.5),p=1/c.z;g.fx(6,b[0],b[1],.13,0,7*p,7*p,1,1,1,1);g.fx(1,b[0],b[1],.14,0,8*p,8*p,1,...INK)}}
     const gh=[];if(drag&&drag.k=='fill')for(const p of lineup(...drag.a,...drag.b))gh.push([ut,...p]);else if(mouse&&!drag&&!(net.on&&net.mine)){if(pasting&&clip)for(const u of clip)gh.push([u.t,u.x+Math.round(mouse[0]),u.y+Math.round(mouse[1])]);else if(tool=='paint')for(const p of brush(...mouse))gh.push([ut,...p])}
     for(const[t,x0,y0]of gh){const[x,y]=at(t,x0,y0),o=okAt(t,x,y);g.fx(8,x,y,.08,0,foot(t)*.45,foot(t)*.45,.6,...(o?g.col[me]:[.8,.15,.15]))}
@@ -240,4 +242,4 @@ function drain(){const F=(k,e,d,r,c,al=1)=>{if(fxl.length<2500)fxl.push({k,x:e.x
     else if(e.e=='crash'){F(1,e,.28,1.4,c,.8);snd(120,.14,.06,'square',.4,'crash',.05)}else if(e.e=='snap')snd(1200,.06,.025,'square',.2,'snap',.05);else if(e.e=='thump')snd(110,.15,.05,'sine',.5,'thump',.08)}sim.ev.length=0}
 // ---- start ----
 paint();if(S.army)units=unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()}));const first=!S.seen;loadLevel(S.level);if(first){S.seen=1;formation('line');undo=[];const mids=units.filter(u=>mine(u)&&u.t==0);if(mids.length)crown(mids.reduce((a,b)=>Math.abs(b.x-80)+Math.abs(b.y-DEPLOY+5)<Math.abs(a.x-80)+Math.abs(a.y-DEPLOY+5)?b:a));undo=[];tip('Press Fight, or paint your own army first',4500)}
-sync();fit();addEventListener('resize',()=>{fit();if(!$('#p-upg').hidden)upgrades()});g.cam.tilt=.62;frame();
+sync();fit();addEventListener('resize',()=>{scale();fit();if(!$('#p-upg').hidden)upgrades()});g.cam.tilt=.62;frame();
