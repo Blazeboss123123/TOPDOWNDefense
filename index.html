@@ -410,8 +410,8 @@ function makeAudio(ctx){
   const G=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g},squash=ctx.createDynamicsCompressor();
   squash.threshold.value=-14;squash.ratio.value=5;squash.attack.value=.004;squash.release.value=.18;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;const trim=G(.8,ctx.destination);squash.connect(lim);lim.connect(trim);
   const master=G(.85,squash),sfx=G(.8,master),musicVol=G(.6,master),dull=ctx.createBiquadFilter();dull.type='lowpass';dull.frequency.value=18000;dull.connect(musicVol);
-  // hall echo
-  const ir=ctx.createBuffer(2,SR*1.9|0,SR);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/SR;l+=((Math.random()*2-1)-l)*(.65*Math.exp(-t*1.6)+.06);d[i]=l*Math.exp(-t*3.1)*(t<.012?t/.012:1)}}
+  // hall echo. Must be made at the device's own rate (often 48000): a convolver throws on any other, which silences the game
+  const hr=ctx.sampleRate,ir=ctx.createBuffer(2,hr*1.9|0,hr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/hr;l+=((Math.random()*2-1)-l)*(.65*Math.exp(-t*1.6)+.06);d[i]=l*Math.exp(-t*3.1)*(t<.012?t/.012:1)}}
   const hall=ctx.createConvolver();hall.buffer=ir;const hallOut=G(.5,master);hall.connect(hallOut);const sfxHall=G(.16,hall),musHall=G(0,hall);musHall.gain.value=.34;
   dull.connect(musHall);
   const cache=new Map(),buf=a=>{let b=cache.get(a);if(!b){b=ctx.createBuffer(1,a.length,SR);b.copyToChannel(a,0);cache.set(a,b)}return b};
@@ -636,8 +636,8 @@ const save=()=>{if(!net.on)S.army=packArmy(units.filter(u=>u.team==me));try{loca
 let Au=null,heat=0,rate=0;const noop=()=>{},play=(k,o)=>{if(Au&&!S.mute)Au.play(k,o)};
 (function build(){if(SOUND.step())setTimeout(build,15)})(); // make the sounds bit by bit while the menu is up
 const setVol=()=>{if(Au)Au.vol(S.mute?0:S.mus??.7,S.mute?0:S.sfx??.8)},tune=(k,d,f)=>{if(Au)Au.music(k,d,f)};
-const wake=()=>{if(!Au){try{Au=makeAudio(new(window.AudioContext||webkitAudioContext)())}catch(e){return}setVol();tune(mode=='fight'?'war':'plan')}if(Au.ctx.state!='running'&&!document.hidden)Au.ctx.resume().catch(noop)};
-for(const e of['pointerdown','keydown'])addEventListener(e,wake,true);document.addEventListener('visibilitychange',()=>{if(Au)document.hidden?Au.ctx.suspend().catch(noop):Au.ctx.resume().catch(noop)});
+const wake=()=>{if(!Au){try{Au=makeAudio(new(window.AudioContext||webkitAudioContext)())}catch(e){console.error('Sound could not start:',e);return}setVol();tune(mode=='fight'?'war':'plan')}if(Au.ctx.state!='running'&&!document.hidden)Au.ctx.resume().catch(noop)};
+for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,wake,true);document.addEventListener('visibilitychange',()=>{if(Au)document.hidden?Au.ctx.suspend().catch(noop):Au.ctx.resume().catch(noop)});
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.matches('#go,.node,[data-rec],#fhold,#fgo'))play('click')});
 // where a sound comes from: left or right of the screen, quieter when it is off screen or far away
 const place=(x,y,n=1)=>{const s=g.screen(x,y),w=innerWidth,h=innerHeight,ox=Math.max(0,-s[0],s[0]-w)/w,oy=Math.max(0,-s[1],s[1]-h)/h;return{n,pan:clamp((s[0]/w-.5)*1.4,-.8,.8),vol:(.5+.5*Math.min(1,g.cam.z/18))*Math.max(0,1-(ox+oy)*1.6)}};

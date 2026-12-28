@@ -62,8 +62,8 @@ function makeAudio(ctx){
   const G=(v,to)=>{const g=ctx.createGain();g.gain.value=v;g.connect(to);return g},squash=ctx.createDynamicsCompressor();
   squash.threshold.value=-14;squash.ratio.value=5;squash.attack.value=.004;squash.release.value=.18;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;const trim=G(.8,ctx.destination);squash.connect(lim);lim.connect(trim);
   const master=G(.85,squash),sfx=G(.8,master),musicVol=G(.6,master),dull=ctx.createBiquadFilter();dull.type='lowpass';dull.frequency.value=18000;dull.connect(musicVol);
-  // hall echo
-  const ir=ctx.createBuffer(2,SR*1.9|0,SR);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/SR;l+=((Math.random()*2-1)-l)*(.65*Math.exp(-t*1.6)+.06);d[i]=l*Math.exp(-t*3.1)*(t<.012?t/.012:1)}}
+  // hall echo. Must be made at the device's own rate (often 48000): a convolver throws on any other, which silences the game
+  const hr=ctx.sampleRate,ir=ctx.createBuffer(2,hr*1.9|0,hr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const t=i/hr;l+=((Math.random()*2-1)-l)*(.65*Math.exp(-t*1.6)+.06);d[i]=l*Math.exp(-t*3.1)*(t<.012?t/.012:1)}}
   const hall=ctx.createConvolver();hall.buffer=ir;const hallOut=G(.5,master);hall.connect(hallOut);const sfxHall=G(.16,hall),musHall=G(0,hall);musHall.gain.value=.34;
   dull.connect(musHall);
   const cache=new Map(),buf=a=>{let b=cache.get(a);if(!b){b=ctx.createBuffer(1,a.length,SR);b.copyToChannel(a,0);cache.set(a,b)}return b};

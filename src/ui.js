@@ -12,8 +12,8 @@ const save=()=>{if(!net.on)S.army=packArmy(units.filter(u=>u.team==me));try{loca
 let Au=null,heat=0,rate=0;const noop=()=>{},play=(k,o)=>{if(Au&&!S.mute)Au.play(k,o)};
 (function build(){if(SOUND.step())setTimeout(build,15)})(); // make the sounds bit by bit while the menu is up
 const setVol=()=>{if(Au)Au.vol(S.mute?0:S.mus??.7,S.mute?0:S.sfx??.8)},tune=(k,d,f)=>{if(Au)Au.music(k,d,f)};
-const wake=()=>{if(!Au){try{Au=makeAudio(new(window.AudioContext||webkitAudioContext)())}catch(e){return}setVol();tune(mode=='fight'?'war':'plan')}if(Au.ctx.state!='running'&&!document.hidden)Au.ctx.resume().catch(noop)};
-for(const e of['pointerdown','keydown'])addEventListener(e,wake,true);document.addEventListener('visibilitychange',()=>{if(Au)document.hidden?Au.ctx.suspend().catch(noop):Au.ctx.resume().catch(noop)});
+const wake=()=>{if(!Au){try{Au=makeAudio(new(window.AudioContext||webkitAudioContext)())}catch(e){console.error('Sound could not start:',e);return}setVol();tune(mode=='fight'?'war':'plan')}if(Au.ctx.state!='running'&&!document.hidden)Au.ctx.resume().catch(noop)};
+for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,wake,true);document.addEventListener('visibilitychange',()=>{if(Au)document.hidden?Au.ctx.suspend().catch(noop):Au.ctx.resume().catch(noop)});
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.matches('#go,.node,[data-rec],#fhold,#fgo'))play('click')});
 // where a sound comes from: left or right of the screen, quieter when it is off screen or far away
 const place=(x,y,n=1)=>{const s=g.screen(x,y),w=innerWidth,h=innerHeight,ox=Math.max(0,-s[0],s[0]-w)/w,oy=Math.max(0,-s[1],s[1]-h)/h;return{n,pan:clamp((s[0]/w-.5)*1.4,-.8,.8),vol:(.5+.5*Math.min(1,g.cam.z/18))*Math.max(0,1-(ox+oy)*1.6)}};
