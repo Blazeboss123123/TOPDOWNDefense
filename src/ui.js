@@ -43,7 +43,7 @@ function formation(kind){const c=Array(NT).fill(0),had=units.some(u=>mine(u)&&u.
 function lineup(x0,y0,x1,y1){const s=foot(ut),o=[],xa=Math.min(x0,x1),xb=Math.max(x0,x1),ya=Math.min(y0,y1),yb=Math.max(y0,y1);const n=Math.max(0,left(ut));
   const ys=[];for(let y=ya;y<=yb+.01;y+=s)ys.push(y);if(!me)ys.reverse();for(const y of ys)for(let x=xa;x<=xb+.01;x+=s){if(o.length>=n)return o;o.push([x,y])}return o}
 const brush=(x,y)=>{const s=foot(ut),o=[],n=Math.max(1,Math.round(size/s));for(let j=0;j<n;j++)for(let i=0;i<n;i++)o.push([Math.round((x+(i-(n-1)/2)*s)/s)*s,Math.round((y+(j-(n-1)/2)*s)/s)*s]);return o};
-let dry=0;function dab(x,y){let n=left(ut);for(const[a,b]of brush(x,y)){if(n<=0){if(now()-dry>2){dry=now();tip(net.on?'Army is full':'No more of those. Recruit more in Upgrades')}return}if(put(ut,a,b)){n--;play('put',{rate:1.25-foot(ut)*.18})}}}
+let dry=0;function dab(x,y){let n=left(ut);for(const[a,b]of brush(x,y)){if(n<=0){if(now()-dry>2){dry=now();tip(net.on?'Not enough budget left for that':'No more of those. Recruit more in Upgrades')}return}if(put(ut,a,b)){n--;play('put',{rate:1.25-foot(ut)*.18})}}}
 function wipe(x,y){const r=size*.55+.3,n=units.length;units=units.filter(u=>!mine(u)||(u.x-x)**2+(u.y-y)**2>(r+U[u.t].r*.5)**2);if(n!=units.length){reocc();play('wipe')}}
 const stroke=(a,b,f)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/.7));for(let i=1;i<=n;i++)f(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)};
 const setTool=t=>{tool=t;pasting=false;arm=false;if(t!='select')sel.clear();sync()};
@@ -125,11 +125,12 @@ $('#fall').onclick=()=>{sel.clear();for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.
 $('#pause').onclick=()=>{paused=!paused;if(Au)Au.pause(paused);sync()};$$('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;paused=false;if(Au)Au.pause(false);sync()});
 const setView=v=>{view[mode=='plan'?'plan':'fight']=v;sync()};$$('[data-v]').forEach(b=>b.onclick=()=>setView(+b.dataset.v));
 $('#leave').onclick=()=>{if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}else toPlan()};
-function sync(){const plan=mode=='plan',N=net.on;$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=N;
+function sync(){const plan=mode=='plan',N=net.on;$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=N;
   const on=(q,f)=>$$(q).forEach(b=>{const v=!!f(b);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});
   on('[data-tool]',b=>b.dataset.tool==tool&&!pasting);on('.troop',b=>+b.dataset.t==ut&&(tool=='paint'||tool=='fill'));on('[data-v]',b=>+b.dataset.v==view[plan?'plan':'fight']);on('[data-sp]',b=>+b.dataset.sp==speed&&!paused);on('#paste',()=>pasting);on('#send,#fsend',()=>arm);
   $('#paste span').textContent=sel.size||!clip?'Copy':'Paste selection';$('#pause').textContent=paused?'Resume':'Pause';$('#undo').disabled=!undo.length;$('#upgrades').disabled=N;$('#lvb').lastChild.textContent=N?'Map':'Levels';
   $('#lvl').textContent=N?`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:'Level '+S.level;
+  if(plan&&N){const c=net.budget-spent();$('#bud').classList.toggle('bad',c<0);$('#budl').textContent=c<0?fmt(-c)+' over budget':fmt(c)+' left';$('#budo').textContent=`of ${fmt(net.budget)}${c<0?', remove some troops':net.me?', set by your friend':''}`;$('#budh').hidden=!!net.me;if(document.activeElement!=$('#budi'))$('#budi').value=net.budget;$('#budm').disabled=net.budget<=200;$('#budp').disabled=net.budget>=6000}
   if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,n[t]));b.classList.toggle('out',n[t]<=0)});
     const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=N?net.budget:en;$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
     const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
@@ -194,12 +195,14 @@ function mapGrid(el,on,pick){el.innerHTML='';MAPS.forEach((m,i)=>{const b=docume
 const budText=()=>{$('#n-budv').textContent=fmt($('#n-bud').value)};$('#n-bud').oninput=budText;
 const pickMap=()=>mapGrid($('#n-maps'),net.map,i=>{net.map=i;pickMap()});
 // the host can change the map and budget between battles
+const setBud=v=>{if(!net.on||net.me||mode!='plan')return;v=Math.max(200,Math.min(6000,Math.round(v)||net.budget));if(v!=net.budget){setRules({budget:v,map:net.map});net.rev++;net.mine=net.theirs=null;netTx({k:'set',v:net.rev,budget:net.budget,map:net.map})}$('#budi').value=net.budget;sync()};
+$('#budm').onclick=()=>setBud(net.budget-100);$('#budp').onclick=()=>setBud(net.budget+100);$('#budi').onchange=e=>setBud(+e.target.value);$('#budi').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
 function showRules(){$('#r-bud').value=net.budget;$('#r-budv').textContent=fmt(net.budget);let m=net.map;const dr=()=>mapGrid($('#r-maps'),m,i=>{m=i;dr()});dr();$('#r-ok').onclick=()=>{setRules({budget:+$('#r-bud').value,map:m});net.rev++;net.mine=net.theirs=null;netTx({k:'set',v:net.rev,budget:net.budget,map:net.map});closeAll();matchMap()};show('#v-rules')}$('#r-bud').oninput=e=>{$('#r-budv').textContent=fmt(e.target.value)};
 $('#friend').onclick=()=>{pickMap();budText();netUi('pick');$('#n-st').textContent='';show('#v-net')};$('#n-x').onclick=()=>{netClose();$('#v-net').hidden=true};
 const hooks={status:s=>{$('#n-st').textContent=s;if(net.me==0&&!s){$('#code').textContent=net.code;netUi('code');$('#n-st').textContent='Waiting for your friend…'}},
   start(){$('#v-net').hidden=true;closeAll();if(mode=='demo')loadSolo();if(sim)toPlan();solo=units.filter(mine);me=net.me;g.me=me;g.flip=me?-1:1;units=[];undo=[];paint();matchMap();fit();tip('Connected. Build your army, then press Ready',4000)},
   lost(s){if($('#v-net').hidden){tip(s,5000);if(solo)endNet()}else{netUi('pick');$('#n-st').textContent=s}},
-  msg(o){if(o.k=='set'&&net.me==1){setRules(o);net.rev=o.v|0;net.mine=net.theirs=null;if(mode!='plan')toPlan();matchMap();tip(`Your friend picked ${MAPS[net.map].n}, budget ${fmt(net.budget)}`,4000);return}
+  msg(o){if(o.k=='set'&&net.me==1){const m0=net.map;setRules(o);net.rev=o.v|0;net.mine=net.theirs=null;if(mode!='plan')toPlan();if(net.map==m0)sync();else matchMap();tip(net.map==m0?`Your friend set the budget to ${fmt(net.budget)} each`:`Your friend picked ${MAPS[net.map].n}, budget ${fmt(net.budget)}`,4000);return}
     if(o.k=='army'){net.theirs=o.r==net.round&&o.v==net.rev&&o.a?o.a:null;sync();tryGo()}else if(o.k=='go'&&net.me==1&&o.r==net.round)startMatch(o.a,net.sent);
     else if(o.k=='t'&&Number.isInteger(o.n)&&Array.isArray(o.c)){if(o.r==net.round)net.q[1-me].set(o.n,o.c);if(o.h!=null)check(o.n,o.h)}}};
 $('#n-host').onclick=()=>{netUi('');netOpen('',{seed:Math.random()*1e6|0,budget:+$('#n-bud').value,map:net.map},hooks)};

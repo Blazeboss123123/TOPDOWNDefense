@@ -1,0 +1,52 @@
+"""Two browsers play a real friend match: host sets the budget top left, guest gets it, nobody can go over it.
+Usage: python tests/budget.py OUT_DIR [url]. Needs playwright and internet (codes go through PeerJS)."""
+import asyncio,pathlib,sys
+from playwright.async_api import async_playwright
+O=pathlib.Path(sys.argv[1]);URL=sys.argv[2] if len(sys.argv)>2 else (pathlib.Path(__file__).parent.parent/'index.html').as_uri()
+def ok(n,v,x=''):
+    print('ok  ' if v else 'FAIL',n,x,flush=True)
+    if not v:sys.exit(1)
+num=lambda s:int(''.join(c for c in s if c.isdigit()))
+async def main():
+  async with async_playwright() as pw:
+    b=await pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader']);P=[];errs=[]
+    for vp in((1280,720),(1280,720)):
+        c=await b.new_context(viewport={'width':vp[0],'height':vp[1]});p=await c.new_page();p.on('pageerror',lambda e:errs.append(str(e)));p.on('dialog',lambda d:asyncio.ensure_future(d.accept()));await p.goto(URL);P.append(p)
+    h,g=P;T=lambda p,q:p.inner_text(q)
+    for p in P:await p.click('#h-fr')
+    await h.click('#n-host');await h.wait_for_selector('#code:visible',timeout=30000);code=await T(h,'#code')
+    await g.fill('#join',code);await g.click('#n-join')
+    for p in P:await p.wait_for_selector('#bud:visible',timeout=40000)
+    ok('both see the 1,500 cap',num(await T(h,'#budl'))==1500==num(await T(g,'#budl')))
+    ok('only the host can change it',await h.is_visible('#budh') and not await g.is_visible('#budh'))
+    async def form(p):
+        await p.click('#form');await p.click('#forms button >> nth=0');await p.wait_for_timeout(500)
+    for p in P:await form(p)
+    for p in P:ok('army fits the cap',not await p.evaluate("document.querySelector('#bud').classList.contains('bad')"),await T(p,'#budl'))
+    await h.mouse.move(640,330);await h.screenshot(path=O/'host.png');await g.screenshot(path=O/'guest.png')
+    await g.click('#go');await h.wait_for_timeout(800)
+    await h.fill('#budi','900');await h.press('#budi','Enter');await g.wait_for_timeout(1200)
+    ok('guest gets the new cap','of 900' in await T(g,'#budo'),await T(g,'#budo'));ok('guest is told they are over','over' in await T(g,'#budl'),await T(g,'#budl'));ok('guest is no longer ready','Ready' in await T(g,'#go'))
+    await g.screenshot(path=O/'over.png');await g.click('#go');await g.wait_for_timeout(400);ok('cannot ready up while over','Waiting' not in await T(g,'#go'),await T(g,'#tip'))
+    await h.click('#budp');await g.wait_for_timeout(700);ok('plus adds 100','1,000' in await T(g,'#budo'))
+    for v,x in(('99999',6000),('5',200),('1500',1500)):
+        await h.fill('#budi',v);await h.press('#budi','Enter');await g.wait_for_timeout(500);ok(f'typing {v} gives {x}',num((await T(g,'#budo')).split('set')[0])==x)
+    for p in P:await p.click('#clear')
+    # paint until the money is gone
+    await h.fill('#budi','200');await h.press('#budi','Enter');await g.wait_for_timeout(600)
+    await g.click('.troop >> nth=0')
+    for _ in range(3):
+        await g.mouse.move(250,420);await g.mouse.down()
+        for y in range(250,480,14):await g.mouse.move(250 if y//14%2 else 1000,y,steps=12)
+        await g.mouse.up()
+    ok('painting stops exactly at the cap',await T(g,'#budl')=='0 left',await T(g,'#budl'));await h.fill('#budi','1500');await h.press('#budi','Enter');await g.wait_for_timeout(600)
+    for p in P:await form(p)
+    for p in P:await p.click('#go')
+    for p in P:await p.wait_for_selector('#score:visible',timeout=10000)
+    ok('battle starts and budget box hides',not await h.is_visible('#bud'))
+    for p in P:await p.wait_for_selector('#v-end:visible',timeout=240000)
+    a,c=await T(h,'#ends'),await T(g,'#ends');ok('same result on both sides',a.split(' after')[0].split(' : ')==c.split(' after')[0].split(' : ')[::-1],a+' | '+c)
+    await h.click('#again');await h.fill('#budi','2000');await h.press('#budi','Enter');await g.wait_for_timeout(1000)
+    ok('new cap next round reaches a guest still on the result','2,000' in await T(g,'#budo') and await g.is_visible('#bud'));ok('no page errors',not errs,errs[:2])
+    await b.close()
+asyncio.run(main())
