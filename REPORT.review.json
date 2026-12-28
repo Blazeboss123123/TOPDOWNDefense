@@ -1,0 +1,14 @@
+{
+  "artifact_sha256": "8503d8aaa527a77d51b0e7294517a6b8000be65bc924372dd10afb7be3419e64",
+  "reviewer_ref": "this-run",
+  "facts": "not_checked",
+  "labels_units": "not_checked",
+  "hierarchy": "not_checked",
+  "clipping": "not_checked",
+  "contrast_on_images": "not_checked",
+  "screenshots": [
+    "/work/repos/topdowndefense/REPORT-pictures/render-1440-1.png",
+    "/work/repos/topdowndefense/REPORT-pictures/render-1440-2.png",
+    "/work/repos/topdowndefense/REPORT-pictures/render-390-1.png"
+  ]
+}

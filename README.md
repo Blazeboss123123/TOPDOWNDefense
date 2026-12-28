@@ -3,7 +3,8 @@
 An original army auto-battler in the browser. Place ten kinds of troops in 2.5D, give them orders, press Fight and watch from straight above. Solo levels with upgrades, or play a friend with a code.
 
 - **Play:** open `index.html`. No install needed. Playing a friend needs internet.
-- **Render:** New > Static Site, leave the build command empty, publish directory `.`. Friends can open that link.
+- **Render, Static Site (best, never sleeps):** build command empty, publish directory `.`.
+- **Render, Web Service:** build command `yarn`, start command `yarn start`.
 - **Change it:** edit `src/`, then run `python3 build.py` to rebuild `index.html`.
 - **Test:** `node tests/sim.test.js` (battles, counters, water, maps), `node tests/shapes.test.js` (no overlapping shapes), `node tests/campaign.js` (level difficulty).
 

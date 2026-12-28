@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "output_id": "blotfield-report",
+  "surface": "page",
+  "mode": "new",
+  "status": "resolved",
+  "system_version": "ea55835ec25b83be2393c06eb947087415aae2816f79262f977b5eaa3c6ef7bd",
+  "adapter": "html_pages",
+  "adapter_version": "0b8910bf2dc8ce79a686dff0ea6ead0be292e31a6198514132c70044f4373244",
+  "sources": [],
+  "conflicts": [],
+  "exception_id": null,
+  "authority_ref": null,
+  "template_ref": null,
+  "style_policy": "shared-defaults",
+  "pdf_accent": null
+}

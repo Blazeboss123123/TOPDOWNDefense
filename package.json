@@ -1,0 +1,7 @@
+{
+  "name": "blotfield",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js", "test": "node tests/sim.test.js && node tests/shapes.test.js" },
+  "engines": { "node": ">=18" }
+}
