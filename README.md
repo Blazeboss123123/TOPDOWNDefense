@@ -1,10 +1,16 @@
 # Blotfield
 
-An original army auto-battler in the browser. Paint ink-blot troops onto a parchment map in 2.5D, press Fight, and watch the battle from straight above.
+An original army auto-battler in the browser. Place ten kinds of troops in 2.5D, give them orders, press Fight and watch from straight above. Solo levels with upgrades, or play a friend with a code.
 
-- **Play:** open `index.html`. No server or install needed.
-- **Render:** New > Static Site, leave the build command empty, publish directory `.`
+- **Play:** open `index.html`. No install needed. Playing a friend needs internet.
+- **Render:** New > Static Site, leave the build command empty, publish directory `.`. Friends can open that link.
 - **Change it:** edit `src/`, then run `python3 build.py` to rebuild `index.html`.
-- **Test the battles:** `node tests/sim.test.js`
+- **Test:** `node tests/sim.test.js` (battles, counters, water, maps), `node tests/shapes.test.js` (no overlapping shapes), `node tests/campaign.js` (level difficulty).
 
-Keys: B paint, R block, Q select, E erase, Ctrl+Z undo, Enter fight, Space pause, V tilt view, WASD move, wheel zoom.
+## Friend matches
+The host picks a map and a budget; every troop is unlocked and solo upgrades are off. The two browsers connect directly using PeerJS and its free public service, so there is no server to run. Both sides run the same battle and swap only armies and orders, so `src/sim.js` must give identical results in every browser (see the note at its top).
+
+## Controls
+Wheel zoom, right-drag or WASD move, F frame the armies or the whole map. B paint, R fill, Q select, E erase, Ctrl+Z undo. Double-click a circle to crown the King. With troops selected: T send to a place, H hold, G charge. 1 to 9 picks a group with orders. Enter fight, Space pause.
+
+PeerJS is MIT licensed, see `vendor/peerjs-LICENSE.txt`.
