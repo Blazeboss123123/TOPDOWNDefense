@@ -8,16 +8,16 @@ const hy=(x,y)=>Math.sqrt(x*x+y*y);
 const dsin=x=>{x-=6.283185307179586*Math.floor((x+3.141592653589793)/6.283185307179586);if(x>1.5707963)x=3.141592653589793-x;if(x<-1.5707963)x=-3.141592653589793-x;const q=x*x;return x*(1-q/6*(1-q/20*(1-q/42*(1-q/72))))};
 const CIRCLE=0,SQUARE=1,TRIANGLE=2,DIAMOND=3,HEPTAGON=4,CRESCENT=5,RING=6,NEEDLE=7,OCTAGON=8,NONAGON=9,KING=10,NT=11;
 const U=[
- {k:'circle',n:'Circle',role:'Cheap, fast basic infantry',hp:40,dmg:7,cd:.7,rng:1.2,sp:5,r:0.4,f:1,cost:1,kind:'melee'},
+ {k:'circle',n:'Circle',role:'Cheap, fast basic infantry',hp:42,dmg:7,cd:.7,rng:1.2,sp:5,r:0.4,f:1,cost:1,kind:'melee'},
  {k:'square',n:'Square',role:'Durable defensive unit',hp:135,dmg:9,cd:.9,rng:1.4,sp:3.3,r:0.5,f:1,cost:3,kind:'melee'},
- {k:'triangle',n:'Triangle',role:'Long-range ranged support',hp:30,dmg:10,cd:1.6,rng:23,sp:3.7,r:0.47,f:1,cost:3,kind:'shot',pv:27},
+ {k:'triangle',n:'Triangle',role:'Archer. Long-range ranged support, shoots arrows',hp:30,dmg:10,cd:1.6,rng:23,sp:3.7,r:0.47,f:1,cost:3,kind:'shot',pv:27},
  {k:'diamond',n:'Diamond',role:'Fast charging unit. The first hit after a run-up lands four times harder',hp:115,dmg:17,cd:.75,rng:1.5,sp:6.8,r:0.84,f:2,cost:5,kind:'melee',charge:1},
  {k:'heptagon',n:'Heptagon',role:'Heavy area support. Every slam hits everyone around it',hp:640,dmg:19,cd:1.3,rng:2.4,sp:2.9,r:1.22,f:3,cost:24,kind:'pulse',aoe:3.2},
  {k:'crescent',n:'Crescent',role:'Sweeps a wide melee arc',hp:90,dmg:12,cd:1,rng:1.9,sp:4,r:0.82,f:2,cost:5,kind:'arc',aoe:2.8},
  {k:'ring',n:'Ring',role:'Boosts nearby allies: 20% faster and stronger',hp:270,dmg:12,cd:1.1,rng:11,sp:4.4,r:0.8,f:2,cost:8,kind:'shot',pv:22,aura:7,gives:.2},
  {k:'needle',n:'Needle',role:'Long-range precision unit. One heavy shot at a time',hp:46,dmg:78,cd:1.75,rng:36,sp:3,r:0.86,f:2,cost:5,kind:'snipe'},
  {k:'octagon',n:'Octagon',role:'Heavy defensive fortress. Very slow, very hard to kill',hp:1200,dmg:36,cd:1.1,rng:1.9,sp:1.8,r:1.2,f:3,cost:30,kind:'melee'},
- {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:170,dmg:76,cd:3.4,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
+ {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:150,dmg:72,cd:3.6,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
  {k:'king',n:'King',role:'Double-click a circle to crown him. Nearby troops are 30% faster and stronger',hp:1500,dmg:40,cd:.8,rng:2,sp:3.8,r:1.02,f:3,cost:40,kind:'arc',aoe:3,aura:10,gives:.3},
 ];
 // one loop: each troop counters the next. Hits on the troop you counter do x times the damage, hits back are weakened.
@@ -34,7 +34,6 @@ const MAPS=[
  {n:'The hill',d(p){p.blob(T.HILL,80,50,15);p.blob(T.WOODS,24,44,8)}},
  {n:'Lakes',d(p){p.blob(T.WATER,46,49,8);p.blob(T.WATER,14,38,6);p.blob(T.WOODS,80,50,5)}},
  {n:'High ground',d(p){p.blob(T.HILL,40,36,9);p.river(50,1.5,2.4,[24,58,102,136],7);p.blob(T.WOODS,80,28,5)}},
- {n:'Causeway',d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4)}},
  {n:'Old forest',d(p){for(const q of[[18,48],[44,42],[66,52],[30,24],[80,38]])p.blob(T.WOODS,q[0],q[1],7)}},
  {n:'Two rivers',d(p){p.river(37,1.5,2,[20,56,104,140],7);p.blob(T.WOODS,80,50,6)}},
  {n:'One bridge',d(p){p.river(50,0,3.5,[80],10);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
@@ -44,6 +43,7 @@ const MAPS=[
  {n:'Islands',d(p){for(const q of[[24,50],[52,40],[80,50],[108,38],[136,46]])p.blob(T.WATER,q[0],q[1],4.5)}},
  {n:'Hill forest',d(p){p.blob(T.HILL,80,50,17);p.blob(T.WOODS,80,50,8);p.blob(T.WATER,16,42,6)}},
  {n:'Marsh',d(p){for(const q of[[20,34],[42,48],[66,36],[88,46],[112,34],[134,48]]){p.blob(T.WATER,q[0],q[1],3);p.blob(T.WOODS,q[0]+9,q[1]-4,3.5)}}},
+ {n:'Causeway',d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4)}},
 ];
 function makeMap(id,seed=1){
   const R=rng(seed*7919+id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{g[y*W+x]=t;g[(H-1-y)*W+W-1-x]=t};
@@ -75,14 +75,14 @@ function arrange(count,kind='line'){
 }
 const levelBudget=n=>180+110*(n-1)+21*(n-1)*(n-1);
 function makeEnemy(level,blk){
-  const R=rng(level*104729),b=levelBudget(level),from=[1,1,2,3,5,4,4,6,7,8],w=[.3,.24,.2,.14,.1,.12,.07,.08,.1,.08].map((v,t)=>level<from[t]?0:v).map(v=>v*(.35+R()*1.3)),s=w.reduce((a,v)=>a+v,0),c=w.map((v,t)=>Math.round(b*v/s/U[t].cost));c[KING]=level>2?1:0;
+  const R=rng(level*104729),b=levelBudget(level),from=[1,1,2,3,5,4,4,6,7,8],w=[.3,.24,.2,.14,.1,.12,.07,.08,.1,.08].map((v,t)=>level<from[t]?0:v).map(v=>v*(.6+R()*.8)),s=w.reduce((a,v)=>a+v,0),c=w.map((v,t)=>Math.round(b*v/s/U[t].cost));c[KING]=level>4?1:0;
   const kind=['line','deep','wedge','flanks'][Math.floor(R()*4)],a=arrange(c,kind);
   const late={h:4+Math.floor(R()*3)*3,m:null},go=level>3&&R()<.7;
   const e=a.map(u=>({t:u.t,team:1,x:W-u.x,y:H-u.y,o:u.t==DIAMOND&&go?late:null}));return blk?settle(e,blk,1):e;
 }
 
 // ---------- battle ----------
-const CS=2,GW=W/CS,GH=H/CS,GN=GW*GH,FREE=0,HOLD=1,MARCH=2,DETOUR=3,FOREVER=1e6;
+const CS=2,GW=W/CS,GH=H/CS,GN=GW*GH,FREE=0,HOLD=1,MARCH=2,DETOUR=3,LURK=4,RUSH=1.6,FOREVER=1e6;
 const bez=(g,s)=>{const q=1-s,m=g.m;return[q*q*g.cx+2*q*s*m[0]+s*s*m[2],q*q*g.cy+2*q*s*m[1]+s*s*m[3]]};
 class Sim{
   // opt: {mods:[team][type]={hp,dmg,sp,rng,cd,aura,boost}}
@@ -91,7 +91,7 @@ class Sim{
     this.ter=ter;this.blk=shore(ter);this.R=rng(seed);this.time=0;this.tick=0;this.cx=COUNTERS;
     this.m=[0,1].map(k=>U.map((_,t)=>({hp:1,dmg:1,sp:1,rng:1,cd:1,aura:1,boost:1,...(opt.mods&&opt.mods[k]&&opt.mods[k][t])})));
     for(const f of['x','y','a','hp','mx','cd','fl','kick','boost','bv','run','px','py','sx','sy','pr'])this[f]=F();
-    this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.hot=new Uint8Array(n);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
+    this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.pairs=new Int32Array(n*24+2);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
     this.cnt=[0,0];this.kills=[0,0];this.worth=[0,0];this.groups=[];const by=new Map();
     for(let i=0;i<n;i++){const u=units[i];this.t[i]=u.t;this.team[i]=u.team;this.x[i]=this.px[i]=u.x;this.y[i]=this.py[i]=u.y;
       this.a[i]=u.team?-Math.PI/2:Math.PI/2;this.hp[i]=this.mx[i]=U[u.t].hp*this.m[u.team][u.t].hp;this.cd[i]=this.R()*.8;this.cnt[u.team]++;
@@ -103,15 +103,15 @@ class Sim{
     this.p=[];this.ev=[];this.over=-1;
     this.grid();this.flow(0);this.flow(1);
   }
-  // order: h = seconds to wait first (FOREVER = until told), m = [bend x,y, end x,y] or null
+  // order: h = seconds to wait first (FOREVER = until told), m = [bend x,y, end x,y] or null, w = seconds to lie in wait on arrival
   order(ids,o){let cx=0,cy=0,c=0,sp=99;for(const i of ids){cx+=this.x[i];cy+=this.y[i];c++;sp=Math.min(sp,U[this.t[i]].sp)}if(!c)return;
-    const G={h:o.h,until:this.time+(o.h||0),m:o.m,cx:cx/c,cy:cy/c,sp,team:this.team[ids[0]],end:0,D:null,near:2+Math.sqrt(c)*.6};if(o.m)G.len=Math.max(1,hy(o.m[0]-G.cx,o.m[1]-G.cy)+hy(o.m[2]-o.m[0],o.m[3]-o.m[1]));
+    const G={h:o.h,until:this.time+(o.h||0),m:o.m,w:o.m&&o.w||0,lurk:0,cx:cx/c,cy:cy/c,sp,team:this.team[ids[0]],end:0,D:null,near:2+Math.sqrt(c)*.6};if(o.m)G.len=Math.max(1,hy(o.m[0]-G.cx,o.m[1]-G.cy)+hy(o.m[2]-o.m[0],o.m[3]-o.m[1]));
     const id=this.groups.push(G)-1;for(const i of ids){this.g[i]=id;this.st[i]=o.h>0?HOLD:o.m?MARCH:FREE;this.sx[i]=this.x[i];this.sy[i]=this.y[i];this.pr[i]=0;this.run[i]=0}}
   // live command from a player: {k:'o',ids,h,m} gives orders, {k:'c',ids} charges
   cmd(team,c){if(!c||!Array.isArray(c.ids))return;const ids=[...new Set(c.ids)].filter(i=>Number.isInteger(i)&&i>=0&&i<this.n&&this.team[i]==team&&this.hp[i]>0);if(!ids.length)return;
     if(c.k=='c'){for(const i of ids)this.st[i]=FREE;return}
     const m=Array.isArray(c.m)&&c.m.length==4&&c.m.every(Number.isFinite)?c.m.map((v,q)=>Math.max(1,Math.min((q%2?H:W)-1,v))):null;
-    this.order(ids,{h:Math.max(0,Math.min(FOREVER,+c.h||0)),m})}
+    this.order(ids,{h:Math.max(0,Math.min(FOREVER,+c.h||0)),m,w:Math.max(0,Math.min(FOREVER,+c.w||0))})}
   hash(){let h=this.tick;for(let i=0;i<this.n;i++)h=Math.imul(h^(this.hp[i]*8|0)^(this.x[i]*64|0)<<9^(this.y[i]*64|0),16777619);return h}
   // move, but never into water: slide along the shore instead
   go(i,nx,ny){nx=Math.max(.6,Math.min(W-.6,nx));ny=Math.max(.6,Math.min(H-.6,ny));const b=this.blk,x=this.x[i],y=this.y[i];
@@ -164,22 +164,24 @@ class Sim{
         const reach=u.rng>5?rngE:u.rng+U[t[j]].r*.8+u.r*.4;inReach=d<=reach;
         if(d>reach*(u.rng>5?.94:.9)){mx=dx/d;my=dy/d}
         if(inReach&&cd[i]<=0)this.attack(i,j,u,d,dx,dy,up*M.dmg)}
-      if(st[i]==HOLD){const G=this.groups[this.g[i]];mx=my=0;if(this.time>=G.until){st[i]=G.m?MARCH:FREE;this.sx[i]=x[i];this.sy[i]=y[i]}}
-      else if(st[i]==MARCH){const G=this.groups[this.g[i]];if(!G.end)G.end=this.time+G.len/G.sp*3+12;
+      const there=()=>{const G=this.groups[this.g[i]];if(!G.w){st[i]=FREE;return}if(!G.lurk)G.lurk=this.time+G.w;st[i]=LURK};
+      if(st[i]==LURK){mx=my=0;if(this.time>=this.groups[this.g[i]].lurk)st[i]=FREE}
+      else if(st[i]==HOLD){const G=this.groups[this.g[i]];mx=my=0;if(this.time>=G.until){st[i]=G.m?MARCH:FREE;this.sx[i]=x[i];this.sy[i]=y[i]}}
+      else if(st[i]==MARCH){const G=this.groups[this.g[i]];if(!G.end)G.end=this.time+G.len/G.sp*2+12;
         const b=bez(G,this.pr[i]),tx=Math.max(1,Math.min(W-1,this.sx[i]+b[0]-G.cx)),tyy=Math.max(1,Math.min(H-1,this.sy[i]+b[1]-G.cy)),dx=tx-x[i],dy=tyy-y[i],l=hy(dx,dy);
-        sp=G.sp*TSPEED[ter]*up;if(l<1.6)this.pr[i]=Math.min(1,this.pr[i]+sp*dt*1.15/G.len);
-        if((this.pr[i]>=1&&l<1.8)||this.time>G.end||(u.rng<5&&d<2.6))st[i]=FREE;
+        sp=G.sp*RUSH*TSPEED[ter]*up;if(l<1.6)this.pr[i]=Math.min(1,this.pr[i]+sp*dt*1.15/G.len);
+        if(u.rng<5&&d<2.6)st[i]=FREE;else if((this.pr[i]>=1&&l<1.8)||this.time>G.end)there();
         else if(l>.05){const s=Math.min(1,l/(sp*dt));mx=dx/l*s;my=dy/l*s;if(!inReach){fx=dx;fy=dy}
           // water in the way: walk round it to the same place
           const nx=x[i]+mx*1.2,ny=y[i]+my*1.2;if(this.blk[Math.max(0,Math.min(H-1,ny|0))*W+Math.max(0,Math.min(W-1,nx|0))])st[i]=DETOUR}}
       if(st[i]==DETOUR){const G=this.groups[this.g[i]];if(!G.D){G.D=new Float32Array(W*H);let ex=G.m[2]|0,ey=G.m[3]|0,best=-1,bd=1e9;for(let c=0;c<W*H;c++)if(!this.blk[c]){const q=c%W-ex,w=(c/W|0)-ey,z=q*q+w*w;if(z<bd){bd=z;best=c}}this.spread(G.D,[best])}
-        mx=my=0;if(G.D[cell]<G.near||this.time>G.end*1.5||(u.rng<5&&d<2.6))st[i]=FREE;else sp=G.sp*TSPEED[ter]*up}
+        mx=my=0;if(u.rng<5&&d<2.6)st[i]=FREE;else if(G.D[cell]<G.near||this.time>G.end*1.5)there();else sp=G.sp*RUSH*TSPEED[ter]*up}
       // follow the route map when far from a target, or when water or rough ground lies ahead
       if(st[i]==FREE&&(j<0||((mx||my)&&(d>5||this.dist[k][cell]>d*1.5+3)))||st[i]==DETOUR){const D=st[i]==DETOUR?this.groups[this.g[i]].D:this.dist[k],cx=Math.min(W-1,x[i]|0),cy=Math.min(H-1,y[i]|0);let b=D[cell],bx=0,by=0;
         for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const nx=cx+p,ny=cy+q;if((p||q)&&nx>=0&&ny>=0&&nx<W&&ny<H){const v=D[ny*W+nx]+(p&&q?.41:0);if(v<b){b=v;bx=p;by=q}}}
         const e=cx<W-1?D[cell+1]:1e9,w=cx?D[cell-1]:1e9,s=cy<H-1?D[cell+W]:1e9,o=cy?D[cell-W]:1e9;if(e<1e8&&w<1e8&&s<1e8&&o<1e8&&(e!=w||s!=o)){bx=w-e;by=o-s}
         if(bx||by){const l=hy(bx,by);mx=bx/l;my=by/l;if(j<0||!inReach){fx=mx;fy=my}}}
-      if(u.charge){if(st[i]!=HOLD&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
+      if(u.charge){if(st[i]!=HOLD&&st[i]!=LURK&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
       // keep apart, heavier pieces shove lighter ones
       let ox=0,oy=0;const qr=u.r+1.45,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
       for(let s=0;s<2;s++){const h=this.head[s],l=this.list[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m==i)continue;
@@ -193,13 +195,15 @@ class Sim{
     if(!this.cnt[0]||!this.cnt[1])this.over=this.cnt[0]?0:this.cnt[1]?1:2;
     else if(this.time>300)this.over=this.cnt[0]*this.start[1]>=this.cnt[1]*this.start[0]?0:1;
   }
-  // push overlapping troops apart, a few passes so a packed crowd settles; big ones shove small ones
-  apart(){const{n,hp,x,y,t}=this,H0=this.head,LL=this.list;
-    const hot=this.hot;hot.fill(1);for(let it=1;it<8;it++)for(let i=0;i<n;i++){if(hp[i]<=0||hot[i]<it)continue;const ri=U[t[i]].r,qr=ri+1.5,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
+  // push overlapping troops apart, a few passes so a packed crowd settles; big ones shove small ones.
+  // Close pairs are found once per step, then only those are checked in each pass.
+  apart(){const{n,hp,x,y,t}=this,H0=this.head,LL=this.list,P=this.pairs;let c=0;
+    for(let i=0;i<n;i++){if(hp[i]<=0)continue;const ri=U[t[i]].r,qr=ri+1.5,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
       for(let s=0;s<2;s++){const h=H0[s],l=LL[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m<=i||hp[m]<=0)continue;
-        const dx=x[i]-x[m],dy=y[i]-y[m],rm=U[t[m]].r,rr=ri+rm+.05,dd=dx*dx+dy*dy;if(dd>=rr*rr)continue;
-        const L=Math.sqrt(dd),ux=L>.001?dx/L:(i&1?1:-1),uy=L>.001?dy/L:.3,o=Math.min(.4,(rr-L)*.9),a=ri*ri,b=rm*rm,wi=b/(a+b);if(rr-L>.08)hot[i]=hot[m]=it+1;
-        this.go(i,x[i]+ux*o*wi,y[i]+uy*o*wi);this.go(m,x[m]-ux*o*(1-wi),y[m]-uy*o*(1-wi))}}}}
+        const dx=x[i]-x[m],dy=y[i]-y[m],rr=ri+U[t[m]].r+.25;if(dx*dx+dy*dy<rr*rr&&c<P.length-1){P[c++]=i;P[c++]=m}}}}
+    for(let it=0;it<7;it++)for(let q=0;q<c;q+=2){const i=P[q],m=P[q+1],dx=x[i]-x[m],dy=y[i]-y[m],ri=U[t[i]].r,rm=U[t[m]].r,rr=ri+rm+.05,dd=dx*dx+dy*dy;if(dd>=rr*rr)continue;
+      const L=Math.sqrt(dd),ux=L>.001?dx/L:(i&1?1:-1),uy=L>.001?dy/L:.3,o=Math.min(.4,(rr-L)*.9),a=ri*ri,b=rm*rm,wi=b/(a+b);
+      this.go(i,x[i]+ux*o*wi,y[i]+uy*o*wi);this.go(m,x[m]-ux*o*(1-wi),y[m]-uy*o*(1-wi))}}
   attack(i,j,u,d,dx,dy,mul){const{x,y}=this,k=this.team[i],by=this.t[i];let dm=u.dmg*mul;
     this.cd[i]=u.cd*(.9+this.R()*.2);this.kick[i]=1;
     if(u.kind=='melee'){if(u.charge&&this.run[i]>.45){dm*=1+3*this.run[i];this.ev.push({e:'crash',x:x[j],y:y[j],team:k})}if(u.charge)this.run[i]=0;this.hit(j,dm,by);this.ev.push({e:'hit',x:(x[i]+x[j])/2,y:(y[i]+y[j])/2})}
@@ -214,7 +218,7 @@ class Sim{
     for(let q=0;q<P.length;q++){const s=P[q];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;
       if(s.l>0){P[w++]=s;continue}
       if(s.k==1){this.near(1-s.team,s.x,s.y,s.aoe,(j,dx,dy)=>{const l=hy(dx,dy);this.hit(j,s.dm*(1-.5*l/s.aoe),s.by);if(U[this.t[j]].r<1)this.go(j,this.x[j]+dx/(l+.2)*.6,this.y[j]+dy/(l+.2)*.6)});this.ev.push({e:'boom',x:s.x,y:s.y,r:s.aoe,team:s.team})}
-      else{let b=-1,bd=99;this.near(1-s.team,s.x,s.y,1.6,(j,dx,dy)=>{const d=hy(dx,dy)-U[this.t[j]].r;if(d<.5&&d<bd){bd=d;b=j}});
+      else{if(s.k==0&&s.by==TRIANGLE)this.ev.push({e:'land',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),team:s.team});let b=-1,bd=99;this.near(1-s.team,s.x,s.y,1.6,(j,dx,dy)=>{const d=hy(dx,dy)-U[this.t[j]].r;if(d<.5&&d<bd){bd=d;b=j}});
         if(b>=0){const c=this.ter[Math.min(H-1,this.y[b]|0)*W+Math.min(W-1,this.x[b]|0)]==T.WOODS?.6:1;this.hit(b,s.dm*c,s.by)}}}
     P.length=w}
 }

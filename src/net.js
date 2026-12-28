@@ -24,8 +24,8 @@ function netOpen(code,opt,on){
   p.on('error',e=>{if(net.peer!=p||net.on)return;netClose();on.lost(e.type=='peer-unavailable'?'No match with that code. Check it with your friend.':e.type=='unavailable-id'?'That code was taken. Try again.':'Could not reach the online service. Check your connection.')});
 }
 // armies travel as [type,x,y,orderIndex] so both sides build exactly the same battle
-const packArmy=u=>{const os=[],a=u.map(v=>{let i=-1;if(v.o){i=os.indexOf(v.o);if(i<0)i=os.push(v.o)-1}return[v.t,v.x,v.y,i]});return{a,o:os.map(o=>({h:o.h,m:o.m}))}};
-function unpackArmy(p,team,budget){const out=[];let left=budget,kings=0;if(!p||!Array.isArray(p.a)||!Array.isArray(p.o))return out;const fin=Number.isFinite,os=p.o.map(o=>({h:Math.max(0,Math.min(FOREVER,+o.h||0)),m:Array.isArray(o.m)&&o.m.length==4&&o.m.every(fin)?o.m:null}));
+const packArmy=u=>{const os=[],a=u.map(v=>{let i=-1;if(v.o){i=os.indexOf(v.o);if(i<0)i=os.push(v.o)-1}return[v.t,v.x,v.y,i]});return{a,o:os.map(o=>({h:o.h,m:o.m,w:o.w||0}))}};
+function unpackArmy(p,team,budget){const out=[];let left=budget,kings=0;if(!p||!Array.isArray(p.a)||!Array.isArray(p.o))return out;const fin=Number.isFinite,os=p.o.map(o=>({h:Math.max(0,Math.min(FOREVER,+o.h||0)),m:Array.isArray(o.m)&&o.m.length==4&&o.m.every(fin)?o.m:null,w:Math.max(0,Math.min(FOREVER,+o.w||0))}));
   for(const[t,x,y,o]of p.a.slice(0,MAXU/2)){if(!Number.isInteger(t)||t<0||t>=NT||!fin(x)||!fin(y)||x<0||x>W||(team?y<H-DEPLOY-.01:y>DEPLOY+.01)||y<0||y>H)continue;if(t==KING&&kings++)continue;if((left-=U[t].cost)<0)break;out.push({t,x,y,team,o:os[o]||null})}return out}
 
 addEventListener('pagehide',()=>{if(net.on)netClose()});

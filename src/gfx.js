@@ -66,7 +66,7 @@ function Gfx(cv){
   o=vec4(c,1.);}`);
   const fx=prog(`layout(location=0)in vec2 p;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;uniform float bake;uniform vec2 sz;out vec2 u;flat out vec4 vb;flat out vec4 vc;${CAM}
   void main(){u=p;vb=B;vc=C;float c=cos(A.w),s=sin(A.w);vec3 w=vec3(mat2(c,s,-s,c)*(p*B.xy)+A.xy,A.z);gl_Position=bake>.5?vec4(w.xy/sz*2.-1.,0.,1.):pj(w);}`,
-  `in vec2 u;flat in vec4 vb;flat in vec4 vc;out vec4 o;void main(){float r=length(u),a=atan(u.y,u.x),k=vb.z,m=0.;
+  `in vec2 u;flat in vec4 vb;flat in vec4 vc;out vec4 o;void main(){float r=length(u),a=atan(u.y,u.x),k=vb.z,m=0.;vec3 col=vc.rgb;
   if(k<.5)m=smoothstep(1.,.7,r);
   else if(k<1.5)m=smoothstep(1.,.95,r)*smoothstep(.78,.95,r)+smoothstep(1.,.9,r)*.12;
   else if(k<2.5)m=(1.-abs(u.y))*smoothstep(-1.,1.,u.x);
@@ -75,8 +75,15 @@ function Gfx(cv){
   else if(k<5.5)m=smoothstep(1.,.6,r)*smoothstep(.62,.85,.5+.5*sin(a*3.+r*9.-vc.w*30.))*.5;
   else if(k<6.5)m=smoothstep(1.,.9,r);
   else if(k<7.5)m=max(smoothstep(.3,.2,abs(u.x))*step(abs(u.y),.95),smoothstep(.3,.2,abs(u.y))*step(abs(u.x),.95));
+  // arrow: wooden shaft, steel head, team-coloured feathers
+  else if(k>8.5&&k<9.5){float y=abs(u.y),x=u.x,sh=step(-.92,x)*step(x,.6)*smoothstep(.2,.12,y),hd=step(.42,x)*smoothstep(0.,.08,(1.-x)*1.35-y),fb=x+y*.38,fe=smoothstep(-1.,-.97,fb)*smoothstep(-.5,-.54,fb)*step(y,.85)*step(x,-.3);
+   m=max(max(sh,hd),fe);col=fe>.5?vc.rgb:hd>.5?vec3(.2,.23,.28):vec3(.45,.33,.22);}
+  // needle bolt: dark lance with a bright streak behind it
+  else if(k>9.5&&k<10.5){float y=abs(u.y),x=u.x,lance=step(.45,x)*smoothstep(0.,.12,(1.-abs(x-.72)*3.6)*.9-y),tr=(1.-smoothstep(0.,.75,y))*smoothstep(-1.,.7,x)*step(x,.8)*.75;m=max(lance,tr);col=mix(vc.rgb,vec3(.12,.14,.18),lance);}
+  // cannon shell: shaded ball
+  else if(k>10.5){m=smoothstep(1.,.9,r);col=mix(vec3(.1,.11,.14),vec3(.5,.54,.6),smoothstep(.75,.05,length(u-vec2(-.3,.35))));}
   else{vec2 q=abs(u);float e=max(q.x,q.y);m=step(e,1.)*(.1+.9*smoothstep(1.-.12/max(vb.x,.12),1.,e));}
-  m*=vb.w;o=vec4(vc.rgb*m,m);}`);
+  m*=vb.w;o=vec4(col*m,m);}`);
   const buf=(d,u=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);return b};
   const IS=9,mkMesh=(v,n)=>{const vb=buf(v),ib=buf(n*IS*4,gl.DYNAMIC_DRAW),va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
     [[0,3,0],[1,3,12],[2,1,24]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,28,o)});gl.bindBuffer(gl.ARRAY_BUFFER,ib);
@@ -103,7 +110,7 @@ function Gfx(cv){
   G.fx=(k,x,y,z,a,sx,sy,al,r,g,b,e=0)=>{if(fxc>=FXN)return;fxd.set([x,y,z,a,sx,sy,k,al,r,g,b,e],fxc++*12)};
   const camU=(P)=>{const c=G.cam,w=cv.width,h=cv.height;gl.uniform4f(P.u.cam,c.x,c.y,2*c.z*G.dpr/w,2*c.z*G.dpr/h);gl.uniform1f(P.u.flip,G.flip);if(P.u.ca){gl.uniform3f(P.u.ca,...G.col[0]);gl.uniform3f(P.u.cb,...G.col[1])}gl.uniform2f(P.u.tilt,Math.cos(c.tilt),Math.sin(c.tilt))};
   const drawFx=bake=>{gl.useProgram(fx.p);gl.uniform1f(fx.u.bake,bake);gl.uniform2f(fx.u.sz,W,H);camU(fx);gl.bindVertexArray(fva);gl.bindBuffer(gl.ARRAY_BUFFER,fib);gl.bufferSubData(gl.ARRAY_BUFFER,0,fxd,0,fxc*12);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,fxc)};
-  G.bake=list=>{if(!list.length)return;const keep=fxc;fxc=0;for(const b of list)G.fx(6,b.x,b.y,0,0,b.s,b.s,.5,...G.col[b.team]);
+  G.bake=list=>{if(!list.length)return;const keep=fxc;fxc=0;for(const b of list)G.fx(6,b.x,b.y,0,0,b.s,b.s,.5,...(b.c||G.col[b.team]));
     gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,BW,BH);gl.disable(gl.DEPTH_TEST);drawFx(1);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fxc=0};
   G.size=()=>{G.dpr=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth*G.dpr|0,h=cv.clientHeight*G.dpr|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}};
   G.end=(t,plan)=>{gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.895,.89,.868,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);

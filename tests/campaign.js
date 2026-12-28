@@ -1,7 +1,7 @@
 // Plays the solo levels with a simple player: buy upgrades and recruits, line up, fight. Shows how the difficulty climbs.
 const S=require('../src/sim.js');Object.assign(globalThis,{NT:11,levelBudget:S.levelBudget});const P=(()=>{const m={exports:{}};new Function('module','NT','levelBudget',require('fs').readFileSync(__dirname+'/../src/progress.js','utf8'))(m,11,S.levelBudget);return m.exports})();
 const st=JSON.parse(JSON.stringify(P.START));let fights=0;
-for(let lv=1;lv<=P.LEVELS;lv++){let tries=0,won=false;while(!won&&tries<25){tries++;fights++;
+for(let lv=1;lv<=(+process.argv[2]||P.LEVELS);lv++){let tries=0,won=false;while(!won&&tries<25){tries++;fights++;
   // half on upgrades (cheapest first), rest on troops in a fixed mix
   for(let buy=true,pot=st.gold*.5;buy;){buy=false;let b=null;P.TREE.forEach((t,i)=>{for(let j=0;j<3;j++)if(!st.up[i+'.'+j]){const c=P.nodeCost(i,j);if(!b||c<b.c)b={k:i+'.'+j,c};break}});if(b&&b.c<=pot){st.up[b.k]=1;st.gold-=b.c;pot-=b.c;buy=true}}
   for(let q=0,idle=0;idle<10;q++){const t=[1,2,3,0,5,7,8,4,9,6][q%10];if(st.own[t]<P.CAP[t]&&st.gold>=S.U[t].cost){st.own[t]++;st.gold-=S.U[t].cost;idle=0;if(t==0)for(let z=0;z<4&&st.gold>0;z++){st.own[0]++;st.gold--}}else idle++}

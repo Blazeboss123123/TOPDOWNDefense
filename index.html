@@ -34,23 +34,23 @@ input[type=range]{accent-color:var(--me);width:120px;height:22px;vertical-align:
 .gold{display:inline-flex;align-items:center;gap:7px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.gold:before,.pr:before{content:"";width:.85em;height:.85em;border-radius:50%;background:#ffc738;box-shadow:inset 0 0 0 .12em #d99a10;display:inline-block}
 #upg{display:flex;gap:20px;flex:1;min-height:0;align-items:stretch}#tree{flex:1;position:relative;min-width:0;min-height:420px}#tree svg.l{position:absolute;inset:0;width:100%;height:100%;stroke-width:3}
 .node{position:absolute;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:10px;background:#fff;border:2.5px solid #c9c6bc;display:grid;place-items:center}.node canvas{width:26px;height:26px}.node small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:11.5px;color:var(--dim);display:flex;gap:3px;align-items:center;background:#f1efe9;padding:0 3px;border-radius:3px}.node.have{background:var(--bar);border-color:var(--me)}.node.can{border-color:var(--ink)}.node.no{opacity:.5}.node.hub{width:62px;height:62px}.node.sel{box-shadow:0 0 0 4px #ffc738}
-#side{width:330px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:11px;padding:15px 17px}.card h3{font-size:16px;margin-bottom:5px}.card p{font-weight:500;color:#555c66;min-height:38px}
+#nd{height:222px;overflow:hidden}#side{width:330px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:11px;padding:15px 17px}.card h3{font-size:16px;margin-bottom:5px}.card p{font-weight:500;color:#555c66;min-height:38px}
 .rec{display:grid;grid-template-columns:24px 1fr auto 76px;gap:9px;align-items:center;padding:5px 0;border-top:1px solid #eeece5;font-variant-numeric:tabular-nums}.rec canvas{width:20px;height:20px}.rec small{color:var(--dim)}.rec .key{min-height:30px;padding:0 8px;font-size:13px}.pr{display:inline-flex;gap:4px;align-items:center}
 #levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;max-width:860px;margin:10px auto;width:100%}.lv{background:#fff;border-radius:11px;height:88px;font-size:26px;font-weight:800;border:2.5px solid transparent;display:grid;place-items:center;align-content:center}.lv small{font-size:12px;font-weight:600;color:var(--dim)}.lv.on{border-color:var(--ink)}.lv.done{color:var(--me)}
-#hover{position:fixed;width:270px;z-index:4;box-shadow:0 6px 24px #0003;pointer-events:none}#hover p{min-height:0}.vs{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}.vs span{display:inline-flex;gap:5px;align-items:center;border-radius:7px;padding:4px 8px;font-size:13px}.vs canvas{width:16px;height:16px}.vs .good{background:#dcefe0}.vs .bad{background:#f8dfd8}.card .k{margin-top:8px;font-size:13px}
+#hover{position:fixed;width:270px;z-index:4;box-shadow:0 6px 24px #0003;pointer-events:none}#hover p{min-height:0}.cost{display:flex;justify-content:space-between}.vs{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}.vs span{display:inline-flex;gap:5px;align-items:center;border-radius:7px;padding:4px 8px;font-size:13px}.vs canvas{width:16px;height:16px}.vs .good{background:#dcefe0}.vs .bad{background:#f8dfd8}.card .k{margin-top:8px;font-size:13px}
 select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 8px;width:100%}
 #code{font-size:38px;font-weight:800;letter-spacing:7px;text-align:center;background:#efece4;border-radius:9px;padding:9px 0 9px 7px;user-select:text;-webkit-user-select:text}#join{font-size:24px;font-weight:800;letter-spacing:5px;text-align:center;text-transform:uppercase;width:100%;border:2px solid #cfccc2;border-radius:9px;padding:8px;background:#fff}
 .maps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.map{display:grid;gap:4px;justify-items:center;font-size:12.5px;padding:5px;border-radius:9px;border:2.5px solid transparent}.map canvas{width:100%;border-radius:5px;outline:1px solid #d5d2c8}.map.on{border-color:var(--ink);background:#fff}#lvmaps,.mh{max-width:860px;width:100%;margin:12px auto 0}.mh{font-size:18px}.box.wide{width:min(560px,100%)}b[id$=budv]{display:inline-block;min-width:46px;text-align:right}
 .sep{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px}.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
 .forms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.forms button{background:#efece4;border-radius:9px;padding:12px;display:grid;gap:7px;justify-items:center}.forms button:hover{background:#e5e1d6}.forms svg{width:84px;height:46px;stroke:none;fill:var(--me)}
 @media(max-width:879px){#bar{flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 10px 13px}#bar>div+div{border:0;padding:0}.tools{grid-template-columns:repeat(8,auto)}.tools .w{grid-column:auto;padding:0 8px;min-height:44px}.tool{min-height:44px;min-width:42px}.acts{grid-template-columns:repeat(6,minmax(0,40px)) 96px}}
-@media(max-width:640px){.maps{grid-template-columns:repeat(2,1fr)}#dock{width:calc(100vw - 16px);bottom:8px}.tools{grid-template-columns:repeat(6,1fr);gap:6px;width:100%}.tool,.tools .w{font-size:10.5px;min-width:0}.tools .w{flex-direction:column;gap:2px;white-space:normal;line-height:1.05}#troops{grid-template-columns:repeat(5,1fr);gap:6px;width:100%}.troop{min-height:46px;padding:3px 0}.acts{width:100%;grid-template-columns:repeat(6,1fr) 84px;gap:6px}#army span.x{display:none}#over{min-height:34px;margin-bottom:6px}#top .key{padding:0 10px;font-size:13px}#score{top:58px;font-size:16px}#upg{flex-direction:column;flex:none}#tree{aspect-ratio:1;min-height:0}.node{width:32px;height:32px;border-radius:7px}.node canvas{width:17px;height:17px}.node small{display:none}.node.hub{width:38px;height:38px}#side{width:100%}.page{padding:14px}#fbar span.v{display:none}}
+@media(max-width:640px){#over{justify-content:center;gap:7px}#views{position:static;transform:none}#over>span{display:none}#brush input{width:74px}#army i{display:none}.maps{grid-template-columns:repeat(2,1fr)}#dock{width:calc(100vw - 16px);bottom:8px}.tools{grid-template-columns:repeat(6,1fr);gap:6px;width:100%}.tool,.tools .w{font-size:10.5px;min-width:0}.tools .w{flex-direction:column;gap:2px;white-space:normal;line-height:1.05}#troops{grid-template-columns:repeat(5,1fr);gap:6px;width:100%}.troop{min-height:46px;padding:3px 0}.acts{width:100%;grid-template-columns:repeat(6,1fr) 84px;gap:6px}#army span.x{display:none}#over{min-height:34px;margin-bottom:6px}#top .key{padding:0 10px;font-size:13px}#score{top:58px;font-size:16px}#upg{flex-direction:column;flex:none}#tree{aspect-ratio:1;min-height:0}.node{width:32px;height:32px;border-radius:7px}.node canvas{width:17px;height:17px}.node small{display:none}.node.hub{width:38px;height:38px}#side{width:100%}.page{padding:14px}#fbar span.v{display:none}}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Battlefield"></canvas><div id="flags"></div>
 <div id="top"><div id="lvl"></div><div class="r"><button class="key go" id="friend">Play a friend</button><button class="key" id="menu">Menu</button></div></div>
 <div id="score" hidden><b></b><b></b></div>
 <div id="dock">
- <div id="orders" class="chip" hidden><span id="seln"></span><label>Wait <input type="range" id="wait" min="0" max="13" value="0" aria-label="How long to wait before charging"> <span id="waitv"></span></label><button class="key" id="send">Send to…</button><button class="key" id="noord">Clear orders</button><button class="key" id="del">Delete</button></div>
+ <div id="orders" class="chip" hidden><span id="seln"></span><label><span id="waitl">Wait</span> <input type="range" id="wait" min="0" max="13" value="0" aria-label="How long to wait before charging"> <span id="waitv"></span></label><label id="lurkl" hidden>Wait there <input type="range" id="lurk" min="0" max="13" value="0" aria-label="How long to lie in wait after arriving"> <span id="lurkv"></span></label><button class="key" id="send">Send to…</button><button class="key" id="noord">Clear orders</button><button class="key" id="del">Delete</button></div>
  <div id="over"><div id="brush" class="chip"><label>Brush <input type="range" id="size" min="1" max="12" value="4"></label></div><span></span>
   <div id="views"><button class="key" data-v="2">2D</button><button class="key" data-v="3">3D</button></div><div id="army" class="chip"><i><b></b></i><span></span></div></div>
  <div id="bar">
@@ -77,7 +77,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 <section class="page" id="p-upg" hidden><header><h1>Upgrades</h1><span class="gold" id="gold"></span><button class="key" data-close>Back to battle</button></header><div id="upg"><div id="tree"></div><div id="side"><div class="card" id="nd" aria-live="polite"></div><div class="card"><div style="display:flex;justify-content:space-between"><h3>Recruit</h3><small style="color:var(--dim)">Hold to buy more</small></div><div id="recs"></div></div></div></div></section>
 <section class="page" id="p-lv" hidden><header><h1>Levels</h1><button class="key" data-close>Back to battle</button></header><div id="levels"></div><h2 class="mh">Map</h2><div class="maps" id="lvmaps"></div></section>
 <div class="veil" id="v-menu" hidden><div class="box"><h2>Menu</h2><button class="key" id="m-snd"></button><button class="key" id="m-col"></button><button class="key" id="m-big"></button><button class="key" id="m-help">Controls</button><button class="key" id="m-reset">Reset solo progress</button><button class="key go" data-close>Close</button></div></div>
-<div class="veil" id="v-help" hidden><div class="box"><h2>Controls</h2><p>Scroll to zoom. Drag with the right mouse button, or use W A S D, to move the camera. F switches between the armies and the whole map.</p><p>Double-click a circle to crown your King. Double-click any other troop to select all of that kind.</p><p>Select troops, then set how long they wait or press Send to and click the map. Hold the click and drag to bend the path. Right-click does the same in one step.</p><p>1 to 9 picks a group that has orders. H holds, G charges, Space pauses, Ctrl Z undoes.</p><p>Touch: two fingers to move and zoom.</p><button class="key go" data-close>Got it</button></div></div>
+<div class="veil" id="v-help" hidden><div class="box"><h2>Controls</h2><p>Scroll to zoom. Drag with the right mouse button, or use W A S D, to move the camera. F switches between the armies and the whole map.</p><p>Double-click a circle to crown your King. Double-click any other troop to select all of that kind.</p><p>Select troops, then set how long they wait or press Send to and click the map. Hold the click and drag to bend the path. Right-click does the same in one step. Wait there makes them hide at that spot before they attack.</p><p>1 to 9 picks a group that has orders. H holds, G charges, Space pauses, Ctrl Z undoes.</p><p>Touch: two fingers to move and zoom.</p><button class="key go" data-close>Got it</button></div></div>
 <div class="veil" id="v-form" hidden><div class="box"><h2>Formations</h2><p>Places your whole army for you.</p><div class="forms" id="forms"></div><button class="key" data-close>Cancel</button></div></div>
 <div class="veil" id="v-net" hidden><div class="box wide"><h2>Play a friend</h2><div id="n-pick" style="display:grid;gap:13px"><label class="row">Budget each <span><input type="range" id="n-bud" min="200" max="6000" step="100" value="1500"> <b id="n-budv"></b></span></label><div class="maps" id="n-maps"></div><button class="key go" id="n-host">Create a code</button><div class="sep">or join your friend</div><input id="join" maxlength="5" placeholder="CODE" aria-label="Friend's code" autocomplete="off" spellcheck="false"><button class="key" id="n-join">Join</button></div><div id="n-code" hidden style="display:grid;gap:12px"><p>Send this code to your friend. The match starts when they join.</p><div id="code"></div><button class="key" id="n-copy">Copy code</button></div><p id="n-st" role="status"></p><button class="key" id="n-x">Cancel</button></div></div>
 <div class="veil" id="v-rules" hidden><div class="box wide"><h2>Map and budget</h2><label class="row">Budget each <span><input type="range" id="r-bud" min="200" max="6000" step="100"> <b id="r-budv"></b></span></label><div class="maps" id="r-maps"></div><button class="key go" id="r-ok">Use these</button><button class="key" data-close>Cancel</button></div></div>
@@ -101,16 +101,16 @@ const hy=(x,y)=>Math.sqrt(x*x+y*y);
 const dsin=x=>{x-=6.283185307179586*Math.floor((x+3.141592653589793)/6.283185307179586);if(x>1.5707963)x=3.141592653589793-x;if(x<-1.5707963)x=-3.141592653589793-x;const q=x*x;return x*(1-q/6*(1-q/20*(1-q/42*(1-q/72))))};
 const CIRCLE=0,SQUARE=1,TRIANGLE=2,DIAMOND=3,HEPTAGON=4,CRESCENT=5,RING=6,NEEDLE=7,OCTAGON=8,NONAGON=9,KING=10,NT=11;
 const U=[
- {k:'circle',n:'Circle',role:'Cheap, fast basic infantry',hp:40,dmg:7,cd:.7,rng:1.2,sp:5,r:0.4,f:1,cost:1,kind:'melee'},
+ {k:'circle',n:'Circle',role:'Cheap, fast basic infantry',hp:42,dmg:7,cd:.7,rng:1.2,sp:5,r:0.4,f:1,cost:1,kind:'melee'},
  {k:'square',n:'Square',role:'Durable defensive unit',hp:135,dmg:9,cd:.9,rng:1.4,sp:3.3,r:0.5,f:1,cost:3,kind:'melee'},
- {k:'triangle',n:'Triangle',role:'Long-range ranged support',hp:30,dmg:10,cd:1.6,rng:23,sp:3.7,r:0.47,f:1,cost:3,kind:'shot',pv:27},
+ {k:'triangle',n:'Triangle',role:'Archer. Long-range ranged support, shoots arrows',hp:30,dmg:10,cd:1.6,rng:23,sp:3.7,r:0.47,f:1,cost:3,kind:'shot',pv:27},
  {k:'diamond',n:'Diamond',role:'Fast charging unit. The first hit after a run-up lands four times harder',hp:115,dmg:17,cd:.75,rng:1.5,sp:6.8,r:0.84,f:2,cost:5,kind:'melee',charge:1},
  {k:'heptagon',n:'Heptagon',role:'Heavy area support. Every slam hits everyone around it',hp:640,dmg:19,cd:1.3,rng:2.4,sp:2.9,r:1.22,f:3,cost:24,kind:'pulse',aoe:3.2},
  {k:'crescent',n:'Crescent',role:'Sweeps a wide melee arc',hp:90,dmg:12,cd:1,rng:1.9,sp:4,r:0.82,f:2,cost:5,kind:'arc',aoe:2.8},
  {k:'ring',n:'Ring',role:'Boosts nearby allies: 20% faster and stronger',hp:270,dmg:12,cd:1.1,rng:11,sp:4.4,r:0.8,f:2,cost:8,kind:'shot',pv:22,aura:7,gives:.2},
  {k:'needle',n:'Needle',role:'Long-range precision unit. One heavy shot at a time',hp:46,dmg:78,cd:1.75,rng:36,sp:3,r:0.86,f:2,cost:5,kind:'snipe'},
  {k:'octagon',n:'Octagon',role:'Heavy defensive fortress. Very slow, very hard to kill',hp:1200,dmg:36,cd:1.1,rng:1.9,sp:1.8,r:1.2,f:3,cost:30,kind:'melee'},
- {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:170,dmg:76,cd:3.4,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
+ {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:150,dmg:72,cd:3.6,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
  {k:'king',n:'King',role:'Double-click a circle to crown him. Nearby troops are 30% faster and stronger',hp:1500,dmg:40,cd:.8,rng:2,sp:3.8,r:1.02,f:3,cost:40,kind:'arc',aoe:3,aura:10,gives:.3},
 ];
 // one loop: each troop counters the next. Hits on the troop you counter do x times the damage, hits back are weakened.
@@ -127,7 +127,6 @@ const MAPS=[
  {n:'The hill',d(p){p.blob(T.HILL,80,50,15);p.blob(T.WOODS,24,44,8)}},
  {n:'Lakes',d(p){p.blob(T.WATER,46,49,8);p.blob(T.WATER,14,38,6);p.blob(T.WOODS,80,50,5)}},
  {n:'High ground',d(p){p.blob(T.HILL,40,36,9);p.river(50,1.5,2.4,[24,58,102,136],7);p.blob(T.WOODS,80,28,5)}},
- {n:'Causeway',d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4)}},
  {n:'Old forest',d(p){for(const q of[[18,48],[44,42],[66,52],[30,24],[80,38]])p.blob(T.WOODS,q[0],q[1],7)}},
  {n:'Two rivers',d(p){p.river(37,1.5,2,[20,56,104,140],7);p.blob(T.WOODS,80,50,6)}},
  {n:'One bridge',d(p){p.river(50,0,3.5,[80],10);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
@@ -137,6 +136,7 @@ const MAPS=[
  {n:'Islands',d(p){for(const q of[[24,50],[52,40],[80,50],[108,38],[136,46]])p.blob(T.WATER,q[0],q[1],4.5)}},
  {n:'Hill forest',d(p){p.blob(T.HILL,80,50,17);p.blob(T.WOODS,80,50,8);p.blob(T.WATER,16,42,6)}},
  {n:'Marsh',d(p){for(const q of[[20,34],[42,48],[66,36],[88,46],[112,34],[134,48]]){p.blob(T.WATER,q[0],q[1],3);p.blob(T.WOODS,q[0]+9,q[1]-4,3.5)}}},
+ {n:'Causeway',d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4)}},
 ];
 function makeMap(id,seed=1){
   const R=rng(seed*7919+id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{g[y*W+x]=t;g[(H-1-y)*W+W-1-x]=t};
@@ -168,14 +168,14 @@ function arrange(count,kind='line'){
 }
 const levelBudget=n=>180+110*(n-1)+21*(n-1)*(n-1);
 function makeEnemy(level,blk){
-  const R=rng(level*104729),b=levelBudget(level),from=[1,1,2,3,5,4,4,6,7,8],w=[.3,.24,.2,.14,.1,.12,.07,.08,.1,.08].map((v,t)=>level<from[t]?0:v).map(v=>v*(.35+R()*1.3)),s=w.reduce((a,v)=>a+v,0),c=w.map((v,t)=>Math.round(b*v/s/U[t].cost));c[KING]=level>2?1:0;
+  const R=rng(level*104729),b=levelBudget(level),from=[1,1,2,3,5,4,4,6,7,8],w=[.3,.24,.2,.14,.1,.12,.07,.08,.1,.08].map((v,t)=>level<from[t]?0:v).map(v=>v*(.6+R()*.8)),s=w.reduce((a,v)=>a+v,0),c=w.map((v,t)=>Math.round(b*v/s/U[t].cost));c[KING]=level>4?1:0;
   const kind=['line','deep','wedge','flanks'][Math.floor(R()*4)],a=arrange(c,kind);
   const late={h:4+Math.floor(R()*3)*3,m:null},go=level>3&&R()<.7;
   const e=a.map(u=>({t:u.t,team:1,x:W-u.x,y:H-u.y,o:u.t==DIAMOND&&go?late:null}));return blk?settle(e,blk,1):e;
 }
 
 // ---------- battle ----------
-const CS=2,GW=W/CS,GH=H/CS,GN=GW*GH,FREE=0,HOLD=1,MARCH=2,DETOUR=3,FOREVER=1e6;
+const CS=2,GW=W/CS,GH=H/CS,GN=GW*GH,FREE=0,HOLD=1,MARCH=2,DETOUR=3,LURK=4,RUSH=1.6,FOREVER=1e6;
 const bez=(g,s)=>{const q=1-s,m=g.m;return[q*q*g.cx+2*q*s*m[0]+s*s*m[2],q*q*g.cy+2*q*s*m[1]+s*s*m[3]]};
 class Sim{
   // opt: {mods:[team][type]={hp,dmg,sp,rng,cd,aura,boost}}
@@ -184,7 +184,7 @@ class Sim{
     this.ter=ter;this.blk=shore(ter);this.R=rng(seed);this.time=0;this.tick=0;this.cx=COUNTERS;
     this.m=[0,1].map(k=>U.map((_,t)=>({hp:1,dmg:1,sp:1,rng:1,cd:1,aura:1,boost:1,...(opt.mods&&opt.mods[k]&&opt.mods[k][t])})));
     for(const f of['x','y','a','hp','mx','cd','fl','kick','boost','bv','run','px','py','sx','sy','pr'])this[f]=F();
-    this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.hot=new Uint8Array(n);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
+    this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.pairs=new Int32Array(n*24+2);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
     this.cnt=[0,0];this.kills=[0,0];this.worth=[0,0];this.groups=[];const by=new Map();
     for(let i=0;i<n;i++){const u=units[i];this.t[i]=u.t;this.team[i]=u.team;this.x[i]=this.px[i]=u.x;this.y[i]=this.py[i]=u.y;
       this.a[i]=u.team?-Math.PI/2:Math.PI/2;this.hp[i]=this.mx[i]=U[u.t].hp*this.m[u.team][u.t].hp;this.cd[i]=this.R()*.8;this.cnt[u.team]++;
@@ -196,15 +196,15 @@ class Sim{
     this.p=[];this.ev=[];this.over=-1;
     this.grid();this.flow(0);this.flow(1);
   }
-  // order: h = seconds to wait first (FOREVER = until told), m = [bend x,y, end x,y] or null
+  // order: h = seconds to wait first (FOREVER = until told), m = [bend x,y, end x,y] or null, w = seconds to lie in wait on arrival
   order(ids,o){let cx=0,cy=0,c=0,sp=99;for(const i of ids){cx+=this.x[i];cy+=this.y[i];c++;sp=Math.min(sp,U[this.t[i]].sp)}if(!c)return;
-    const G={h:o.h,until:this.time+(o.h||0),m:o.m,cx:cx/c,cy:cy/c,sp,team:this.team[ids[0]],end:0,D:null,near:2+Math.sqrt(c)*.6};if(o.m)G.len=Math.max(1,hy(o.m[0]-G.cx,o.m[1]-G.cy)+hy(o.m[2]-o.m[0],o.m[3]-o.m[1]));
+    const G={h:o.h,until:this.time+(o.h||0),m:o.m,w:o.m&&o.w||0,lurk:0,cx:cx/c,cy:cy/c,sp,team:this.team[ids[0]],end:0,D:null,near:2+Math.sqrt(c)*.6};if(o.m)G.len=Math.max(1,hy(o.m[0]-G.cx,o.m[1]-G.cy)+hy(o.m[2]-o.m[0],o.m[3]-o.m[1]));
     const id=this.groups.push(G)-1;for(const i of ids){this.g[i]=id;this.st[i]=o.h>0?HOLD:o.m?MARCH:FREE;this.sx[i]=this.x[i];this.sy[i]=this.y[i];this.pr[i]=0;this.run[i]=0}}
   // live command from a player: {k:'o',ids,h,m} gives orders, {k:'c',ids} charges
   cmd(team,c){if(!c||!Array.isArray(c.ids))return;const ids=[...new Set(c.ids)].filter(i=>Number.isInteger(i)&&i>=0&&i<this.n&&this.team[i]==team&&this.hp[i]>0);if(!ids.length)return;
     if(c.k=='c'){for(const i of ids)this.st[i]=FREE;return}
     const m=Array.isArray(c.m)&&c.m.length==4&&c.m.every(Number.isFinite)?c.m.map((v,q)=>Math.max(1,Math.min((q%2?H:W)-1,v))):null;
-    this.order(ids,{h:Math.max(0,Math.min(FOREVER,+c.h||0)),m})}
+    this.order(ids,{h:Math.max(0,Math.min(FOREVER,+c.h||0)),m,w:Math.max(0,Math.min(FOREVER,+c.w||0))})}
   hash(){let h=this.tick;for(let i=0;i<this.n;i++)h=Math.imul(h^(this.hp[i]*8|0)^(this.x[i]*64|0)<<9^(this.y[i]*64|0),16777619);return h}
   // move, but never into water: slide along the shore instead
   go(i,nx,ny){nx=Math.max(.6,Math.min(W-.6,nx));ny=Math.max(.6,Math.min(H-.6,ny));const b=this.blk,x=this.x[i],y=this.y[i];
@@ -257,22 +257,24 @@ class Sim{
         const reach=u.rng>5?rngE:u.rng+U[t[j]].r*.8+u.r*.4;inReach=d<=reach;
         if(d>reach*(u.rng>5?.94:.9)){mx=dx/d;my=dy/d}
         if(inReach&&cd[i]<=0)this.attack(i,j,u,d,dx,dy,up*M.dmg)}
-      if(st[i]==HOLD){const G=this.groups[this.g[i]];mx=my=0;if(this.time>=G.until){st[i]=G.m?MARCH:FREE;this.sx[i]=x[i];this.sy[i]=y[i]}}
-      else if(st[i]==MARCH){const G=this.groups[this.g[i]];if(!G.end)G.end=this.time+G.len/G.sp*3+12;
+      const there=()=>{const G=this.groups[this.g[i]];if(!G.w){st[i]=FREE;return}if(!G.lurk)G.lurk=this.time+G.w;st[i]=LURK};
+      if(st[i]==LURK){mx=my=0;if(this.time>=this.groups[this.g[i]].lurk)st[i]=FREE}
+      else if(st[i]==HOLD){const G=this.groups[this.g[i]];mx=my=0;if(this.time>=G.until){st[i]=G.m?MARCH:FREE;this.sx[i]=x[i];this.sy[i]=y[i]}}
+      else if(st[i]==MARCH){const G=this.groups[this.g[i]];if(!G.end)G.end=this.time+G.len/G.sp*2+12;
         const b=bez(G,this.pr[i]),tx=Math.max(1,Math.min(W-1,this.sx[i]+b[0]-G.cx)),tyy=Math.max(1,Math.min(H-1,this.sy[i]+b[1]-G.cy)),dx=tx-x[i],dy=tyy-y[i],l=hy(dx,dy);
-        sp=G.sp*TSPEED[ter]*up;if(l<1.6)this.pr[i]=Math.min(1,this.pr[i]+sp*dt*1.15/G.len);
-        if((this.pr[i]>=1&&l<1.8)||this.time>G.end||(u.rng<5&&d<2.6))st[i]=FREE;
+        sp=G.sp*RUSH*TSPEED[ter]*up;if(l<1.6)this.pr[i]=Math.min(1,this.pr[i]+sp*dt*1.15/G.len);
+        if(u.rng<5&&d<2.6)st[i]=FREE;else if((this.pr[i]>=1&&l<1.8)||this.time>G.end)there();
         else if(l>.05){const s=Math.min(1,l/(sp*dt));mx=dx/l*s;my=dy/l*s;if(!inReach){fx=dx;fy=dy}
           // water in the way: walk round it to the same place
           const nx=x[i]+mx*1.2,ny=y[i]+my*1.2;if(this.blk[Math.max(0,Math.min(H-1,ny|0))*W+Math.max(0,Math.min(W-1,nx|0))])st[i]=DETOUR}}
       if(st[i]==DETOUR){const G=this.groups[this.g[i]];if(!G.D){G.D=new Float32Array(W*H);let ex=G.m[2]|0,ey=G.m[3]|0,best=-1,bd=1e9;for(let c=0;c<W*H;c++)if(!this.blk[c]){const q=c%W-ex,w=(c/W|0)-ey,z=q*q+w*w;if(z<bd){bd=z;best=c}}this.spread(G.D,[best])}
-        mx=my=0;if(G.D[cell]<G.near||this.time>G.end*1.5||(u.rng<5&&d<2.6))st[i]=FREE;else sp=G.sp*TSPEED[ter]*up}
+        mx=my=0;if(u.rng<5&&d<2.6)st[i]=FREE;else if(G.D[cell]<G.near||this.time>G.end*1.5)there();else sp=G.sp*RUSH*TSPEED[ter]*up}
       // follow the route map when far from a target, or when water or rough ground lies ahead
       if(st[i]==FREE&&(j<0||((mx||my)&&(d>5||this.dist[k][cell]>d*1.5+3)))||st[i]==DETOUR){const D=st[i]==DETOUR?this.groups[this.g[i]].D:this.dist[k],cx=Math.min(W-1,x[i]|0),cy=Math.min(H-1,y[i]|0);let b=D[cell],bx=0,by=0;
         for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const nx=cx+p,ny=cy+q;if((p||q)&&nx>=0&&ny>=0&&nx<W&&ny<H){const v=D[ny*W+nx]+(p&&q?.41:0);if(v<b){b=v;bx=p;by=q}}}
         const e=cx<W-1?D[cell+1]:1e9,w=cx?D[cell-1]:1e9,s=cy<H-1?D[cell+W]:1e9,o=cy?D[cell-W]:1e9;if(e<1e8&&w<1e8&&s<1e8&&o<1e8&&(e!=w||s!=o)){bx=w-e;by=o-s}
         if(bx||by){const l=hy(bx,by);mx=bx/l;my=by/l;if(j<0||!inReach){fx=mx;fy=my}}}
-      if(u.charge){if(st[i]!=HOLD&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
+      if(u.charge){if(st[i]!=HOLD&&st[i]!=LURK&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
       // keep apart, heavier pieces shove lighter ones
       let ox=0,oy=0;const qr=u.r+1.45,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
       for(let s=0;s<2;s++){const h=this.head[s],l=this.list[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m==i)continue;
@@ -286,13 +288,15 @@ class Sim{
     if(!this.cnt[0]||!this.cnt[1])this.over=this.cnt[0]?0:this.cnt[1]?1:2;
     else if(this.time>300)this.over=this.cnt[0]*this.start[1]>=this.cnt[1]*this.start[0]?0:1;
   }
-  // push overlapping troops apart, a few passes so a packed crowd settles; big ones shove small ones
-  apart(){const{n,hp,x,y,t}=this,H0=this.head,LL=this.list;
-    const hot=this.hot;hot.fill(1);for(let it=1;it<8;it++)for(let i=0;i<n;i++){if(hp[i]<=0||hot[i]<it)continue;const ri=U[t[i]].r,qr=ri+1.5,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
+  // push overlapping troops apart, a few passes so a packed crowd settles; big ones shove small ones.
+  // Close pairs are found once per step, then only those are checked in each pass.
+  apart(){const{n,hp,x,y,t}=this,H0=this.head,LL=this.list,P=this.pairs;let c=0;
+    for(let i=0;i<n;i++){if(hp[i]<=0)continue;const ri=U[t[i]].r,qr=ri+1.5,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
       for(let s=0;s<2;s++){const h=H0[s],l=LL[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m<=i||hp[m]<=0)continue;
-        const dx=x[i]-x[m],dy=y[i]-y[m],rm=U[t[m]].r,rr=ri+rm+.05,dd=dx*dx+dy*dy;if(dd>=rr*rr)continue;
-        const L=Math.sqrt(dd),ux=L>.001?dx/L:(i&1?1:-1),uy=L>.001?dy/L:.3,o=Math.min(.4,(rr-L)*.9),a=ri*ri,b=rm*rm,wi=b/(a+b);if(rr-L>.08)hot[i]=hot[m]=it+1;
-        this.go(i,x[i]+ux*o*wi,y[i]+uy*o*wi);this.go(m,x[m]-ux*o*(1-wi),y[m]-uy*o*(1-wi))}}}}
+        const dx=x[i]-x[m],dy=y[i]-y[m],rr=ri+U[t[m]].r+.25;if(dx*dx+dy*dy<rr*rr&&c<P.length-1){P[c++]=i;P[c++]=m}}}}
+    for(let it=0;it<7;it++)for(let q=0;q<c;q+=2){const i=P[q],m=P[q+1],dx=x[i]-x[m],dy=y[i]-y[m],ri=U[t[i]].r,rm=U[t[m]].r,rr=ri+rm+.05,dd=dx*dx+dy*dy;if(dd>=rr*rr)continue;
+      const L=Math.sqrt(dd),ux=L>.001?dx/L:(i&1?1:-1),uy=L>.001?dy/L:.3,o=Math.min(.4,(rr-L)*.9),a=ri*ri,b=rm*rm,wi=b/(a+b);
+      this.go(i,x[i]+ux*o*wi,y[i]+uy*o*wi);this.go(m,x[m]-ux*o*(1-wi),y[m]-uy*o*(1-wi))}}
   attack(i,j,u,d,dx,dy,mul){const{x,y}=this,k=this.team[i],by=this.t[i];let dm=u.dmg*mul;
     this.cd[i]=u.cd*(.9+this.R()*.2);this.kick[i]=1;
     if(u.kind=='melee'){if(u.charge&&this.run[i]>.45){dm*=1+3*this.run[i];this.ev.push({e:'crash',x:x[j],y:y[j],team:k})}if(u.charge)this.run[i]=0;this.hit(j,dm,by);this.ev.push({e:'hit',x:(x[i]+x[j])/2,y:(y[i]+y[j])/2})}
@@ -307,7 +311,7 @@ class Sim{
     for(let q=0;q<P.length;q++){const s=P[q];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;
       if(s.l>0){P[w++]=s;continue}
       if(s.k==1){this.near(1-s.team,s.x,s.y,s.aoe,(j,dx,dy)=>{const l=hy(dx,dy);this.hit(j,s.dm*(1-.5*l/s.aoe),s.by);if(U[this.t[j]].r<1)this.go(j,this.x[j]+dx/(l+.2)*.6,this.y[j]+dy/(l+.2)*.6)});this.ev.push({e:'boom',x:s.x,y:s.y,r:s.aoe,team:s.team})}
-      else{let b=-1,bd=99;this.near(1-s.team,s.x,s.y,1.6,(j,dx,dy)=>{const d=hy(dx,dy)-U[this.t[j]].r;if(d<.5&&d<bd){bd=d;b=j}});
+      else{if(s.k==0&&s.by==TRIANGLE)this.ev.push({e:'land',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),team:s.team});let b=-1,bd=99;this.near(1-s.team,s.x,s.y,1.6,(j,dx,dy)=>{const d=hy(dx,dy)-U[this.t[j]].r;if(d<.5&&d<bd){bd=d;b=j}});
         if(b>=0){const c=this.ter[Math.min(H-1,this.y[b]|0)*W+Math.min(W-1,this.x[b]|0)]==T.WOODS?.6:1;this.hit(b,s.dm*c,s.by)}}}
     P.length=w}
 }
@@ -403,7 +407,7 @@ function Gfx(cv){
   o=vec4(c,1.);}`);
   const fx=prog(`layout(location=0)in vec2 p;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;uniform float bake;uniform vec2 sz;out vec2 u;flat out vec4 vb;flat out vec4 vc;${CAM}
   void main(){u=p;vb=B;vc=C;float c=cos(A.w),s=sin(A.w);vec3 w=vec3(mat2(c,s,-s,c)*(p*B.xy)+A.xy,A.z);gl_Position=bake>.5?vec4(w.xy/sz*2.-1.,0.,1.):pj(w);}`,
-  `in vec2 u;flat in vec4 vb;flat in vec4 vc;out vec4 o;void main(){float r=length(u),a=atan(u.y,u.x),k=vb.z,m=0.;
+  `in vec2 u;flat in vec4 vb;flat in vec4 vc;out vec4 o;void main(){float r=length(u),a=atan(u.y,u.x),k=vb.z,m=0.;vec3 col=vc.rgb;
   if(k<.5)m=smoothstep(1.,.7,r);
   else if(k<1.5)m=smoothstep(1.,.95,r)*smoothstep(.78,.95,r)+smoothstep(1.,.9,r)*.12;
   else if(k<2.5)m=(1.-abs(u.y))*smoothstep(-1.,1.,u.x);
@@ -412,8 +416,15 @@ function Gfx(cv){
   else if(k<5.5)m=smoothstep(1.,.6,r)*smoothstep(.62,.85,.5+.5*sin(a*3.+r*9.-vc.w*30.))*.5;
   else if(k<6.5)m=smoothstep(1.,.9,r);
   else if(k<7.5)m=max(smoothstep(.3,.2,abs(u.x))*step(abs(u.y),.95),smoothstep(.3,.2,abs(u.y))*step(abs(u.x),.95));
+  // arrow: wooden shaft, steel head, team-coloured feathers
+  else if(k>8.5&&k<9.5){float y=abs(u.y),x=u.x,sh=step(-.92,x)*step(x,.6)*smoothstep(.2,.12,y),hd=step(.42,x)*smoothstep(0.,.08,(1.-x)*1.35-y),fb=x+y*.38,fe=smoothstep(-1.,-.97,fb)*smoothstep(-.5,-.54,fb)*step(y,.85)*step(x,-.3);
+   m=max(max(sh,hd),fe);col=fe>.5?vc.rgb:hd>.5?vec3(.2,.23,.28):vec3(.45,.33,.22);}
+  // needle bolt: dark lance with a bright streak behind it
+  else if(k>9.5&&k<10.5){float y=abs(u.y),x=u.x,lance=step(.45,x)*smoothstep(0.,.12,(1.-abs(x-.72)*3.6)*.9-y),tr=(1.-smoothstep(0.,.75,y))*smoothstep(-1.,.7,x)*step(x,.8)*.75;m=max(lance,tr);col=mix(vc.rgb,vec3(.12,.14,.18),lance);}
+  // cannon shell: shaded ball
+  else if(k>10.5){m=smoothstep(1.,.9,r);col=mix(vec3(.1,.11,.14),vec3(.5,.54,.6),smoothstep(.75,.05,length(u-vec2(-.3,.35))));}
   else{vec2 q=abs(u);float e=max(q.x,q.y);m=step(e,1.)*(.1+.9*smoothstep(1.-.12/max(vb.x,.12),1.,e));}
-  m*=vb.w;o=vec4(vc.rgb*m,m);}`);
+  m*=vb.w;o=vec4(col*m,m);}`);
   const buf=(d,u=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);return b};
   const IS=9,mkMesh=(v,n)=>{const vb=buf(v),ib=buf(n*IS*4,gl.DYNAMIC_DRAW),va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
     [[0,3,0],[1,3,12],[2,1,24]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,28,o)});gl.bindBuffer(gl.ARRAY_BUFFER,ib);
@@ -440,7 +451,7 @@ function Gfx(cv){
   G.fx=(k,x,y,z,a,sx,sy,al,r,g,b,e=0)=>{if(fxc>=FXN)return;fxd.set([x,y,z,a,sx,sy,k,al,r,g,b,e],fxc++*12)};
   const camU=(P)=>{const c=G.cam,w=cv.width,h=cv.height;gl.uniform4f(P.u.cam,c.x,c.y,2*c.z*G.dpr/w,2*c.z*G.dpr/h);gl.uniform1f(P.u.flip,G.flip);if(P.u.ca){gl.uniform3f(P.u.ca,...G.col[0]);gl.uniform3f(P.u.cb,...G.col[1])}gl.uniform2f(P.u.tilt,Math.cos(c.tilt),Math.sin(c.tilt))};
   const drawFx=bake=>{gl.useProgram(fx.p);gl.uniform1f(fx.u.bake,bake);gl.uniform2f(fx.u.sz,W,H);camU(fx);gl.bindVertexArray(fva);gl.bindBuffer(gl.ARRAY_BUFFER,fib);gl.bufferSubData(gl.ARRAY_BUFFER,0,fxd,0,fxc*12);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,fxc)};
-  G.bake=list=>{if(!list.length)return;const keep=fxc;fxc=0;for(const b of list)G.fx(6,b.x,b.y,0,0,b.s,b.s,.5,...G.col[b.team]);
+  G.bake=list=>{if(!list.length)return;const keep=fxc;fxc=0;for(const b of list)G.fx(6,b.x,b.y,0,0,b.s,b.s,.5,...(b.c||G.col[b.team]));
     gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,BW,BH);gl.disable(gl.DEPTH_TEST);drawFx(1);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fxc=0};
   G.size=()=>{G.dpr=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth*G.dpr|0,h=cv.clientHeight*G.dpr|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}};
   G.end=(t,plan)=>{gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.895,.89,.868,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
@@ -488,8 +499,8 @@ function netOpen(code,opt,on){
   p.on('error',e=>{if(net.peer!=p||net.on)return;netClose();on.lost(e.type=='peer-unavailable'?'No match with that code. Check it with your friend.':e.type=='unavailable-id'?'That code was taken. Try again.':'Could not reach the online service. Check your connection.')});
 }
 // armies travel as [type,x,y,orderIndex] so both sides build exactly the same battle
-const packArmy=u=>{const os=[],a=u.map(v=>{let i=-1;if(v.o){i=os.indexOf(v.o);if(i<0)i=os.push(v.o)-1}return[v.t,v.x,v.y,i]});return{a,o:os.map(o=>({h:o.h,m:o.m}))}};
-function unpackArmy(p,team,budget){const out=[];let left=budget,kings=0;if(!p||!Array.isArray(p.a)||!Array.isArray(p.o))return out;const fin=Number.isFinite,os=p.o.map(o=>({h:Math.max(0,Math.min(FOREVER,+o.h||0)),m:Array.isArray(o.m)&&o.m.length==4&&o.m.every(fin)?o.m:null}));
+const packArmy=u=>{const os=[],a=u.map(v=>{let i=-1;if(v.o){i=os.indexOf(v.o);if(i<0)i=os.push(v.o)-1}return[v.t,v.x,v.y,i]});return{a,o:os.map(o=>({h:o.h,m:o.m,w:o.w||0}))}};
+function unpackArmy(p,team,budget){const out=[];let left=budget,kings=0;if(!p||!Array.isArray(p.a)||!Array.isArray(p.o))return out;const fin=Number.isFinite,os=p.o.map(o=>({h:Math.max(0,Math.min(FOREVER,+o.h||0)),m:Array.isArray(o.m)&&o.m.length==4&&o.m.every(fin)?o.m:null,w:Math.max(0,Math.min(FOREVER,+o.w||0))}));
   for(const[t,x,y,o]of p.a.slice(0,MAXU/2)){if(!Number.isInteger(t)||t<0||t>=NT||!fin(x)||!fin(y)||x<0||x>W||(team?y<H-DEPLOY-.01:y>DEPLOY+.01)||y<0||y>H)continue;if(t==KING&&kings++)continue;if((left-=U[t].cost)<0)break;out.push({t,x,y,team,o:os[o]||null})}return out}
 
 addEventListener('pagehide',()=>{if(net.on)netClose()});
@@ -540,10 +551,10 @@ const setTool=t=>{tool=t;pasting=false;arm=false;if(t!='select')sel.clear();sync
 const fighting=()=>mode=='fight',list=()=>[...sel];
 const mid=()=>{let x=0,y=0,n=0;for(const u of sel){x+=fighting()?sim.x[u]:u.x;y+=fighting()?sim.y[u]:u.y;n++}return n?[x/n,y/n]:[0,0]};
 function issue(c){if(net.on)net.out.push(c);else sim.cmd(me,c)}
-function give(f){if(!sel.size)return tip('Select some troops first');if(fighting()){const o=f({h:0,m:null});issue(o?{k:'o',ids:list(),h:o.h,m:o.m}:{k:'c',ids:list()})}
+function give(f){if(!sel.size)return tip('Select some troops first');if(fighting()){const o=f({h:0,m:null});issue(o?{k:'o',ids:list(),h:o.h,m:o.m,w:o.w||0}:{k:'c',ids:list()})}
   else{const made=new Map();for(const u of sel){const old=u.o;if(!made.has(old)){const n=f(old||{h:0,m:null});made.set(old,n&&(n.h||n.m)?n:null)}u.o=made.get(old)}sync();save()}}
-const sendTo=(x,y,b)=>{const c=mid(),m=b||[(c[0]+x)/2,(c[1]+y)/2],h=fighting()?0:null,o={m:[m[0],m[1],x,y]};if(fighting())give(()=>({h,...o}));else{const waits=new Map();for(const u of sel){const k=u.o?u.o.h:0;if(!waits.has(k))waits.set(k,{h:k,...o});u.o=waits.get(k)}sync();save()}snd(640,.1,.06,'triangle',1.3,'ord')};
-const setWait=h=>give(o=>({h,m:o.m}));
+const sendTo=(x,y,b)=>{const c=mid(),m=b||[(c[0]+x)/2,(c[1]+y)/2],h=fighting()?0:null,o={m:[m[0],m[1],x,y]};if(fighting())give(()=>({h,...o}));else{const waits=new Map();for(const u of sel){const h=u.o?u.o.h:0,w=u.o&&u.o.w||0,k=h+','+w;if(!waits.has(k))waits.set(k,{h,w,...o});u.o=waits.get(k)}sync();save()}snd(640,.1,.06,'triangle',1.3,'ord')};
+const setWait=h=>give(o=>({...o,h})),setLurk=w=>give(o=>({...o,w}));
 // groups that have orders, for the flags on the map and number keys
 function groups(){const by=new Map();if(sim){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me&&sim.st[i]){const k=sim.g[i];if(!by.has(k))by.set(k,{ids:[],x:0,y:0,G:sim.groups[k],st:sim.st[i]});const q=by.get(k);q.ids.push(i);q.x+=sim.x[i];q.y+=sim.y[i]}}
   else for(const u of units)if(mine(u)&&u.o){if(!by.has(u.o))by.set(u.o,{ids:[],x:0,y:0,o:u.o});const q=by.get(u.o);q.ids.push(u);q.x+=u.x;q.y+=u.y}
@@ -560,7 +571,7 @@ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.focus({p
   const L={a:w,b:w,s};
   if(fighting()){drag={k:'box',add:e.shiftKey,...L};return}
   if(pasting){pasteAt(w);return}
-  if(tool=='select'){const h=handle(s);if(h){push();const o={h:h.q.o.h,m:h.q.o.m.slice()};for(const u of h.q.ids)u.o=o;drag={...h,o,cx:h.q.x,cy:h.q.y,...L};return}
+  if(tool=='select'){const h=handle(s);if(h){push();const o={...h.q.o,m:h.q.o.m.slice()};for(const u of h.q.ids)u.o=o;drag={...h,o,cx:h.q.x,cy:h.q.y,...L};return}
     const u=pick(w);if(u){if(!sel.has(u)){if(!e.shiftKey)sel.clear();const grp=u.o?units.filter(v=>v.o==u.o):[u];grp.forEach(v=>sel.add(v))}drag={k:'move',...L}}else drag={k:'box',add:e.shiftKey,...L};sync();return}
   push();if(tool=='fill'){drag={k:'fill',did:1,...L};return}drag={k:'paint',did:1,...L};tool=='erase'?wipe(...w):dab(...w)};
 cv.onpointermove=e=>{const s=pos(e),w=g.world(...s);mouse=w;
@@ -573,7 +584,7 @@ cv.onpointermove=e=>{const s=pos(e),w=g.world(...s);mouse=w;
 let lastTap=null;
 const up=e=>{const s=ptr.get(e.pointerId)||pos(e);ptr.delete(e.pointerId);if(pan){const p=pan;pan=null;if(p.right&&Math.hypot(s[0]-p.from[0],s[1]-p.from[1])<5&&sel.size&&mode!='over'&&!(net.on&&net.mine&&mode=='plan'))sendTo(...g.world(...s));return}
   if(!drag)return;const{k,a,b}=drag,d=drag;drag=null;const click=Math.hypot(s[0]-(d.s||s)[0],s[1]-(d.s||s)[1])<6,t=performance.now();
-  if((k=='box'||k=='paint'||k=='move')&&click&&tool!='erase'){const u=pick(a),dbl=lastTap&&t-lastTap.t<380&&Math.hypot(s[0]-lastTap.s[0],s[1]-lastTap.s[1])<14;lastTap=dbl?null:{t,s};
+  if((k=='box'||k=='paint'||k=='move'||k=='fill')&&click&&tool!='erase'){const u=pick(a),dbl=lastTap&&t-lastTap.t<380&&Math.hypot(s[0]-lastTap.s[0],s[1]-lastTap.s[1])<14;lastTap=dbl?null:{t,s};
     if(dbl&&u!=null){if(!fighting()&&(u.t==0||u.t==KING)){crown(u);return}const ty=fighting()?sim.t[u]:u.t;if(!fighting())tool='select';sel.clear();if(fighting()){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me&&sim.t[i]==ty)sel.add(i)}else for(const v of units)if(mine(v)&&v.t==ty)sel.add(v);sync();return}}
   if(k=='send'){const bent=Math.hypot(b[0]-a[0],b[1]-a[1])>2;arm=false;const c=mid();sendTo(clamp(a[0],1,W-1),clamp(a[1],1,H-1),bent?[clamp(2*b[0]-(c[0]+a[0])/2,1,W-1),clamp(2*b[1]-(c[1]+a[1])/2,1,H-1)]:null);sync();return}
   if(k=='fill')for(const[x,y]of lineup(...a,...b))put(ut,x,y);
@@ -608,7 +619,7 @@ $('#undo').onclick=back;$('#clear').onclick=()=>{push();setMine([])};
 $('#all').onclick=()=>{tool='select';pasting=false;sel=new Set(units.filter(mine));sync()};
 $('#paste').onclick=()=>{if(sel.size){const c=mid();clip=list().filter(u=>u.t!=KING).map(u=>({t:u.t,x:u.x-Math.round(c[0]),y:u.y-Math.round(c[1]),o:u.o&&!u.o.m?u.o:null}));sel.clear();pasting=true;tool='select';tip('Click where to paste')}else if(clip){pasting=!pasting}else tip('Select some troops first');sync()};
 function pasteAt(w){push();let n=0;const L=Array.from({length:10},(_,t)=>left(t));let cash=net.budget-spent();for(const u of clip){if(net.on?cash<U[u.t].cost:L[u.t]<=0)continue;if(put(u.t,u.x+Math.round(w[0]),u.y+Math.round(w[1]),u.o)){L[u.t]--;cash-=U[u.t].cost;n++}}if(n<clip.length)tip(n?`Pasted ${n} of ${clip.length}. The rest did not fit or ran out`:'No room, or no troops left');if(!n)undo.pop();sync();save()}
-$('#wait').oninput=e=>{setWait(WAITS[e.target.value])};$('#noord').onclick=()=>give(()=>null);$('#del').onclick=()=>{push();units=units.filter(u=>!sel.has(u));sel.clear();reocc();sync();save()};
+$('#wait').oninput=e=>{setWait(WAITS[e.target.value])};$('#lurk').oninput=e=>setLurk(WAITS[e.target.value]);$('#noord').onclick=()=>give(()=>null);$('#del').onclick=()=>{push();units=units.filter(u=>!sel.has(u));sel.clear();reocc();sync();save()};
 const armSend=()=>{if(!sel.size)return tip('Select some troops first');arm=!arm;if(arm)tip('Click where to send them. Hold and drag to bend the path');sync()};$('#send').onclick=$('#fsend').onclick=armSend;
 $('#fall').onclick=()=>{sel.clear();for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me)sel.add(i);sync()};$('#fhold').onclick=()=>give(()=>({h:FOREVER,m:null}));$('#fgo').onclick=()=>give(()=>null);
 $('#pause').onclick=()=>{paused=!paused;sync()};$$('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;paused=false;sync()});
@@ -622,7 +633,8 @@ function sync(){const plan=mode=='plan',N=net.on;$('#bar').hidden=!plan;$('#bar2
   if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,n[t]));b.classList.toggle('out',n[t]<=0)});
     const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=N?net.budget:en;$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
     const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
-    if(sel.size){const h=new Set(list().map(u=>u.o?u.o.h:0)),v=h.size==1?[...h][0]:null;$('#seln').textContent=fmt(sel.size)+' selected';$('#waitv').textContent=v==null?'mixed':waitTxt(v);if(v!=null)$('#wait').value=Math.max(0,WAITS.indexOf(v));$('#noord').disabled=!list().some(u=>u.o)}}
+    if(sel.size){const h=new Set(list().map(u=>u.o?u.o.h:0)),v=h.size==1?[...h][0]:null;$('#seln').textContent=fmt(sel.size)+' selected';$('#waitv').textContent=v==null?'mixed':waitTxt(v);if(v!=null)$('#wait').value=Math.max(0,WAITS.indexOf(v));$('#noord').disabled=!list().some(u=>u.o);
+      const go=list().filter(u=>u.o&&u.o.m),L=new Set(go.map(u=>u.o.w||0)),w=L.size==1?[...L][0]:null;$('#lurkl').hidden=!go.length;$('#waitl').textContent=go.length?'Leave after':'Wait';$('#lurkv').textContent=w==null?'mixed':waitTxt(w);if(w!=null)$('#lurk').value=Math.max(0,WAITS.indexOf(w))}}
   else['#fhold','#fsend','#fgo'].forEach(q=>$(q).disabled=!sel.size||mode!='fight');
   tally()}
 function tally(){if(!sim)return;const b=$$('#score b');b[0].textContent=fmt(sim.cnt[me]);b[1].textContent=fmt(sim.cnt[1-me])}
@@ -653,7 +665,7 @@ $('#lvb').onclick=()=>{if(net.on){if(net.me)return tip('Your friend made the cod
 const FK=[['line','Battle line'],['deep','Deep block'],['wedge','Wedge'],['flanks','Two armies']];FK.forEach(([k,n])=>{const b=document.createElement('button'),c=Array(NT).fill(0);c[0]=70;c[1]=50;c[2]=40;c[3]=24;b.innerHTML=`<svg viewBox="8 0 144 50" preserveAspectRatio="xMidYMid meet">${arrange(c,k).map(u=>`<rect x="${u.x-.45}" y="${46-u.y}" width="1.3" height="1.3"/>`).join('')}</svg>${n}`;b.onclick=()=>{closeAll();formation(k)};$('#forms').append(b)});$('#form').onclick=()=>{if(net.on&&net.mine)return tip('Press Ready again to change your army');show('#v-form')};
 // what a troop does, what it beats and what beats it: shown when you point at it
 const LOSES=t=>t==KING?COUNTERS.king:COUNTERS.beats.indexOf(t);
-function describe(t,el){el.innerHTML='';const u=U[t],h=document.createElement('h3'),p=document.createElement('p');h.textContent=u.n;p.textContent=u.role+'.';el.append(h,p);const r=document.createElement('div');r.className='vs';const row=(w,q,c)=>{const d=document.createElement('span');d.className=c;d.append(w,mk(U[q].k,'currentColor'),U[q].n);r.append(d)};row('Beats',COUNTERS.beats[t],'good');row('Loses to',LOSES(t),'bad');el.append(r);if(t==0){const k=document.createElement('p');k.className='k';k.textContent='Double-click one on the map to crown him King.';el.append(k)}}
+function describe(t,el){el.innerHTML='';const u=U[t],h=document.createElement('h3'),p=document.createElement('p');h.innerHTML=`<span>${u.n}</span><span class="pr">${u.cost}</span>`;h.className='cost';p.textContent=u.role+'.';el.append(h,p);const r=document.createElement('div');r.className='vs';const row=(w,q,c)=>{const d=document.createElement('span');d.className=c;d.append(w,mk(U[q].k,'currentColor'),U[q].n);r.append(d)};row('Beats',COUNTERS.beats[t],'good');row('Loses to',LOSES(t),'bad');el.append(r);if(t==0){const k=document.createElement('p');k.className='k';k.textContent='Double-click one on the map to crown him King.';el.append(k)}}
 let cardT;const card=(t,b)=>{clearTimeout(cardT);const c=$('#hover');describe(t,c);c.hidden=false;const r=b.getBoundingClientRect(),w=c.offsetWidth;c.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';c.style.top=r.top-c.offsetHeight-12+'px'},uncard=(ms=0)=>{clearTimeout(cardT);cardT=setTimeout(()=>$('#hover').hidden=true,ms)};
 $$('.troop').forEach((b,t)=>{b.onpointerenter=()=>card(t,b);b.onpointerleave=e=>uncard(e.pointerType=='mouse'?0:2600);b.onfocus=()=>{if(b.matches(':focus-visible'))card(t,b)};b.onblur=()=>uncard()});
 // ---- battles ----
@@ -702,7 +714,7 @@ const spring=t=>t<=0?0:t>.7?1:1-Math.exp(-t*7)*Math.cos(t*16);let pt=performance
 const flagBox=$('#flags'),HOLDI='<svg viewBox="0 0 24 24" stroke-width="4"><path d="M8 5v14M16 5v14"/></svg>',GOI='<svg viewBox="0 0 24 24" stroke-width="3"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 function flags(gs){const hide=mode=='over'||$$('.page').some(p=>!p.hidden);while(flagBox.children.length>gs.length||(hide&&flagBox.children.length))flagBox.lastChild.remove();if(hide)return;
   gs.forEach((q,i)=>{let b=flagBox.children[i];if(!b){b=document.createElement('button');b.className='flag';flagBox.append(b)}b.onclick=()=>{const q=groups()[i];if(!q)return;sel=new Set(q.ids);if(mode=='plan')tool='select';sync()};
-    const h=q.o?q.o.h:q.st==HOLD?q.G.until-sim.time:0,m=q.o?q.o.m:q.G.m,txt=(i<9?`<kbd>${i+1}</kbd>`:'')+(h>0?HOLDI+(h>1e5?'':Math.ceil(h)+'s'):'')+(m?GOI:'');if(b._t!=txt){b._t=txt;b.innerHTML=txt;b.setAttribute('aria-label','Group '+(i+1))}
+    const left=v=>v>1e5?'':Math.ceil(v)+'s',h=q.o?q.o.h:q.st==HOLD?q.G.until-sim.time:0,lk=q.st==LURK,m=lk?null:q.o?q.o.m:q.G.m,w=lk?q.G.lurk-sim.time:m?(q.o||q.G).w||0:0,txt=(i<9?`<kbd>${i+1}</kbd>`:'')+(h>0?HOLDI+left(h):'')+(m?GOI:'')+(w>0?HOLDI+left(w):'');if(b._t!=txt){b._t=txt;b.innerHTML=txt;b.setAttribute('aria-label','Group '+(i+1))}
     b.classList.toggle('on',sel.has(q.ids[0]));const s=g.screen(q.x,q.y);b.style.transform=`translate(-50%,-50%) translate(${s[0]|0}px,${s[1]|0}px)`})}
 const dots=(c,m,col,al=1)=>{const G={cx:c[0],cy:c[1],m},L=Math.hypot(m[0]-c[0],m[1]-c[1])+Math.hypot(m[2]-m[0],m[3]-m[1]),px=1/g.cam.z,n=clamp(Math.round(L*g.cam.z/11),2,160);for(let i=1;i<n;i++){const b=bez(G,i/n);g.fx(6,b[0],b[1],.12,0,2.3*px,2.3*px,al,...col)}g.fx(1,m[2],m[3],.12,0,11*px,11*px,al,...col);g.fx(6,m[2],m[3],.12,0,3.5*px,3.5*px,al,...col)};
 function frame(){requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(.05,(t-pt)/1000);pt=t;draw(dt)}
@@ -717,8 +729,14 @@ function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=view[
       g.unit(s.t[i],x+Math.cos(s.a[i])*K,y+Math.sin(s.a[i])*K,0,s.a[i],u.r,Math.max(s.fl[i],sel.has(i)?.62:s.boost[i]>0?.16:0),clamp(s.hp[i]/s.mx[i],0,1),s.team[i]);
       if(u.gives){const r=u.aura*s.m[s.team[i]][s.t[i]].aura;g.fx(4,x,y,.06,0,r,r,s.t[i]==KING?.75:.35,...(s.t[i]==KING?[.93,.67,.1]:g.col[s.team[i]]))}
       }
-    for(const p of s.p){const a=Math.atan2(p.vy,p.vx),q=1-p.l/p.l0,z=(p.arch||0)*4*q*(1-q)*(p.k==1?.8:1);if(p.k==1){g.fx(6,p.x,p.y,.05,0,.45,.45,.15,...INK);const k=.42*(1+z*.07);g.fx(6,p.x,p.y,z+.5,0,k,k,1,...INK)}else if(p.k==2)g.fx(2,p.x-p.vx*.02,p.y-p.vy*.02,.5,a,2.4,.14,1,...INK);else g.fx(2,p.x,p.y,z+.4,a,.75,.13,.95,...g.col[p.team].map(v=>v*.6))}
-    for(const q of gs)if(q.G.m){let b=[q.x,q.y];if(q.st!=HOLD){const pr=s.pr[q.ids[0]],m=q.G.m,r=1-pr;b=[q.x,q.y];dots(b,[r*m[0]+pr*m[2],r*m[1]+pr*m[3],m[2],m[3]],INK,.55)}else dots(b,q.G.m,INK,.8)}
+    const thin=1.7/g.cam.z; // keeps shots readable when zoomed right out
+    for(const p of s.p){const a=Math.atan2(p.vy,p.vx),q=1-p.l/p.l0,arch=h=>(p.arch||0)*4*h*(1-h),z=arch(q),c=g.col[p.team];
+      if(p.k==1){for(let i=5;i>0;i--){const b=q-i*.035;if(b>0){const t=p.l0*(q-b),r=.3+i*.09;g.fx(0,p.x-p.vx*t,p.y-p.vy*t,arch(b)*.8+.5,0,r,r,.42-i*.06,.55,.56,.58)}}
+        g.fx(0,p.x,p.y,.05,0,.6,.5,.35,.15,.16,.2);const k=Math.max(.48,thin*1.6)*(1+z*.05);g.fx(11,p.x,p.y,z*.8+.5,0,k,k,1,0,0,0)}
+      else if(p.k==2)g.fx(10,p.x-p.vx*.028,p.y-p.vy*.028,.5,a,3,Math.max(.3,thin*1.6),1,...c);
+      else if(p.by==RING){const k=Math.max(.3,thin*1.6);g.fx(0,p.x,p.y,.5,0,k*1.7,k*1.7,.35,...c);g.fx(1,p.x,p.y,.5,0,k,k,1,...c)}
+      else{const L=Math.max(.72,thin*4)*(1+z*.04);g.fx(2,p.x+z*.18,p.y-z*.14,.04,a,L*.8,.1,.22,.15,.16,.2);g.fx(9,p.x,p.y,z+.4,a,L,Math.max(.2,L*.27),1,...c)}}
+    for(const q of gs)if(q.G.m&&q.st!=LURK){let b=[q.x,q.y];if(q.st!=HOLD){const pr=s.pr[q.ids[0]],m=q.G.m,r=1-pr;b=[q.x,q.y];dots(b,[r*m[0]+pr*m[2],r*m[1]+pr*m[3],m[2],m[3]],INK,.55)}else dots(b,q.G.m,INK,.8)}
     if((tl+=dt)>.12){tl=0;tally();if(mode=='fight'){const d=!sel.size;if($('#fgo').disabled!=d)sync()}}
   }else{const off=drag&&drag.k=='move'?[Math.round(drag.b[0]-drag.a[0]),Math.round(drag.b[1]-drag.a[1])]:[0,0];
     for(const u of units){const s=sel.has(u),e=n-u.b,k=spring(e);if(e<=0)continue;const x=u.x+(s?off[0]:0),y=u.y+(s?off[1]:0);g.unit(u.t,x,y,e<.2?(1-e/.2)*2:s?.3:0,u.team?-PI/2:PI/2,U[u.t].r*(.6+.4*k),s?.62:0,1,u.team);if(u.t==KING)g.fx(4,x,y,.06,0,U[KING].aura,U[KING].aura,.7,.93,.67,.1)}
@@ -728,13 +746,13 @@ function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=view[
     if(mouse&&tool=='erase'){const r=size*.55+.3;g.fx(4,mouse[0],mouse[1],.08,0,r,r,1,...INK)}}
   if(drag&&drag.k=='box'){const{a,b}=drag;g.fx(8,(a[0]+b[0])/2,(a[1]+b[1])/2,.1,0,Math.abs(a[0]-b[0])/2,Math.abs(a[1]-b[1])/2,.8,...INK)}
   if(arm&&sel.size&&(mouse||drag)){const m=mid(),e=drag&&drag.k=='send'?drag.a:mouse,b=drag&&drag.k=='send'&&Math.hypot(drag.b[0]-e[0],drag.b[1]-e[1])>2?[2*drag.b[0]-(m[0]+e[0])/2,2*drag.b[1]-(m[1]+e[1])/2]:[(m[0]+e[0])/2,(m[1]+e[1])/2];if(e)dots(m,[...b,...e],INK)}
-  let w=0;for(const f of fxl){f.t+=dt*(paused?0:Math.max(1,speed*.7));const q=f.t/f.d;if(q>=1)continue;const o=1-q;f.k==1?g.fx(1,f.x,f.y,.1,0,f.r*(.3+.7*Math.sqrt(q)),f.r*(.3+.7*Math.sqrt(q)),o*f.al,...f.c):f.k==3?g.fx(3,f.x,f.y,.4,f.a+(q-.5)*.8,f.r,f.r,o*.6,...f.c):g.fx(0,f.x,f.y,.5,0,f.r*(1+q),f.r*(1+q),o*f.al,...f.c);fxl[w++]=f}fxl.length=w;
+  let w=0;for(const f of fxl){f.t+=dt*(paused?0:Math.max(1,speed*.7));const q=f.t/f.d;if(q>=1)continue;const o=1-q;f.k==1?g.fx(1,f.x,f.y,.1,0,f.r*(.3+.7*Math.sqrt(q)),f.r*(.3+.7*Math.sqrt(q)),o*f.al,...f.c):f.k==9?g.fx(9,f.x,f.y,.12,f.a,.62,.17,Math.min(1,o*2),...f.c):f.k==5?g.fx(0,f.x+f.a*q,f.y+f.v*q+q*.5,.5,0,f.r*(.6+q),f.r*(.6+q),o*f.al,...f.c):f.k==3?g.fx(3,f.x,f.y,.4,f.a+(q-.5)*.8,f.r,f.r,o*.6,...f.c):g.fx(0,f.x,f.y,.5,0,f.r*(1+q),f.r*(1+q),o*f.al,...f.c);fxl[w++]=f}fxl.length=w;
   flags(gs);g.end(n,mode=='plan'?1:0)}
 function drain(){const F=(k,e,d,r,c,al=1)=>{if(fxl.length<2500)fxl.push({k,x:e.x,y:e.y,a:e.a||0,t:0,d,r,c,al})},ink=[.2,.22,.27];for(const e of sim.ev){const c=g.col[e.team||0];
     if(e.e=='die'){blots.push({x:e.x,y:e.y,s:e.r*.8,team:e.team});F(0,e,.25,e.r,[1,1,1],.7);snd(150,.1,.03,'square',.4,'die',.05)}
     else if(e.e=='hit')snd(700,.03,.01,'square',.5,'hit',.045);else if(e.e=='ring')F(1,e,.35,e.r,c,.7);else if(e.e=='arc')F(3,e,.22,e.r,c);
-    else if(e.e=='boom'){F(1,e,.4,e.r*1.1,ink,.8);F(0,e,.25,e.r*.5,[1,.8,.35],.7);snd(85,.35,.11,'sawtooth',.35,'boom',.08)}
-    else if(e.e=='crash'){F(1,e,.28,1.4,c,.8);snd(120,.14,.06,'square',.4,'crash',.05)}else if(e.e=='snap')snd(1200,.06,.025,'square',.2,'snap',.05);else if(e.e=='thump')snd(110,.15,.05,'sine',.5,'thump',.08)}sim.ev.length=0}
+    else if(e.e=='boom'){F(1,e,.4,e.r*1.1,ink,.8);F(0,e,.18,e.r*.75,[1,.86,.45],.95);for(let i=0;i<6;i++){const w=i/6*6.28+Math.random();fxl.push({k:5,x:e.x+Math.cos(w)*.6,y:e.y+Math.sin(w)*.6,a:Math.cos(w)*1.6,v:Math.sin(w)*1.6,t:0,d:.5+Math.random()*.35,r:.65,c:[.62,.63,.65],al:.5})}blots.push({x:e.x,y:e.y,s:e.r*.32,c:[.55,.55,.55],team:0});snd(85,.35,.11,'sawtooth',.35,'boom',.08)}
+    else if(e.e=='crash'){F(1,e,.28,1.4,c,.8);snd(120,.14,.06,'square',.4,'crash',.05)}else if(e.e=='land')F(9,e,.9,1,c);else if(e.e=='snap')snd(1200,.06,.025,'square',.2,'snap',.05);else if(e.e=='thump'){for(let i=0;i<3;i++)fxl.push({k:5,x:e.x,y:e.y,a:(Math.random()-.5)*2,v:Math.random()*1.5,t:0,d:.6,r:.6,c:[.6,.61,.63],al:.5});snd(110,.15,.05,'sine',.5,'thump',.08)}}sim.ev.length=0}
 // ---- start ----
 paint();if(S.army)units=unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()}));const first=!S.seen;loadLevel(S.level);if(first){S.seen=1;formation('line');undo=[];const mids=units.filter(u=>mine(u)&&u.t==0);if(mids.length)crown(mids.reduce((a,b)=>Math.abs(b.x-80)+Math.abs(b.y-DEPLOY+5)<Math.abs(a.x-80)+Math.abs(a.y-DEPLOY+5)?b:a));undo=[];tip('Press Fight, or paint your own army first',4500)}
 sync();fit();addEventListener('resize',()=>{scale();fit();if(!$('#p-upg').hidden)upgrades()});g.cam.tilt=.62;frame();
