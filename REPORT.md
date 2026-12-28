@@ -19,7 +19,9 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 | Solo | 20 levels, gold, recruiting, and an upgrade tree with 36 upgrades |
 | Maps | 16, each the same from both sides so it's fair |
 | Play a friend | One player makes a code and picks the map and budget. All shapes are unlocked |
-| Settings | Sound, second colour set, larger menu, controls list |
+| Home screen | Live battles on different maps play behind the menu |
+| Sound | Calm music while you build, battle music that grows with the fight, and a sound for each kind of shot and hit |
+| Settings | Music and sound volume, second colour set, larger menu, controls list |
 
 ## What to add next, in order
 
@@ -32,7 +34,7 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 | 5 | Special solo levels | Puzzle levels with a fixed army, boss levels with an enemy King, and enemies that ambush you. Today enemy cavalry can only wait before it charges. |
 | 6 | Sandbox | Draw your own map, place both armies, save it and share it with a code. |
 | 7 | More upgrades that change how a shape plays | For example fire arrows, or squares that lock into a wall. Today's upgrades only raise numbers. |
-| 8 | Sound and feel | Music, better hits and a slow-motion ending. |
+| 8 | More sound and feel | A slow-motion ending, extra music tracks, a different tune for the last levels. |
 | 9 | Phone version | Test touch and make the buttons fit thumbs. |
 | 10 | Bigger battles | Above about 5,000 troops, move the battle to its own processor thread so the screen stays smooth. |
 

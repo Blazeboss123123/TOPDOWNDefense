@@ -206,14 +206,14 @@ class Sim{
       this.go(i,x[i]+ux*o*wi,y[i]+uy*o*wi);this.go(m,x[m]-ux*o*(1-wi),y[m]-uy*o*(1-wi))}}
   attack(i,j,u,d,dx,dy,mul){const{x,y}=this,k=this.team[i],by=this.t[i];let dm=u.dmg*mul;
     this.cd[i]=u.cd*(.9+this.R()*.2);this.kick[i]=1;
-    if(u.kind=='melee'){if(u.charge&&this.run[i]>.45){dm*=1+3*this.run[i];this.ev.push({e:'crash',x:x[j],y:y[j],team:k})}if(u.charge)this.run[i]=0;this.hit(j,dm,by);this.ev.push({e:'hit',x:(x[i]+x[j])/2,y:(y[i]+y[j])/2})}
+    if(u.kind=='melee'){if(u.charge&&this.run[i]>.45){dm*=1+3*this.run[i];this.ev.push({e:'crash',x:x[j],y:y[j],team:k})}if(u.charge)this.run[i]=0;this.hit(j,dm,by);this.ev.push({e:'hit',x:(x[i]+x[j])/2,y:(y[i]+y[j])/2,t:by})}
     else if(u.kind=='pulse'){this.near(1-k,x[i],y[i],u.aoe,q=>this.hit(q,dm,by));this.ev.push({e:'ring',x:x[i],y:y[i],r:u.aoe,team:k})}
-    else if(u.kind=='arc'){this.near(1-k,x[i],y[i],u.aoe,(q,ax,ay)=>{if(ax*dx+ay*dy>-.1*d*hy(ax,ay))this.hit(q,dm,by)});this.ev.push({e:'arc',x:x[i],y:y[i],a:Math.atan2(dy,dx),r:u.aoe,team:k})}
+    else if(u.kind=='arc'){this.near(1-k,x[i],y[i],u.aoe,(q,ax,ay)=>{if(ax*dx+ay*dy>-.1*d*hy(ax,ay))this.hit(q,dm,by)});this.ev.push({e:'arc',x:x[i],y:y[i],a:Math.atan2(dy,dx),r:u.aoe,team:k,t:by})}
     else if(u.kind=='snipe'){this.p.push({k:2,x:x[i],y:y[i],vx:dx/d*80,vy:dy/d*80,l:d/80+.01,l0:d/80,dm,team:k,by});this.ev.push({e:'snap',x:x[i],y:y[i]})}
     else if(this.p.length<MAXP){const lob=u.kind=='lob',tt=Math.max(lob?.9:.08,d/u.pv),s=lob?1.6:d*.03;
       const ld=Math.min(tt,2.5)*27,tx=x[j]+(x[j]-this.px[j])*ld+(this.R()-.5)*s,ty=y[j]+(y[j]-this.py[j])*ld+(this.R()-.5)*s; // aim ahead of a moving target
      
-      this.p.push({k:lob?1:0,x:x[i],y:y[i],vx:(tx-x[i])/tt,vy:(ty-y[i])/tt,l:tt,l0:tt,dm,team:k,by,aoe:u.aoe,arch:lob?9:d*.09});if(lob)this.ev.push({e:'thump',x:x[i],y:y[i]})}}
+      this.p.push({k:lob?1:0,x:x[i],y:y[i],vx:(tx-x[i])/tt,vy:(ty-y[i])/tt,l:tt,l0:tt,dm,team:k,by,aoe:u.aoe,arch:lob?9:d*.09});this.ev.push({e:lob?'thump':'shoot',x:x[i],y:y[i],t:by})}}
   shots(dt){const P=this.p;let w=0;
     for(let q=0;q<P.length;q++){const s=P[q];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;
       if(s.l>0){P[w++]=s;continue}
