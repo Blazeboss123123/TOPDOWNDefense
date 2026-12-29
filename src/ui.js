@@ -5,7 +5,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),T0=performance.now(),now=()=>(per
 const WAITS=[0,3,5,8,10,15,20,25,30,40,50,60,90,FOREVER],waitTxt=h=>h>=FOREVER?'until I say':h?h+'s':'none';
 // ---- saved state ----
 const fresh=()=>({...JSON.parse(JSON.stringify(START)),pal:0,mute:false,big:false,army:null,seen:0});
-let S=fresh();try{const s=JSON.parse(localStorage.blotfield2);if(s&&s.own.length==10)S={...S,...s}}catch(e){}
+let S=fresh();try{const s=JSON.parse(localStorage.blotfield2);S={...S,...migrateCampaign(s)}}catch(e){}
 let me=0,units=[],ter,blk=new Uint8Array(W*H),mode='plan',tool='paint',ut=0,size=4,sim=null,speed=1,paused=false,undo=[],sel=new Set(),drag=null,mouse=null,clip=null,pasting=false,arm=false,view={plan:3,fight:2},fxl=[],blots=[],acc=0,solo=null,result=null;
 const save=()=>{if(!net.on)S.army=packArmy(units.filter(u=>u.team==me));try{localStorage.blotfield2=JSON.stringify(S)}catch(e){}};
 // ---- sound ----
@@ -32,8 +32,8 @@ const push=()=>{undo.push(units.filter(mine).map(u=>({...u})));if(undo.length>40
 const setMine=l=>{units=[...units.filter(u=>!mine(u)),...l];sel.clear();reocc();sync();save()};
 const back=()=>{const s=undo.pop();if(s&&mode=='plan')setMine(s)};
 let noted=-1;
-function loadLevel(n){S.level=clamp(n,1,S.open);const mp=S.map??levelMap(S.level);ter=makeMap(S.map??levelMap(S.level),S.level);g.terrain(ter);blk=shore(ter);const b=now();units=[...settle(units.filter(mine),blk,me),...makeEnemy(S.level,blk).map(u=>({...u,b:b+Math.random()*.25}))];sel.clear();undo=[];reocc();sync();save();if(noted!=mp&&terNote())tip(terNote(),4500);noted=mp}
-function crown(u){push();const old=units.find(v=>mine(v)&&v.t==KING);if(u.t==KING){u.t=0;reocc();sync();save();return}
+function loadLevel(n){S.level=clamp(n,1,S.open);const mp=S.map??campaignMap(S.level);ter=makeMap(S.map??campaignMap(S.level),S.level);g.terrain(ter);blk=shore(ter);const b=now();units=[...settle(units.filter(mine),blk,me),...campaignEnemy(S.level,blk).map(u=>({...u,b:b+Math.random()*.25}))];sel.clear();undo=[];reocc();sync();save();if(noted!=mp&&terNote())tip(terNote(),4500);noted=mp}
+function crown(u){if(!net.on&&S.open<5)return tip('The King joins after level 4. Recruit troops first.',4000);push();const old=units.find(v=>mine(v)&&v.t==KING);if(u.t==KING){u.t=0;reocc();sync();save();return}
   if(net.on&&net.budget<U[KING].cost){undo.pop();return tip('The King costs '+U[KING].cost)}
   if(old)old.t=0;const [x,y]=[clamp(u.x,2.5,W-2.5),me?clamp(u.y,H-DEPLOY+1.5,H-2.5):clamp(u.y,2.5,DEPLOY-1.5)],near=new Set(cells(KING,x,y));units=units.filter(v=>v==u||!mine(v)||!cells(v.t,v.x,v.y).some(c=>near.has(c)));u.t=KING;u.x=x;u.y=y;u.b=now();
   // a full budget still gets its King: the furthest circles make way, then other cheap troops
@@ -41,7 +41,7 @@ function crown(u){push();const old=units.find(v=>mine(v)&&v.t==KING);if(u.t==KIN
   sel.clear();reocc();play('crown');tip(gone?`King crowned for ${U[KING].cost}. ${gone} ${gone==1?'troop':'troops'} made way in your budget`:'King crowned. Troops near him are faster and stronger',gone?4000:undefined);sync();save()}
 function formation(kind){const c=Array(NT).fill(0),had=units.some(u=>mine(u)&&u.t==KING);push();units=units.filter(u=>!mine(u));sel.clear();
   if(net.on){const b=net.budget,w=[.2,.2,.18,.12,.06,.09,.05,.05,.03,.02];w.forEach((v,t)=>c[t]=Math.floor(b*v/U[t].cost));if(had)c[KING]=1}
-  else{S.own.forEach((n,t)=>c[t]=n);if(had){c[KING]=1;c[0]--}}
+  else{S.own.forEach((n,t)=>c[t]=n);if(had&&S.open>=5){c[KING]=1;c[0]--}}
   reocc();const b=now();for(const u of settle(arrange(c,kind).map(u=>me?{...u,x:W-u.x,y:H-u.y}:u),blk,me)){if(net.on&&spent()+U[u.t].cost>net.budget)continue;const v=put(u.t,u.x,u.y);if(v)v.b=b+Math.random()*.2}sync();save()}
 // ---- tools ----
 function lineup(x0,y0,x1,y1){const s=foot(ut),o=[],xa=Math.min(x0,x1),xb=Math.max(x0,x1),ya=Math.min(y0,y1),yb=Math.max(y0,y1);const n=Math.max(0,left(ut));
@@ -169,25 +169,69 @@ const closeAll=()=>{let any=0;$$('.page,.veil').forEach(p=>{if(!p.hidden&&p.id!=
 $$('[data-close]').forEach(b=>b.onclick=()=>{closeAll();if(mode=='demo')home2();sync()});const home2=()=>{$('#h-play').focus({preventScroll:true})};
 $('#menu').onclick=()=>{menuText();show('#v-menu')};const menuText=()=>{$('#m-mus').value=S.mus??.7;$('#m-sfx').value=S.sfx??.8;$('#m-home').hidden=mode=='demo';$('#m-col').textContent='Colours: '+PALS[S.pal][0];$('#m-big').textContent='Menu size: '+(S.big?'large':'normal');$('#m-reset').hidden=net.on};
 for(const[q,k]of[['#m-mus','mus'],['#m-sfx','sfx']])$(q).oninput=e=>{S[k]=+e.target.value;S.mute=false;setVol();if(k=='sfx')play('clash')},$(q).onchange=()=>save();$('#m-home').onclick=()=>{closeAll();if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}home()};$('#m-col').onclick=()=>{S.pal^=1;paint();menuText();save()};$('#m-big').onclick=()=>{S.big=!S.big;paint();menuText();save()};$('#m-help').onclick=()=>show('#v-help');
-$('#m-reset').onclick=()=>{if(!confirm('Start solo over from level 1?'))return;const k=S;S=fresh();Object.assign(S,{pal:k.pal,mute:k.mute,mus:k.mus,sfx:k.sfx,v:3,maps:20,big:k.big,seen:1});units=[];closeAll();save();toPlan();home()};
+$('#m-reset').onclick=()=>{if(!confirm('Start solo over from level 1?'))return;const k=S;S=fresh();Object.assign(S,{pal:k.pal,mute:k.mute,mus:k.mus,sfx:k.sfx,v:3,maps:25,big:k.big,seen:1});units=[];closeAll();save();toPlan();home()};
 function paint(){const c=PALS[S.pal][1],r=document.documentElement.style;g.col=c.map(hex);r.setProperty('--me',c[me]);r.setProperty('--foe',c[1-me]);scale();$$('.troop canvas').forEach((v,t)=>icon(v,U[t].k,'#'+hex(c[me]).map(x=>Math.round((x*.72+.28)*255).toString(16).padStart(2,'0')).join('')))}
 // upgrade tree
-let node=null;const NP=(b,i)=>{const a=b/12*2*Math.PI-Math.PI/2,r=[19.5,32.5,45.5][i];return[50+Math.cos(a)*r,50+Math.sin(a)*r]};
+
+let node=null;const NP=(b,i)=>TREE_POS[b][i];
 const nst=(b,i)=>S.up[b+'.'+i]?'have':i&&!S.up[b+'.'+(i-1)]?'no':'can';
-function upgrades(){$('#gold').textContent=fmt(S.gold);const T=$('#tree');T.innerHTML='';const box=$('#tree').getBoundingClientRect(),sc=Math.min(box.width,box.height)||500,X=p=>`calc(50% + ${(p[0]-50)*sc/100}px)`,Y=p=>`calc(50% + ${(p[1]-50)*sc/100}px)`;
-  let l='';TREE.forEach((b,bi)=>{let p=[50,50];for(let i=0;i<3;i++){const q=NP(bi,i),f=v=>[(v[0]-50)*sc/100+box.width/2,(v[1]-50)*sc/100+box.height/2];const[a,c]=[f(p),f(q)];l+=`<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${nst(bi,i)=='have'?css(0):'#cfccc2'}"/>`;p=q}});T.innerHTML=`<svg class="l">${l}</svg>`;
-  const hub=document.createElement('div');hub.className='node hub have';hub.style.left=hub.style.top='50%';hub.append(mk('circle','#fff'));T.append(hub);
-  TREE.forEach((b,bi)=>b.s.forEach((s,i)=>{const st=nst(bi,i),n=document.createElement('button'),p=NP(bi,i);n.className='node '+st+(node&&node[0]==bi&&node[1]==i?' sel':'');n.style.left=X(p);n.style.top=Y(p);n.setAttribute('aria-label',s[0]+': '+s[1]);
-    if(b.t<0)n.innerHTML='<span class="pr" style="font-size:22px"></span>';else n.append(mk(U[b.t].k,st=='have'?'#fff':'#3a4048'));if(st!='have')n.insertAdjacentHTML('beforeend',`<small class="pr">${fmt(nodeCost(bi,i))}</small>`);
-    n.onmouseenter=n.onfocus=()=>about(bi,i);n.onclick=()=>{node=[bi,i];buyNode()};T.append(n)}));
-  if(node)about(...node);else $('#nd').innerHTML='<h3>Pick an upgrade</h3><p>Point at one to see what it does. Click to buy it.</p>';
-  const R=$('#recs');R.innerHTML='';for(let t=0;t<10;t++){const d=document.createElement('div'),full=S.own[t]>=CAP[t];d.className='rec';d.onmouseenter=()=>describe(t,$('#nd'));d.append(mk(U[t].k,'#3a4048'));d.insertAdjacentHTML('beforeend',`<span>${U[t].n}</span><span>${fmt(S.own[t])} <small>/ ${fmt(CAP[t])}</small></span>`);const b=document.createElement('button');b.className='key';b.dataset.rec=t;b.innerHTML=full?'Full':`<span class="pr">${U[t].cost}</span>`;b.disabled=full||S.gold<U[t].cost;b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${U[t].cost} gold`);hold(b,t);d.append(b);R.append(d)}}
-const about=(b,i)=>{const s=TREE[b].s[i],st=nst(b,i),t=TREE[b].t;$('#nd').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}.${t>=0&&i==0?' '+U[t].role+'.':''}</p><span>${st=='have'?'Owned':st=='no'?'Buy the one before it first':`<span class="pr">${fmt(nodeCost(b,i))}</span>`}</span>`};
-function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(S.gold<c)play('no'),tip('Not enough gold. Win battles to earn more');else{S.gold-=c;S.up[b+'.'+i]=1;play('buy');save()}}upgrades()}
+function upgrades(){
+ $('#gold').textContent=fmt(S.gold);
+ $('#upg-note').textContent=S.gold==0&&S.open==1&&!S.attempts[1]?
+  'Your first five troops are outnumbered. Fight once to earn relief gold, then recruit here.':
+  (S.level==1&&!S.cleared[1]?'Reinforce your five: try 4 Squares and 12 Circles (24 gold). Hold a recruit button to buy faster.':'Recruits stay with you. Select a node to inspect it; buy below. Swipe the tree on a phone.');
+ const T=$('#tree');T.innerHTML='';
+ const box=T.getBoundingClientRect(),sc=Math.min(box.width,box.height)-60;
+ const f=p=>[(p[0]-50)*sc/100+box.width/2,(p[1]-50)*sc/100+box.height/2];
+ let l='';TREE.forEach((b,bi)=>{let p=[50,50];for(let i=0;i<3;i++){
+  const q=NP(bi,i),[a,c]=[f(p),f(q)],bend=[a[0]+(c[0]-a[0])*.35,c[1]+(a[1]-c[1])*.18];
+  l+=`<path d="M${a} L${bend} L${c}" class="${nst(bi,i)}"/>`;p=q}});
+ T.innerHTML=`<svg class="l" aria-hidden="true">${l}</svg>`;
+ const hub=document.createElement('div');hub.className='node hub have';hub.style.left=hub.style.top='50%';hub.append(mk('circle','#fff'));T.append(hub);
+ TREE.forEach((b,bi)=>b.s.forEach((a,i)=>{
+  const st=nst(bi,i),n=document.createElement('button'),p=f(NP(bi,i));
+  n.className='node '+st+(node&&node[0]==bi&&node[1]==i?' sel':'');
+  n.style.left=p[0]+'px';n.style.top=p[1]+'px';
+  n.setAttribute('aria-label',a[0]+': '+a[1]+'. '+(st=='have'?'Owned':nodeCost(bi,i)+' gold'));
+  n.setAttribute('aria-pressed',!!(node&&node[0]==bi&&node[1]==i));
+  if(b.t<0)n.innerHTML='<span class="pr"></span>';else n.append(mk(U[b.t].k,st=='have'?'#fff':'#3a4048'));
+  if(st!='have')n.insertAdjacentHTML('beforeend',`<small class="pr">${fmt(nodeCost(bi,i))}</small>`);
+  n.onclick=()=>{node=[bi,i];T.querySelectorAll('.node.sel').forEach(x=>{x.classList.remove('sel');x.setAttribute('aria-pressed','false')});n.classList.add('sel');n.setAttribute('aria-pressed','true');about(bi,i)};
+  T.append(n)
+ }));
+ if(node)about(...node);else{$('#nd-copy').innerHTML='<h3>Build your advantage</h3><p>Follow any crooked branch. Each shape has three permanent upgrades.</p>';$('#buy-node').hidden=true}
+ const R=$('#recs');R.innerHTML='';for(let t=0;t<10;t++){
+  const d=document.createElement('div'),full=S.own[t]>=CAP[t];d.className='rec';
+  d.append(mk(U[t].k,'#3a4048'));
+  d.insertAdjacentHTML('beforeend',`<span>${U[t].n}</span><span>${fmt(S.own[t])} <small>/ ${fmt(CAP[t])}</small></span>`);
+  const b=document.createElement('button');b.className='key';b.dataset.rec=t;
+  b.innerHTML=full?'Full':`<span class="pr">${U[t].cost}</span>`;b.disabled=full||S.gold<U[t].cost;
+  b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${U[t].cost} gold`);hold(b,t);d.append(b);R.append(d)
+ }
+}
+const about=(b,i)=>{
+ const a=TREE[b].s[i],st=nst(b,i),t=TREE[b].t,c=nodeCost(b,i);
+ $('#nd-copy').innerHTML=`<h3>${a[0]}</h3><p>${a[1]}.${t>=0&&i==0?' '+U[t].role+'.':''}</p>`;
+ const buy=$('#buy-node');buy.hidden=false;buy.disabled=st!='can'||S.gold<c;
+ buy.textContent=st=='have'?'Owned':st=='no'?'Requires previous upgrade':`Buy upgrade · ${fmt(c)} gold`;
+};
+$('#buy-node').onclick=()=>{if(node)buyNode()};
+$('#deploy-recruits').onclick=()=>{closeAll();if(mode=='demo')enter();else if(mode=='over')$('#again').click();formation('line');fit();tip('Formation deployed. Troops that do not fit stay in reserve.',3500)};
+function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(S.gold<c)play('no'),tip('Not enough gold. Even defeats earn gold.');else{S.gold-=c;S.up[b+'.'+i]=1;play('buy');save()}}upgrades()}
 let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{if(S.own[t]>=CAP[t]||S.gold<U[t].cost)return false;S.own[t]++;S.gold-=U[t].cost;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
-  b.onpointerdown=e=>{e.preventDefault();let d=260;const go=()=>{if(one()){d=Math.max(12,d*.8);ht=setTimeout(go,d)}else save()};clearTimeout(ht);go();addEventListener('pointerup',()=>{save();stopHold()},{once:true})};b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();one();save();upgrades();const n=$(`[data-rec="${t}"]`);if(n)n.focus()}}}
-$('#upgrades').onclick=()=>{show('#p-upg');upgrades()};
-$('#lvb').onclick=()=>{if(net.on){if(net.me)return tip('Your friend made the code, so they pick the map');showRules();return}mapGrid($('#lvmaps'),S.map??levelMap(S.level),i=>{S.map=i;if(mode=='demo')save();else loadLevel(S.level);$('#lvb').click()});const L=$('#levels');L.innerHTML='';for(let n=1;n<=LEVELS;n++){const b=document.createElement('button');b.className='lv'+(n==S.level?' on':'')+(n<S.open?' done':'');b.disabled=n>S.open;b.innerHTML=`${n}<small>${n>S.open?'Locked':n<S.open?'Beaten':'Next'}</small>`;b.onclick=()=>{closeAll();S.map=null;S.level=n;enter()};L.append(b)}show('#p-lv')};
+  b.onpointerdown=e=>{e.preventDefault();let d=260;const go=()=>{if(one()){d=Math.max(12,d*.8);ht=setTimeout(go,d)}else save()};clearTimeout(ht);go();const done=()=>{save();stopHold();removeEventListener('pointerup',done);removeEventListener('pointercancel',done);removeEventListener('blur',done)};addEventListener('pointerup',done,{once:true});addEventListener('pointercancel',done,{once:true});addEventListener('blur',done,{once:true})};b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();one();save();upgrades();const n=$(`[data-rec="${t}"]`);if(n)n.focus()}}}
+$('#upgrades').onclick=()=>{show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
+$('#lvb').onclick=()=>{
+ if(net.on){if(net.me)return tip('Your friend made the code, so they pick the map');showRules();return}
+ mapGrid($('#lvmaps'),S.map??campaignMap(S.level),i=>{S.map=i;if(mode=='demo')save();else loadLevel(S.level);$('#lvb').click()});
+ $('#campaign-summary').textContent=`${Object.keys(S.cleared).length} / ${LEVELS} cleared · Your army and upgrades survive defeat.`;
+ const L=$('#levels');L.innerHTML='';
+ for(let n=1;n<=LEVELS;n++){
+  const b=document.createElement('button'),c=CAMPAIGN[n-1];b.className='lv'+(n==S.level?' on':'')+(S.cleared[n]?' done':'');b.disabled=n>S.open;
+  b.innerHTML=`<strong>${String(n).padStart(2,'0')}</strong><span>${c.name}</span><small>${n>S.open?'Locked':S.cleared[n]?'Cleared':'Next battle'} · ${MAPS[c.map].n}</small>`;
+  b.onclick=()=>{closeAll();S.map=null;S.level=n;enter()};L.append(b)
+ }show('#p-lv')
+};
 const FK=[['line','Battle line'],['deep','Deep block'],['wedge','Wedge'],['flanks','Two armies']];FK.forEach(([k,n])=>{const b=document.createElement('button'),c=Array(NT).fill(0);c[0]=70;c[1]=50;c[2]=40;c[3]=24;b.innerHTML=`<svg viewBox="8 0 144 50" preserveAspectRatio="xMidYMid meet">${arrange(c,k).map(u=>`<rect x="${u.x-.45}" y="${46-u.y}" width="1.3" height="1.3"/>`).join('')}</svg>${n}`;b.onclick=()=>{closeAll();formation(k)};$('#forms').append(b)});$('#form').onclick=()=>{if(net.on&&net.mine)return tip('Press Ready again to change your army');show('#v-form')};
 // what a troop does, what it beats and what beats it: shown when you point at it
 const LOSES=t=>t==KING?COUNTERS.king:COUNTERS.beats.indexOf(t);
@@ -204,10 +248,10 @@ $('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first')
 function endKeys(){if(!net.on||mode!='over')return;const b=$('#again'),both=net.seen==net.round;b.disabled=net.me?both:!both;$('#endm').hidden=!!net.me;$('#endm').disabled=!both;b.textContent=net.me?(both?'Waiting for host':'Done looking'):both?'Next battle':'Waiting for your friend to look'}
 $('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}toPlan();if(net.on)matchMap();else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit()}};$('#endu').onclick=()=>{$('#again').click();$('#upgrades').click()};
 function finish(){mode='over';sel.clear();arm=false;const w=sim.over,won=w==me,sec=Math.round(sim.time);$('#endg').hidden=$('#endu').hidden=net.on;$('#endh').hidden=$('#endl').hidden=!net.on;$('#endm').hidden=true;const st=sim.stats();statRows($('#endst'),st);$('#again').disabled=false;
-  if(net.on){if(w<2)net.score[w]++;net.round++;net.mine=net.theirs=null;$('#endt').textContent=w==2?'Nobody left standing':won?'You win':'Your friend wins';$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]} after ${net.round} ${net.round==1?'battle':'battles'}.`;net.hist.push({w,st,map:net.map,sec,budget:net.budget});endKeys()}
-  else{const first=won&&S.level==S.open,gold=reward(sim.worth[0],won,first,S.level,S.up);S.gold+=gold;const lastOne=S.level==LEVELS;if(first&&!lastOne)S.open++;result={won,next:won&&!lastOne};save();
-    $('#endt').textContent=w==2?'Nobody left standing':won?(lastOne?'You beat every level':'Victory'):'Defeat';$('#ends').textContent=won?`${fmt(sim.cnt[0])} of ${fmt(sim.start[0])} troops still standing after ${sec} seconds. They all come back for the next battle.`:'Your troops all come back. Recruit more, or try different orders.';$('#endgv').textContent='+'+fmt(gold);$('#again').textContent=won&&!lastOne?'Next level':'Try again';if(won&&lastOne)$('#again').textContent='Back to map'}
-  $('#v-end').hidden=false;$('#v-end .box').scrollTop=0;$('#again').focus({preventScroll:true});tune(null,0,.7);if(Au){Au.sting(won?'win':'lose');Au.bed(0)}setTimeout(()=>{if(mode=='over')tune('plan')},5200);sync()}
+  if(net.on){$('#again').classList.add('go');if(w<2)net.score[w]++;net.round++;net.mine=net.theirs=null;$('#endt').textContent=w==2?'Nobody left standing':won?'You win':'Your friend wins';$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]} after ${net.round} ${net.round==1?'battle':'battles'}.`;net.hist.push({w,st,map:net.map,sec,budget:net.budget});endKeys()}
+  else{const first=won&&!S.cleared[S.level],gold=reward(sim.worth[0],won,first,S.level,S.up,sim.stats()[0].spent);S.attempts[S.level]=(S.attempts[S.level]||0)+1;if(won)S.cleared[S.level]=1;S.gold+=gold;const lastOne=S.level==LEVELS;if(first&&!lastOne)S.open=Math.max(S.open,S.level+1);result={won,next:won&&!lastOne};save();
+    $('#endt').textContent=w==2?'Nobody left standing':won?(lastOne?'You beat every level':'Victory'):'Defeat';$('#ends').textContent=won?`${fmt(sim.cnt[0])} of ${fmt(sim.start[0])} troops still standing after ${sec} seconds. They all come back for the next battle.`:(S.level==1&&!S.cleared[1]?'Outnumbered, not finished. Relief gold buys your first reinforcements. Recruit, deploy, and retry.':'Your whole army returns. Invest this gold in recruits or permanent upgrades, then try again.');$('#endgv').textContent='+'+fmt(gold);$('#endu').textContent=won?'Invest gold':'Recruit & upgrade';$('#endu').classList.toggle('go',!won);$('#again').classList.toggle('go',won);$('#again').textContent=won&&!lastOne?'Next level':'Try again';if(won&&lastOne)$('#again').textContent='Back to map'}
+  $('#v-end').hidden=false;$('#v-end .box').scrollTop=0;(net.on||result&&result.won?$('#again'):$('#endu')).focus({preventScroll:true});tune(null,0,.7);if(Au){Au.sting(won?'win':'lose');Au.bed(0)}setTimeout(()=>{if(mode=='over')tune('plan')},5200);sync()}
 function statRows(el,st){const a=st[me],b=st[1-me],best=s=>{const v=document.createElement('span');v.className='bst';if(s.best<0)v.textContent='None';else v.append(mk(U[s.best].k,css(s==a?me:1-me)),U[s.best].n);return v};el.innerHTML='';
   const row=(n,x,y,c)=>{const r=document.createElement('div');r.className='str'+(c||'');for(const v of[n,x,y]){const q=document.createElement('span');q.append(v);r.append(q)}el.append(r)};
   row('','You',net.on?'Friend':'Enemy',' hd');row('Total kills',fmt(a.kills),fmt(b.kills));row('Units lost',fmt(a.lost),fmt(b.lost));row('Damage dealt',fmt(a.dmg),fmt(b.dmg));row('Most effective shape',best(a),best(b));row('Army value left',fmt(a.value)+' of '+fmt(a.spent),fmt(b.value)+' of '+fmt(b.spent));
@@ -222,7 +266,7 @@ function home(){sim=null;mode='demo';sel.clear();arm=pasting=false;$('#v-end').h
 function demoNext(){demoAt=demoAt<0?[1,3,5,21][Math.random()*4|0]:(demoAt+7)%MAPS.length;demoN++;const m=makeMap(demoAt,demoN),b=shore(m),kinds=['line','wedge','flanks','deep'],army=(team)=>{const v=()=>.5+Math.random(),c=[90*v(),40*v(),36*v(),16*v(),3*v(),14*v(),4*v(),8*v(),2.5*v(),2.5*v(),1].map(Math.round),l=arrange(c,kinds[Math.random()*4|0]);return settle(team?l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})):l,b,team)};
   ter=m;blk=b;g.terrain(ter);g.clearBlots();fxl=[];blots=[];paused=false;speed=1;acc=0;sim=new Sim([...army(0),...army(1)],m,demoN*77+(Math.random()*1e6|0));for(let i=0;i<40;i++)sim.step();sim.ev.length=0;demoT=0;const c=g.cam;zg=0;c.tilt=.5;$('#h-map').textContent=MAPS[demoAt].n}
 function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.max(innerWidth/105,innerHeight/62)*(1+.18*q);const off=innerWidth>800?innerWidth*.13/c.z:0;c.x=W/2-off+s*(q-.5)*22;c.y=H/2+Math.sin(q*2.2)*3;const f=$('#fade');f.style.opacity=demoT>28.8||sim.over>=0?1:demoT<.9?0:0;if(sim.over>=0&&demoT<28.8)demoT=28.8;if(demoT>30)demoNext()}
-const enter=()=>{toPlan();loadLevel(S.level);fit();if(!units.some(mine))tip('Pick a shape and paint your army, or use Formations',5000)};
+const enter=()=>{toPlan();loadLevel(S.level);if(!units.some(mine))formation('line');fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]?'Five volunteers against a larger army. Fight to earn relief gold, then recruit.':CAMPAIGN[S.level-1].hint,6500)};
 $('#h-play').onclick=enter;$('#h-lv').onclick=()=>$('#lvb').click();$('#h-up').onclick=()=>$('#upgrades').click();$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
 // ---- friend matches ----
 const netUi=(a)=>{$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
@@ -311,6 +355,6 @@ function drain(){const heard={},H=(k,e)=>{const q=heard[k]||(heard[k]={n:0,x:0,y
 // saves from before the home screen held a ready-made army; start those with an empty field
 if(S.v!=3){S.v=3;S.army=null}
 // the map list changed, so a map picked before means a different one now
-if(S.maps!=20){S.maps=20;S.map=null}
+if(S.maps!=25){S.maps=25;S.map=null}
 const loadSolo=()=>{units=S.army?unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()})):[]};loadSolo();
 paint();const keep=S.army;home();S.army=keep;let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{scale();if(mode!='demo'&&(innerWidth!=vw||Math.abs(innerHeight-vh)>120||!PHONE.matches))fit();vw=innerWidth;vh=innerHeight;if(!$('#p-upg').hidden)upgrades()});frame();

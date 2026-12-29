@@ -15,3 +15,14 @@ The host picks a map and a budget; every troop is unlocked and solo upgrades are
 Wheel zoom, right-drag or WASD move, F frame the armies or the whole map. B paint, R fill, Q select, E erase, Ctrl+Z undo. Double-click a circle to crown the King. With troops selected: T send to a place, H hold, G charge. 1 to 9 picks a group with orders. M mutes. Enter fight, Space pause.
 
 PeerJS and ws are MIT licensed, see `vendor/`.
+
+
+## Solo campaign
+25 named encounters, one on each map. A fresh save starts with five Circles and no gold.
+The first opponent is stronger: lose the opening fight, collect relief gold, recruit,
+then auto-deploy and retry. Troops and permanent upgrades survive every defeat.
+The King becomes available after level 4; friend matches remain unrestricted.
+Old saves retain recruits, gold, upgrades and unlocked levels.
+
+Campaign checks: `node tests/campaign.test.js`; investment/difficulty playthrough:
+`node tests/campaign.js 1 balanced` (also `infantry` and `upgrades`).

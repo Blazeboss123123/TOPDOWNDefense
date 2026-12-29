@@ -1,10 +1,36 @@
-// Plays the solo levels with a simple player: buy upgrades and recruits, line up, fight. Shows how the difficulty climbs.
-const S=require('../src/sim.js');Object.assign(globalThis,{NT:11,levelBudget:S.levelBudget});const P=(()=>{const m={exports:{}};new Function('module','NT','levelBudget',require('fs').readFileSync(__dirname+'/../src/progress.js','utf8'))(m,11,S.levelBudget);return m.exports})();
-const st=JSON.parse(JSON.stringify(P.START));let fights=0;
-for(let lv=1;lv<=(+process.argv[2]||P.LEVELS);lv++){let tries=0,won=false;while(!won&&tries<25){tries++;fights++;
-  // half on upgrades (cheapest first), rest on troops in a fixed mix
-  for(let buy=true,pot=st.gold*.5;buy;){buy=false;let b=null;P.TREE.forEach((t,i)=>{for(let j=0;j<3;j++)if(!st.up[i+'.'+j]){const c=P.nodeCost(i,j);if(!b||c<b.c)b={k:i+'.'+j,c};break}});if(b&&b.c<=pot){st.up[b.k]=1;st.gold-=b.c;pot-=b.c;buy=true}}
-  for(let q=0,idle=0;idle<10;q++){const t=[1,2,3,0,5,7,8,4,9,6][q%10];if(st.own[t]<P.CAP[t]&&st.gold>=S.U[t].cost){st.own[t]++;st.gold-=S.U[t].cost;idle=0;if(t==0)for(let z=0;z<4&&st.gold>0;z++){st.own[0]++;st.gold--}}else idle++}
-  const c=[...st.own.slice(0,10),1];c[0]--;let u=S.arrange(c,['line','deep','flanks'][tries%3]);u=S.settle(u,S.shore(S.makeMap(S.levelMap(lv),lv)),0);
-  const e=S.makeEnemy(lv,S.shore(S.makeMap(S.levelMap(lv),lv)));const s2=new S.Sim([...u,...e],S.makeMap(S.levelMap(lv),lv),fights,{mods:[P.modsOf(st.up),P.enemyMods(lv)]});while(s2.over<0){s2.step();s2.ev.length=0}won=s2.over==0;st.gold+=P.reward(s2.worth[0],won,won,lv,st.up);if(won)console.log('level',lv,'enemy',e.length,'mine',u.length,'tries',tries,'left',s2.cnt[0],'upgrades',Object.keys(st.up).length,'t',s2.time.toFixed(0))}
- if(!won){console.log('stuck on',lv);break}}
+// Deterministic investment playthrough. Usage: node tests/campaign.js [seed] [strategy]
+// Strategies exercise a balanced force, infantry-heavy force, and upgrade-first force.
+const assert=require('assert'),fs=require('fs'),S=require('../src/sim.js');
+const P=(()=>{const m={exports:{}};new Function('module',...Object.keys(S),'NT','KING',fs.readFileSync(__dirname+'/../src/progress.js','utf8'))(m,...Object.values(S),11,10);return m.exports})();
+const seed=+process.argv[2]||1,strategy=process.argv[3]||'balanced',st=JSON.parse(JSON.stringify(P.START));
+let fights=0,losses=0;const rows=[];
+function spend(){
+ let pot=st.gold*(strategy=='upgrades'?.55:.28);
+ for(let z=0;z<36;z++){
+  const options=P.TREE.flatMap((b,i)=>b.s.map((s,j)=>({i,j,k:i+'.'+j,c:P.nodeCost(i,j),t:b.t}))).filter(n=>!st.up[n.k]&&(!n.j||st.up[n.i+'.'+(n.j-1)])&&(n.t<0||n.t==10&&st.open>=5||st.own[n.t]>0)).sort((a,b)=>a.c-b.c);
+  const n=options[0];if(!n||n.c>pot)break;st.gold-=n.c;pot-=n.c;st.up[n.k]=1;
+ }
+ const mix=strategy=='infantry'?[0,0,1,0,1,3,5,0,4,6,8,2]:[0,1,0,3,1,5,2,0,6,4,1,7,8,9];
+ for(let q=0,idle=0;idle<mix.length;q++){
+  const t=mix[q%mix.length];if(st.own[t]<P.CAP[t]&&st.gold>=S.U[t].cost){st.own[t]++;st.gold-=S.U[t].cost;idle=0}else idle++;
+ }
+}
+for(let lv=1;lv<=25;lv++){
+ let won=false,tries=0;
+ while(!won&&tries<15){
+  tries++;fights++;if(fights>1)spend();
+  const terrain=S.makeMap(P.campaignMap(lv),lv),blk=S.shore(terrain),c=[...st.own,0];
+  if(st.open>=5&&c[0]){c[0]--;c[10]=1}
+  const a=S.settle(S.arrange(c,['line','deep','flanks'][(tries-1)%3]),blk,0),e=P.campaignEnemy(lv,blk);
+  const sim=new S.Sim([...a,...e],terrain,seed*1000+fights,{mods:[P.modsOf(st.up),P.enemyMods(lv)]});
+  while(sim.over<0&&sim.tick<30*240){sim.step();sim.ev.length=0}
+  assert(sim.over>=0,`L${lv} stalled`);
+  won=sim.over==0;if(!won)losses++;
+  st.gold+=P.reward(sim.worth[0],won,won,lv,st.up,sim.stats()[0].spent);
+  const row={level:lv,try:tries,won,player:a.length,enemy:e.length,left:sim.cnt[0],seconds:Math.round(sim.time),upgrades:Object.keys(st.up).length,gold:st.gold};
+  rows.push(row);console.log(JSON.stringify(row));
+ }
+ assert(won,`${strategy} stuck on ${lv}`);
+ st.open=Math.min(25,lv+1);
+}
+console.log(JSON.stringify({strategy,seed,levels:25,fights,losses,maxTries:Math.max(...rows.map(r=>r.try))}));

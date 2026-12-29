@@ -65,6 +65,41 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 #score{top:48px;left:8px;transform:none;font-size:15px;padding:5px 11px;gap:10px}#tip{width:max-content;max-width:94vw;top:52px;padding:7px 12px;font-size:13px}#zoom{top:84px;right:8px;gap:6px}#zoom .key{width:40px;height:40px;font-size:21px}.flag{font-size:11px;padding:2px 7px}#flags.thru .flag{pointer-events:none;opacity:.75}
 #fbar{gap:6px!important;padding:8px 8px 11px}#fbar .key{flex:1;min-height:40px;padding:0 6px;font-size:12.5px}#fbar #spd{flex:1 0 74%;gap:6px!important}#fbar #leave{order:0}#fbar #spd{order:-1}#fbar .key[id^=f]{order:1}#fbar span.v{display:none}#hover{width:240px}}
 @media(max-height:480px){#bar{grid-template-columns:repeat(18,1fr)}#bar .ex,#bar .ex.e3{order:-1;grid-column:span 2}.more #bar .e3{grid-column:span 2}#bar .tools .key:not(.ex){order:1}#undo{order:1}#troops{grid-column:7/17;grid-row:var(--r,1)/span 2}#bar #go{grid-column:17/19;grid-row:var(--r,1)/span 2}.more #bar{--r:2}#zoom{top:54px}#score{top:8px;left:190px}.more #bar .ex{grid-column:span 2}.more #bar #form{grid-column:span 6}}
+
+/* Campaign: quiet Blotfield chrome, unruly upgrade paths. */
+#upg-note,#campaign-summary{color:var(--dim);font-weight:500;margin:0 0 16px;line-height:1.5}
+#upg{align-items:flex-start;min-height:640px}
+#tree-scroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-color:#9eaaa4 #e6e4dc}
+#tree{width:100%;min-width:680px;height:690px;min-height:690px;background:radial-gradient(ellipse at center,#e2e9e2 0,transparent 67%)}
+#tree svg.l{stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#tree path{stroke:#b4bcb4}#tree path.no{stroke-dasharray:4 6;stroke:#c5c9c0}#tree path.have{stroke:var(--me);stroke-width:4}
+.node{width:46px;height:46px;border:0;border-radius:3px;box-shadow:0 2px 0 #b7bdb5;outline:2px solid transparent;outline-offset:2px}
+.node.can{background:#fff;box-shadow:0 2px 0 #86998f}.node.no{opacity:.65}
+.node.have{background:var(--bar);box-shadow:0 3px 0 var(--me)}
+.node.sel{outline-color:var(--me);box-shadow:0 0 0 5px #129e9924}
+.node:focus-visible{outline:3px solid var(--ink)}
+.node small{bottom:-19px;font-size:12px;color:#555c66;white-space:nowrap;background:#f1efe9}
+.node.hub{width:58px;height:58px;border-radius:50%}
+#nd{height:auto;min-height:164px;display:grid;gap:12px}#nd p{min-height:0;line-height:1.5}
+#side{position:sticky;top:0;width:330px;flex:none}
+#buy-node,#deploy-recruits{width:100%;min-height:42px}
+#deploy-recruits{margin-top:12px}
+#levels{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1100px;gap:10px}
+.lv{height:126px;align-content:start;place-items:start;text-align:left;padding:13px;border:0;border-radius:3px;gap:5px}
+.lv strong{font-size:26px;line-height:1.1}.lv span{font-size:14px;font-weight:800}.lv small{font-size:12px;line-height:1.4}
+.lv.on{background:var(--bar);color:#fff;box-shadow:inset 4px 0 var(--me)}.lv.on small{color:#e0e9e6}
+.lv.done:not(.on){background:#deebe3}.lv:disabled{opacity:1;background:#e9e7e0;color:#656b70}.lv:disabled small{color:#686e72}
+.map-override{max-width:1100px;width:100%;margin:24px auto}.map-override summary{cursor:pointer;font-weight:700}.map-override p{margin:12px 0;color:var(--dim)}
+@media(max-width:1050px) and (min-width:641px){#upg{flex-direction:column}#tree-scroll{width:100%}#side{width:100%;position:static;display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+ #p-upg header,#p-lv header{position:sticky;top:-14px;background:#f1efe9;z-index:2;padding:10px 0}
+ #p-lv h1{font-size:21px}#upg{gap:14px;min-height:0}#tree-scroll{width:100%;height:430px;flex:none;overflow:auto}
+ #tree{width:680px;height:640px;min-height:640px}
+ .node{width:44px;height:44px}.node canvas{width:24px;height:24px}.node small{display:flex}.node.hub{width:54px;height:54px}
+ #side{position:static;width:100%;gap:12px}#nd{min-height:0;padding:15px 17px}
+ #levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lv{height:122px}
+ .rec .key{min-height:40px}.rec{grid-template-columns:22px 1fr auto 62px;gap:7px}
+}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Battlefield"></canvas><div id="flags"></div>
 <div id="fade"></div>
@@ -100,8 +135,8 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 </div>
 <div id="hover" class="card" hidden></div>
 <div id="tip" role="status"></div>
-<section class="page" id="p-upg" hidden><header><h1>Upgrades</h1><span class="gold" id="gold"></span><button class="key" data-close>Back</button></header><div id="upg"><div id="tree"></div><div id="side"><div class="card" id="nd" aria-live="polite"></div><div class="card"><div style="display:flex;justify-content:space-between"><h3>Recruit</h3><small style="color:var(--dim)">Hold to buy more</small></div><div id="recs"></div></div></div></div></section>
-<section class="page" id="p-lv" hidden><header><h1>Levels</h1><button class="key" data-close>Back</button></header><div id="levels"></div><h2 class="mh">Map</h2><div class="maps" id="lvmaps"></div></section>
+<section class="page" id="p-upg" hidden><header><h1>Upgrades</h1><span class="gold" id="gold"></span><button class="key" data-close>Back</button></header><p id="upg-note"></p><div id="upg"><div id="tree-scroll"><div id="tree"></div></div><div id="side"><div class="card" id="nd" aria-live="polite"><div id="nd-copy"></div><button class="key" id="buy-node" hidden></button></div><div class="card"><div style="display:flex;justify-content:space-between"><h3>Recruit</h3><small style="color:var(--dim)">Hold to buy more</small></div><div id="recs"></div><button class="key go" id="deploy-recruits">Auto-deploy recruits</button></div></div></div></section>
+<section class="page" id="p-lv" hidden><header><h1>Campaign · 25 levels</h1><button class="key" data-close>Back</button></header><p id="campaign-summary"></p><div id="levels"></div><details class="map-override"><summary>Practice on another map</summary><p>Changes terrain only. Your campaign opponent stays the same.</p><div class="maps" id="lvmaps"></div></details></section>
 <div class="veil" id="v-menu" hidden><div class="box"><h2>Settings</h2><label class="row">Music <input type="range" id="m-mus" min="0" max="1" step=".05"></label><label class="row">Sounds <input type="range" id="m-sfx" min="0" max="1" step=".05"></label><button class="key" id="m-col"></button><button class="key" id="m-big"></button><button class="key" id="m-help">Controls</button><button class="key" id="m-home">Main menu</button><button class="key" id="m-reset">Reset solo progress</button><button class="key go" data-close>Close</button></div></div>
 <div class="veil" id="v-help" hidden><div class="box"><h2>Controls</h2><p>Scroll to zoom. Drag with the right mouse button, or use W A S D, to move the camera. F switches between the armies and the whole map.</p><p>Double-click a circle to crown your King. Double-click any other troop to select all of that kind.</p><p>Select troops, then set how long they wait or press Send to and click the map. Hold the click and drag to bend the path. Right-click does the same in one step. Wait there makes them hide at that spot before they attack.</p><p>1 to 9 picks a group that has orders. H holds, G charges, Space pauses, M mutes, Ctrl Z undoes.</p><p>Phone: drag on your side to place troops, or drag anywhere else to move the map. Two fingers move and zoom. Hold a shape to see what it does. In a battle, drag to look around, tap a troop to select it, or hold and drag to select many.</p><button class="key go" data-close>Got it</button></div></div>
 <div class="veil" id="v-form" hidden><div class="box"><h2>Formations</h2><p>Places your whole army for you.</p><div class="forms" id="forms"></div><button class="key" data-close>Cancel</button></div></div>
