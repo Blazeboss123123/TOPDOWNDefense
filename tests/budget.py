@@ -25,6 +25,7 @@ async def main():
     for p in P:ok('army fits the cap',not await p.evaluate("document.querySelector('#bud').classList.contains('bad')"),await T(p,'#budl'))
     await h.mouse.move(640,330);await h.screenshot(path=O/'host.png');await g.screenshot(path=O/'guest.png')
     await g.click('#go');await h.wait_for_timeout(800)
+    ok('big text tells the host the friend is ready',await T(h,'#big')=='Friend is ready!' and not await T(g,'#big'));await h.screenshot(path=O/'ready.png');await h.wait_for_timeout(3500);ok('and it goes away',not await T(h,'#big'))
     await h.fill('#budi','900');await h.press('#budi','Enter');await g.wait_for_timeout(1200)
     ok('guest gets the new cap','of 900' in await T(g,'#budo'),await T(g,'#budo'));ok('guest is told they are over','over' in await T(g,'#budl'),await T(g,'#budl'));ok('guest is no longer ready','Ready' in await T(g,'#go'))
     await g.screenshot(path=O/'over.png');await g.click('#go');await g.wait_for_timeout(400);ok('cannot ready up while over','Waiting' not in await T(g,'#go'),await T(g,'#tip'))
@@ -40,7 +41,18 @@ async def main():
         for y in range(250,480,14):await g.mouse.move(250 if y//14%2 else 1000,y,steps=12)
         await g.mouse.up()
     ok('painting stops exactly at the cap',await T(g,'#budl')=='0 left',await T(g,'#budl'));await h.fill('#budi','1500');await h.press('#budi','Enter');await g.wait_for_timeout(600)
-    for p in P:await form(p)
+    await h.fill('#budi','600');await h.press('#budi','Enter');await g.wait_for_timeout(600)
+    # both players crown a circle with the budget already full
+    for p in P:
+        await p.click('#clear');await p.click('.troop >> nth=0');await p.wait_for_timeout(200)
+        for _ in range(3):
+            await p.mouse.move(150,420);await p.mouse.down()
+            for y in range(240,490,12):await p.mouse.move(150 if y//12%2 else 1130,y,steps=12)
+            await p.mouse.up()
+            if num(await T(p,'#budl'))==0:break
+        full=num(await T(p,'#budl'));await p.wait_for_timeout(500);await p.mouse.dblclick(640,330);await p.wait_for_timeout(300);t=await T(p,'#tip')
+        ok('double-click crowns a King',t.startswith('King crowned') and full==0 and 'made way' in t and num(await T(p,'#budl'))<40 and not await p.evaluate("document.querySelector('#bud').classList.contains('bad')"),f'{full} left before, '+t)
+        await p.screenshot(path=O/('king-host.png' if p==h else 'king-guest.png'))
     for p in P:await p.click('#go')
     for p in P:await p.wait_for_selector('#score:visible',timeout=10000)
     ok('battle starts and budget box hides',not await h.is_visible('#bud'))
@@ -51,7 +63,9 @@ async def main():
     ok('host waits for the guest to look',await h.is_disabled('#again'),await T(h,'#again'))
     await h.screenshot(path=O/'stats-host.png');await g.screenshot(path=O/'stats-guest.png');await g.click('#again');await h.wait_for_selector('#again:not(:disabled)',timeout=5000)
     ok('guest waits for the host',await g.is_disabled('#again') and await T(h,'#again')=='Next battle',await T(g,'#again'))
-    await h.click('#again');await g.wait_for_selector('#v-end',state='hidden',timeout=5000);ok('host moves both on',await g.is_visible('#bud') and await h.is_visible('#bud'))
+    ok('only the host can pick a new map',await h.is_enabled('#endm') and not await g.is_visible('#endm'));await h.screenshot(path=O/'both-seen.png');await h.click('#endm');await h.wait_for_selector('#v-rules:visible');await h.screenshot(path=O/'map.png');name=await T(h,'#r-maps .map >> nth=4');await h.click('#r-maps .map >> nth=4');await h.click('#r-ok');await g.wait_for_timeout(900)
+    ok('new map reaches the guest',name in await T(g,'#tip'),await T(g,'#tip'));await g.screenshot(path=O/'newmap-guest.png')
+    await g.wait_for_selector('#v-end',state='hidden',timeout=5000);ok('host moves both on',await g.is_visible('#bud') and await h.is_visible('#bud'))
     for p in P:
         await p.click('#lvl');await p.click('.hisr');C=await nums(p,'#hisd');ok('past battle shows the same stats',C==(A if p==h else B))
     await h.screenshot(path=O/'past.png')
