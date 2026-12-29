@@ -245,7 +245,7 @@ let cardT;const card=(t,b)=>{clearTimeout(cardT);const c=$('#hover');describe(t,
 $$('.troop').forEach((b,t)=>{let w;const off=()=>{clearTimeout(w);uncard()},soon=ms=>{clearTimeout(w);w=setTimeout(()=>card(t,b),ms)};b.onpointerenter=e=>{if(e.pointerType=='mouse')soon(450)};b.onpointerdown=e=>{off();if(e.pointerType!='mouse')soon(400)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.onfocus=()=>{if(b.matches(':focus-visible'))card(t,b)};b.onblur=off;
   b.addEventListener('click',()=>{if(PHONE.matches&&!S.held){S.held=1;save();tip('Hold a shape to see what it does',3000)}})});
 // ---- battles ----
-function begin(all,seed,opt){$('#big').classList.remove('on');$('#big').textContent='';sel.clear();drag=null;arm=pasting=false;g.clearBlots();sim=new Sim(all,ter,seed,opt);mode='fight';fxl=[];paused=false;if(net.on)speed=1;acc=0;closeAll();sync();fit();rate=heat=0;tune('war',.55,.4);if(Au)Au.sting('go')}
+function begin(all,seed,opt){$('#big').classList.remove('on');$('#big').textContent='';sel.clear();drag=null;arm=pasting=false;g.clearBlots();blots=[];sim=new Sim(all,ter,seed,opt);mode='fight';fxl=[];paused=false;if(net.on)speed=1;acc=0;closeAll();sync();fit();rate=heat=0;tune('war',.55,.4);if(Au)Au.sting('go')}
 function toPlan(){sim=null;mode='plan';document.body.classList.remove('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}sel.clear();arm=false;g.clearBlots();fxl=[];blots=[];$('#v-end').hidden=true;const b=now();for(const u of units)u.b=b+Math.random()*.15;sync();fit()}
 $('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first');if(net.on){ready(!net.mine);return}if(room()<0)return tip(brief(),4000);save();begin(units,Math.random()*1e9|0,{mods:[modsOf(S.up),enemyMods(S.level)]})};
 // in a match both players look at the stats first, then the host starts the next battle
@@ -320,6 +320,11 @@ function flags(gs){const hide=mode=='over'||mode=='demo'||$$('.page').some(p=>!p
     const left=v=>v>1e5?'':Math.ceil(v)+'s',h=q.o?q.o.h:q.st==HOLD?q.G.until-sim.time:0,lk=q.st==LURK,m=lk?null:q.o?q.o.m:q.G.m,w=lk?q.G.lurk-sim.time:m?(q.o||q.G).w||0:0,txt=(i<9?`<kbd>${i+1}</kbd>`:'')+(h>0?HOLDI+left(h):'')+(m?GOI:'')+(w>0?HOLDI+left(w):'');if(b._t!=txt){b._t=txt;b.innerHTML=txt;b.setAttribute('aria-label','Group '+(i+1))}
     b.classList.toggle('on',sel.has(q.ids[0]));const s=g.screen(q.x,q.y);b.style.transform=`translate(-50%,-50%) translate(${s[0]|0}px,${s[1]|0}px)`})}
 const dots=(c,m,col,al=1)=>{const G={cx:c[0],cy:c[1],m},L=Math.hypot(m[0]-c[0],m[1]-c[1])+Math.hypot(m[2]-m[0],m[3]-m[1]),px=1/g.cam.z,n=clamp(Math.round(L*g.cam.z/11),2,160);for(let i=1;i<n;i++){const b=bez(G,i/n);g.fx(6,b[0],b[1],.12,0,2.3*px,2.3*px,al,...col)}g.fx(1,m[2],m[3],.12,0,11*px,11*px,al,...col);g.fx(6,m[2],m[3],.12,0,3.5*px,3.5*px,al,...col)};
+// Wet paint: each fallen troop leaves drops that spread for a few seconds, laying thin washes that mix where they meet. Looks only, never touches the battle.
+const TINT=[[0,0,0,0],[.25,.35,.95,.5],[.95,.8,.2,.4],[.9,.2,.55,.42],[.5,.25,.85,.38]],WASH=16,SOAK=5;
+function drip(x,y,r,team){const big=clamp(Math.sqrt(260/Math.max(1,sim.n)),1,2.2),R=Math.random;for(let i=0;i<3;i++){const w=R()*6.28,d=i?r*big*(2.2+R()*4):0,q=TINT[R()*TINT.length|0],c=g.col[team].map((v,j)=>v+(q[j]-v)*q[3]);
+  blots.push({x:x+Math.cos(w)*d,y:y+Math.sin(w)*d,r:r*big*(i?1.2+R()*1.6:4.2+R()*2.4),c,a:w,e:R()*6.28,t:0,n:0,al:.075})}}
+function soak(dt){if(!blots.length)return;const wet=[];let k=0;for(const b of blots){b.t+=dt;const n=Math.min(WASH,1+b.t/SOAK*WASH|0);for(;b.n<n;b.n++)wet.push({...b,s:b.r*(.3+.7*Math.sqrt((b.n+1)/WASH))});if(b.n<WASH)blots[k++]=b}blots.length=k;g.bake(wet)}
 function frame(){requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(.05,(t-pt)/1000);pt=t;draw(dt)}
 function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=mode=='demo'?.5:view[mode=='plan'?'plan':'fight']==3?.62:0;c.tilt+=(tg-c.tilt)*Math.min(1,dt*5);if(Math.abs(tg-c.tilt)<.002)c.tilt=tg;
   if(zg){const z=c.z+(zg-c.z)*Math.min(1,dt*16);zoomAt(Math.abs(zg-z)<.01?zg:z,za);if(c.z==zg)zg=0}
@@ -328,7 +333,7 @@ function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=mode=
     if(net.on){if(stuck){acc=Math.min(acc,DT*2);net.wait+=dt;if(net.wait>2.5){tip('Waiting for your friend…',900)}}else net.wait=0;acc=Math.min(acc,.5)}else if(acc>.2)acc=.2;if(sim.over>=0&&mode=='fight')finish()}
   if(mode=='demo')demoCam(dt);
   if(Au){if(mode=='fight'){const n=sim.cnt[0]+sim.cnt[1];rate*=Math.exp(-dt*1.6);const want=clamp(rate*1.6/(6+n*.16),0,1);heat+=(want-heat)*Math.min(1,dt*1.5);Au.bed(paused?0:heat*Math.min(1,.35+n/1600))}Au.tick(mode=='fight'?heat:0)}
-  if(blots.length){g.bake(blots);blots=[]}
+  soak(paused?0:dt*(mode=='fight'||mode=='demo'?speed:1));
   g.begin();const gs=mode=='over'||mode=='demo'?[]:groups();
   if(sim){const s=sim,f=paused||s.over>=0?1:clamp(acc*30,0,1);for(let i=0;i<s.n;i++){if(s.hp[i]<=0){if(sel.has(i))sel.delete(i);continue}const u=U[s.t[i]],K=Math.max(0,s.kick[i])*.22,x=s.px[i]+(s.x[i]-s.px[i])*f,y=s.py[i]+(s.y[i]-s.py[i])*f;
       g.unit(s.t[i],x+Math.cos(s.a[i])*K,y+Math.sin(s.a[i])*K,0,s.a[i],u.r,Math.max(s.fl[i],sel.has(i)?.62:s.boost[i]>0?.16:0),clamp(s.hp[i]/s.mx[i],0,1),s.team[i]);
@@ -354,9 +359,9 @@ function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=mode=
   let w=0;for(const f of fxl){f.t+=dt*(paused?0:Math.max(1,speed*.7));const q=f.t/f.d;if(q>=1)continue;const o=1-q;f.k==1?g.fx(1,f.x,f.y,.1,0,f.r*(.3+.7*Math.sqrt(q)),f.r*(.3+.7*Math.sqrt(q)),o*f.al,...f.c):f.k==9?g.fx(9,f.x,f.y,.12,f.a,.62,.17,Math.min(1,o*2),...f.c):f.k==5?g.fx(0,f.x+f.a*q,f.y+f.v*q+q*.5,.5,0,f.r*(.6+q),f.r*(.6+q),o*f.al,...f.c):f.k==3?g.fx(3,f.x,f.y,.4,f.a+(q-.5)*.8,f.r,f.r,o*.6,...f.c):g.fx(0,f.x,f.y,.5,0,f.r*(1+q),f.r*(1+q),o*f.al,...f.c);fxl[w++]=f}fxl.length=w;
   flags(gs);g.end(n,mode=='plan'?1:0)}
 function drain(){const heard={},H=(k,e)=>{const q=heard[k]||(heard[k]={n:0,x:0,y:0});q.n++;q.x+=e.x;q.y+=e.y};const F=(k,e,d,r,c,al=1)=>{if(fxl.length<2500)fxl.push({k,x:e.x,y:e.y,a:e.a||0,t:0,d,r,c,al})},ink=[.2,.22,.27];for(const e of sim.ev){const c=g.col[e.team||0];
-    if(e.e=='die'){blots.push({x:e.x,y:e.y,s:e.r*.8,team:e.team});F(0,e,.25,e.r,[1,1,1],.7);H(e.r>1.1?'bigfall':'fall',e)}
+    if(e.e=='die'){drip(e.x,e.y,e.r,e.team);F(0,e,.25,e.r,[1,1,1],.7);H(e.r>1.1?'bigfall':'fall',e)}
     else if(e.e=='hit')H(e.t==SQUARE?'thud':e.t==OCTAGON?'slam':'clash',e);else if(e.e=='shoot')H(e.t==RING?'ring':'bow',e);else if(e.e=='ring'){F(1,e,.35,e.r,c,.7);H('slam',e)}else if(e.e=='arc'){F(3,e,.22,e.r,c);H('sweep',e)}
-    else if(e.e=='boom'){F(1,e,.4,e.r*1.1,ink,.8);F(0,e,.18,e.r*.75,[1,.86,.45],.95);for(let i=0;i<6;i++){const w=i/6*6.28+Math.random();fxl.push({k:5,x:e.x+Math.cos(w)*.6,y:e.y+Math.sin(w)*.6,a:Math.cos(w)*1.6,v:Math.sin(w)*1.6,t:0,d:.5+Math.random()*.35,r:.65,c:[.62,.63,.65],al:.5})}blots.push({x:e.x,y:e.y,s:e.r*.32,c:[.55,.55,.55],team:0});H('boom',e)}
+    else if(e.e=='boom'){F(1,e,.4,e.r*1.1,ink,.8);F(0,e,.18,e.r*.75,[1,.86,.45],.95);for(let i=0;i<6;i++){const w=i/6*6.28+Math.random();fxl.push({k:5,x:e.x+Math.cos(w)*.6,y:e.y+Math.sin(w)*.6,a:Math.cos(w)*1.6,v:Math.sin(w)*1.6,t:0,d:.5+Math.random()*.35,r:.65,c:[.62,.63,.65],al:.5})}blots.push({x:e.x,y:e.y,r:e.r*.5,c:[.5,.5,.52],a:0,e:e.x,t:0,n:0,al:.04});H('boom',e)}
     else if(e.e=='crash'){F(1,e,.28,1.4,c,.8);H('charge',e)}else if(e.e=='land'){F(9,e,.9,1,c);H('arrow',e)}else if(e.e=='chip')for(let i=0;i<2;i++)fxl.push({k:5,x:e.x,y:e.y,a:(Math.random()-.5)*2,v:(Math.random()-.5)*2,t:0,d:.4,r:.4,c:[.5,.5,.5],al:.6});else if(e.e=='snap')H('needle',e);else if(e.e=='thump'){for(let i=0;i<3;i++)fxl.push({k:5,x:e.x,y:e.y,a:(Math.random()-.5)*2,v:Math.random()*1.5,t:0,d:.6,r:.6,c:[.6,.61,.63],al:.5});H('cannon',e)}}rate+=sim.ev.length;sim.ev.length=0;if(mode=='fight')for(const k in heard){const q=heard[k];play(k,place(q.x/q.n,q.y/q.n,q.n))}}
 // ---- start ----
 // saves from before the home screen held a ready-made army; start those with an empty field

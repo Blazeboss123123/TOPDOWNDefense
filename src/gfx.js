@@ -79,7 +79,9 @@ function Gfx(cv){
   if(sea>.5){c=mix(c,vec3(.5,.71,.84),st(T.g,.985));float v=w.y+.22*sin(w.x*1.3+floor(w.y/2.6)*2.),k=smoothstep(.1,.04,abs(fract(v/2.6)-.5)*2.6)*step(.72,sin(w.x*.55+floor(v/2.6)*4.1));c=mix(c,vec3(.78,.89,.95),k*step(.97,T.g)*.8);}
   // swamp: mud with darker pools
   if(T.a>.02){float n=sin(w.x*.5+.8*sin(w.y*.3))+sin(w.y*.8+.8*sin(w.x*.23+2.));c=mix(c,vec3(.79,.795,.67),st(T.a,.5));c=mix(c,vec3(.735,.75,.62),st(T.a,.93));c=mix(c,vec3(.6,.69,.63),st(n,1.05)*step(.96,T.a));}
-  vec4 b=texture(blots,w/sz);c=mix(c,b.rgb/max(b.a,.001),min(b.a,.3));
+  // watercolour: pigment tints the paper, pools darker along the outer edge of a stain, and settles into the grain
+  vec4 b=texture(blots,w/sz);if(b.a>.004){vec3 k=b.rgb/b.a;float e=smoothstep(.05,.17,b.a)*smoothstep(.42,.19,b.a),g=.5+.25*(sin(w.x*3.1+2.*sin(w.y*1.7))+sin(w.y*3.7+2.*sin(w.x*2.3))),a=smoothstep(0.,.75,b.a)*.5+e*.16;
+   c=mix(c,mix(k,c*k,.35),a*(.88+.12*g));}
   if(plan>.0){float y=me>.5?sz.y-w.y:w.y,L=${DEPLOY}.;c=mix(c,me>.5?cb:ca,step(y,L)*.07*plan);c=mix(c,me>.5?cb:ca,(1.-smoothstep(.06,.14,abs(y-L)))*step(.45,fract(w.x*.5))*plan*.7);}
   o=vec4(c,1.);}`);
   const fx=prog(`layout(location=0)in vec2 p;layout(location=1)in vec4 A;layout(location=2)in vec4 B;layout(location=3)in vec4 C;uniform float bake;uniform vec2 sz;out vec2 u;flat out vec4 vb;flat out vec4 vc;${CAM}
@@ -99,7 +101,8 @@ function Gfx(cv){
   // needle bolt: dark lance with a bright streak behind it
   else if(k>9.5&&k<10.5){float y=abs(u.y),x=u.x,lance=step(.45,x)*smoothstep(0.,.12,(1.-abs(x-.72)*3.6)*.9-y),tr=(1.-smoothstep(0.,.75,y))*smoothstep(-1.,.7,x)*step(x,.8)*.75;m=max(lance,tr);col=mix(vc.rgb,vec3(.12,.14,.18),lance);}
   // cannon shell: shaded ball
-  else if(k>10.5){m=smoothstep(1.,.9,r);col=mix(vec3(.1,.11,.14),vec3(.5,.54,.6),smoothstep(.75,.05,length(u-vec2(-.3,.35))));}
+  else if(k>10.5&&k<11.5){m=smoothstep(1.,.9,r);col=mix(vec3(.1,.11,.14),vec3(.5,.54,.6),smoothstep(.75,.05,length(u-vec2(-.3,.35))));}
+  else if(k>11.5){float s=vc.w,R=.76+.1*sin(a*2.+s)+.07*sin(a*3.-s*2.3)+.035*sin(a*7.+s*4.1)+.018*sin(a*13.+s*1.7);m=smoothstep(R,R-.3,r);}
   else{vec2 q=abs(u);float e=max(q.x,q.y);m=step(e,1.)*(.1+.9*smoothstep(1.-.12/max(vb.x,.12),1.,e));}
   m*=vb.w;o=vec4(col*m,m);}`);
   const buf=(d,u=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);return b};
@@ -131,7 +134,7 @@ function Gfx(cv){
   G.fx=(k,x,y,z,a,sx,sy,al,r,g,b,e=0)=>{if(fxc>=FXN)return;fxd.set([x,y,z,a,sx,sy,k,al,r,g,b,e],fxc++*12)};
   const camU=(P)=>{const c=G.cam,w=cv.width,h=cv.height;gl.uniform4f(P.u.cam,c.x,c.y,2*c.z*G.dpr/w,2*c.z*G.dpr/h);gl.uniform1f(P.u.flip,G.flip);if(P.u.ca){gl.uniform3f(P.u.ca,...G.col[0]);gl.uniform3f(P.u.cb,...G.col[1])}gl.uniform2f(P.u.tilt,Math.cos(c.tilt),Math.sin(c.tilt))};
   const drawFx=bake=>{gl.useProgram(fx.p);gl.uniform1f(fx.u.bake,bake);gl.uniform2f(fx.u.sz,W,H);camU(fx);gl.bindVertexArray(fva);gl.bindBuffer(gl.ARRAY_BUFFER,fib);gl.bufferSubData(gl.ARRAY_BUFFER,0,fxd,0,fxc*12);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,fxc)};
-  G.bake=list=>{if(!list.length)return;const keep=fxc;fxc=0;for(const b of list)G.fx(6,b.x,b.y,0,0,b.s,b.s,.5,...(b.c||G.col[b.team]));
+  G.bake=list=>{if(!list.length)return;const keep=fxc;fxc=0;for(const b of list)G.fx(12,b.x,b.y,0,b.a,b.s,b.s,b.al,...b.c,b.e);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,BW,BH);gl.disable(gl.DEPTH_TEST);drawFx(1);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fxc=0};
   G.size=()=>{G.dpr=Math.min(innerWidth<=640?1.5:2,devicePixelRatio||1);const w=cv.clientWidth*G.dpr|0,h=cv.clientHeight*G.dpr|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}};
   G.end=(t,plan)=>{gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.895,.89,.868,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
