@@ -176,7 +176,7 @@ function upgrades(){
  $('#gold').textContent=fmt(S.gold);
  $('#upg-note').textContent=S.gold==0&&S.open==1&&!S.attempts[1]?
   '':
-  (S.level==1&&!S.cleared[1]?'Reinforce with Squares and Circles. Your first 24 gold buys 4 Squares and 12 Circles. Hold to buy faster.':'Recruits stay with you. Larger armies cost more to expand: compare the next recruit price with permanent upgrades. Swipe the tree on a phone.');
+  (S.level==1&&!S.cleared[1]?'Your first 24 gold buys 24 Circles. Buy a troop\'s first upgrade in the tree to unlock it. Hold to buy faster.':'Recruits stay with you. Larger armies cost more to expand: compare the next recruit price with permanent upgrades. Swipe the tree on a phone.');
  const T=$('#tree');T.innerHTML='';
  const box=T.getBoundingClientRect(),sc=Math.min(box.width,box.height)-60;
  const f=p=>[(p[0]-50)*sc/100+box.width/2,(p[1]-50)*sc/100+box.height/2];
@@ -189,7 +189,7 @@ function upgrades(){
   const st=nst(bi,i),n=document.createElement('button'),p=f(NP(bi,i));
   n.className='node '+st+(node&&node[0]==bi&&node[1]==i?' sel':'');
   n.style.left=p[0]+'px';n.style.top=p[1]+'px';
-  n.setAttribute('aria-label',a[0]+': '+a[1]+'. '+(st=='have'?'Owned':nodeCost(bi,i)+' gold'));
+  n.setAttribute('aria-label',a[0]+': '+a[1]+(TREE[bi].t>0&&TREE[bi].t<10&&i==0?', unlocks '+U[TREE[bi].t].n:'')+'. '+(st=='have'?'Owned':nodeCost(bi,i)+' gold'));
   n.setAttribute('aria-pressed',!!(node&&node[0]==bi&&node[1]==i));
   if(b.t<0)n.innerHTML='<span class="pr"></span>';else n.append(mk(U[b.t].k,st=='have'?'#fff':'#3a4048'));
   if(st!='have')n.insertAdjacentHTML('beforeend',`<small class="pr">${fmt(nodeCost(bi,i))}</small>`);
@@ -198,24 +198,26 @@ function upgrades(){
  }));
  if(node)about(...node);else{$('#nd-copy').innerHTML='<h3>Build your advantage</h3><p>Follow any crooked branch. Each shape has three permanent upgrades.</p>';$('#buy-node').hidden=true}
  const R=$('#recs');R.innerHTML='';for(let t=0;t<10;t++){
-  const d=document.createElement('div'),full=S.own[t]>=CAP[t],price=recruitCost(t,S.own[t]);d.className='rec';
+  const d=document.createElement('div'),full=S.own[t]>=CAP[t],price=recruitCost(t,S.own[t]),open=unlocked(t,S.up);d.className='rec'+(open?'':' locked');
   d.append(mk(U[t].k,'#3a4048'));
   d.insertAdjacentHTML('beforeend',`<span>${U[t].n}</span><span>${fmt(S.own[t])} <small>/ ${fmt(CAP[t])}</small></span>`);
   const b=document.createElement('button');b.className='key';b.dataset.rec=t;
   b.innerHTML=full?'Full':`<span class="pr">${price}</span>`;b.disabled=full||S.gold<price;
-  b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${price} gold`);hold(b,t);d.append(b);R.append(d)
+  b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${price} gold`);
+  if(open)hold(b,t);else{b.textContent='Locked';b.disabled=false;b.setAttribute('aria-label',`${U[t].n} locked. Show its unlock in the tree`);b.onclick=()=>{node=[unlockNode(t),0];upgrades();$('#nd-copy').scrollIntoView({block:'nearest'})}}
+  d.append(b);R.append(d)
  }
 }
 const about=(b,i)=>{
  const a=TREE[b].s[i],st=nst(b,i),t=TREE[b].t,c=nodeCost(b,i);
- $('#nd-copy').innerHTML=`<h3>${a[0]}</h3><p>${a[1]}.${t>=0&&i==0?' '+U[t].role+'.':''}</p>`;
+ $('#nd-copy').innerHTML=`<h3>${a[0]}</h3><p>${t>0&&t<10&&i==0?`Unlocks ${U[t].n}s for recruiting. `:''}${a[1]}.${t>=0&&i==0?' '+U[t].role+'.':''}</p>`;
  const buy=$('#buy-node');buy.hidden=false;buy.disabled=st!='can'||S.gold<c;
  buy.textContent=st=='have'?'Owned':st=='no'?'Requires previous upgrade':`Buy upgrade · ${fmt(c)} gold`;
 };
 $('#buy-node').onclick=()=>{if(node)buyNode()};
 $('#return-recruits').onclick=()=>{closeAll();fit();tip('Choose a shape, then Paint or Fill to place your recruits.',3500)};
 function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(S.gold<c)play('no'),tip('Not enough gold. Even defeats earn gold.');else{S.gold-=c;S.up[b+'.'+i]=1;play('buy');save()}}upgrades()}
-let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{const price=recruitCost(t,S.own[t]);if(S.own[t]>=CAP[t]||S.gold<price)return false;S.own[t]++;S.gold-=price;b.innerHTML=`<span class="pr">${recruitCost(t,S.own[t])}</span>`;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
+let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{const price=recruitCost(t,S.own[t]);if(!unlocked(t,S.up)||S.own[t]>=CAP[t]||S.gold<price)return false;S.own[t]++;S.gold-=price;b.innerHTML=`<span class="pr">${recruitCost(t,S.own[t])}</span>`;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
   b.onpointerdown=e=>{e.preventDefault();let d=260;const go=()=>{if(one()){d=Math.max(12,d*.8);ht=setTimeout(go,d)}else save()};clearTimeout(ht);go();const done=()=>{save();stopHold();removeEventListener('pointerup',done);removeEventListener('pointercancel',done);removeEventListener('blur',done)};addEventListener('pointerup',done,{once:true});addEventListener('pointercancel',done,{once:true});addEventListener('blur',done,{once:true})};b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();one();save();upgrades();const n=$(`[data-rec="${t}"]`);if(n)n.focus()}}}
 $('#upgrades').onclick=()=>{if(!campaign()||mode=='fight')return;show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
 $('#lvb').onclick=()=>{

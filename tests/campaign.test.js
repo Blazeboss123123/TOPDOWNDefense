@@ -42,6 +42,12 @@ for(let t=0;t<10;t++){
 }
 assert.equal(P.recruitCost(0,5),1);assert.equal(P.recruitCost(0,29),1);
 assert.equal(P.recruitCost(1,4),3);
+assert(P.unlocked(0,{}),'Circles start open');
+for(let t=1;t<10;t++){
+ assert(!P.unlocked(t,{}),'other troops start locked');
+ const k=P.TREE.findIndex(b=>b.t==t)+'.0';assert(P.unlocked(t,{[k]:1}),'first tree step unlocks the troop');
+ for(let b=0;b<12;b++)if(b+'.0'!=k)assert(!P.unlocked(t,{[b+'.0']:1}),'no other branch unlocks it');
+}
 const points=P.TREE_POS.flat();assert.equal(new Set(points.map(p=>p.join(','))).size,36);
 for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++)assert(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])>7,'nodes do not overlap');
 // A fully invested auto-formation can still beat the final boss; no manual

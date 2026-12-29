@@ -21,6 +21,9 @@ const nodeCost=(b,i)=>Math.round(TREE[b].c*[.5,2,10][i]);
 // original prices; this buys depth instead of hitting every ownership cap by L19.
 const RECRUIT_SCALE=[60,35,35,24,5,24,8,18,5,5];
 const recruitCost=(t,owned)=>U[t].cost*(1+Math.floor(Math.max(0,owned)/RECRUIT_SCALE[t]));
+// Circles are always open. Any other troop needs its first tree step before you can recruit it.
+const unlockNode=t=>TREE.findIndex(b=>b.t==t);
+const unlocked=(t,up)=>t==0||!!up[unlockNode(t)+'.0'];
 const modsOf=up=>{const m=Array.from({length:NT},()=>({}));TREE.forEach((b,bi)=>{if(b.t>=0)b.s.forEach((s,i)=>{if(up[bi+'.'+i])for(const k in s[2])m[b.t][k]=(m[b.t][k]||1)*s[2][k]})});return m};
 // Solo-only progression. Never change sim.js: friend matches share that simulation.
 const CAMPAIGN=[
@@ -90,4 +93,4 @@ const TREE_POS=[
  [[47,22],[42,10],[55,7]],[[78,17],[88,10],[92,21]],
  [[43,83],[48,93],[58,95]],[[16,47],[7,43],[6,57]]
 ];
-if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});
+if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,unlockNode,unlocked,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});

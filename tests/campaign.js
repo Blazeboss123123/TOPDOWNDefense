@@ -8,12 +8,12 @@ function spend(){
  investment={upgrades:0,recruits:0};
  let pot=st.gold*(strategy=='upgrades'?.55:.28);
  for(let z=0;z<36;z++){
-  const options=P.TREE.flatMap((b,i)=>b.s.map((s,j)=>({i,j,k:i+'.'+j,c:P.nodeCost(i,j),t:b.t}))).filter(n=>!st.up[n.k]&&(!n.j||st.up[n.i+'.'+(n.j-1)])&&(n.t<0||n.t==10&&st.open>=5||st.own[n.t]>0)).sort((a,b)=>a.c-b.c);
+  const options=P.TREE.flatMap((b,i)=>b.s.map((s,j)=>({i,j,k:i+'.'+j,c:P.nodeCost(i,j),t:b.t}))).filter(n=>!st.up[n.k]&&(!n.j||st.up[n.i+'.'+(n.j-1)])&&(n.t<0||n.t==10&&st.open>=5||n.t<10&&(!n.j||st.own[n.t]>0))).sort((a,b)=>a.c-b.c);
   const n=options[0];if(!n||n.c>pot)break;st.gold-=n.c;investment.upgrades+=n.c;pot-=n.c;st.up[n.k]=1;
  }
  const mix=strategy=='infantry'?[0,0,1,0,1,3,5,0,4,6,8,2]:[0,1,0,3,1,5,2,0,6,4,1,7,8,9];
  for(let q=0,idle=0;idle<mix.length;q++){
-  const t=mix[q%mix.length];if(st.own[t]<P.CAP[t]&&st.gold>=P.recruitCost(t,st.own[t])){const price=P.recruitCost(t,st.own[t]);st.own[t]++;st.gold-=price;investment.recruits+=price;idle=0}else idle++;
+  const t=mix[q%mix.length];if(P.unlocked(t,st.up)&&st.own[t]<P.CAP[t]&&st.gold>=P.recruitCost(t,st.own[t])){const price=P.recruitCost(t,st.own[t]);st.own[t]++;st.gold-=price;investment.recruits+=price;idle=0}else idle++;
  }
 }
 for(let lv=1;lv<=25;lv++){
