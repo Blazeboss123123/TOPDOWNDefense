@@ -436,7 +436,11 @@ const TREE=[
  {t:-1,c:60,s:[['Spoils','Earn 20% more gold',{}],['Tribute','Earn another 20% more gold',{}],['Treasury','Earn another 20% more gold',{}]]},
 ];
 
-const nodeCost=(b,i)=>Math.round(TREE[b].c*[.5,1.5,4][i]);
+const nodeCost=(b,i)=>Math.round(TREE[b].c*[.5,2,10][i]);
+// Larger standing armies cost more to expand. Early reinforcements retain their
+// original prices; this buys depth instead of hitting every ownership cap by L19.
+const RECRUIT_SCALE=[60,35,35,24,5,24,8,18,5,5];
+const recruitCost=(t,owned)=>U[t].cost*(1+Math.floor(Math.max(0,owned)/RECRUIT_SCALE[t]));
 const modsOf=up=>{const m=Array.from({length:NT},()=>({}));TREE.forEach((b,bi)=>{if(b.t>=0)b.s.forEach((s,i)=>{if(up[bi+'.'+i])for(const k in s[2])m[b.t][k]=(m[b.t][k]||1)*s[2][k]})});return m};
 // Solo-only progression. Never change sim.js: friend matches share that simulation.
 const CAMPAIGN=[
@@ -480,11 +484,11 @@ function campaignEnemy(l,blk){
 // Relief depends on the army actually deployed, so one empty/cheap troop cannot
 // farm late-level grants. Recruits persist; defeat never removes your investment.
 const reward=(worth,won,first,level,up,deployed=5)=>Math.round(
- (worth*.20+(won?campaignBudget(level)*(first?.30:.06):
+ (worth*.20+(won?campaignBudget(level)*(first?(level<=16?.30:.22):.06):
   Math.max(4,Math.min(campaignBudget(level)*.3,deployed*.3)))+
   (!won&&level==1?20:0))*
  (1+[0,1,2].reduce((a,i)=>a+(up['11.'+i]?.2:0),0)));
-const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1),dmg:1+.014*(l-1)}));
+const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0)),dmg:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0))}));
 // Existing saves keep their army, purchases, gold and unlocked levels.
 function migrateCampaign(old){
  const base=JSON.parse(JSON.stringify(START));
@@ -506,7 +510,7 @@ const TREE_POS=[
  [[47,22],[42,10],[55,7]],[[78,17],[88,10],[92,21]],
  [[43,83],[48,93],[58,95]],[[16,47],[7,43],[6,57]]
 ];
-if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});
+if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});
 // All sound is made here from maths: no audio files. makeAudio(ctx) works on a live AudioContext and,
 // for tests/audio.py, on an OfflineAudioContext.
 const SR=44100;
@@ -1011,7 +1015,7 @@ function upgrades(){
  $('#gold').textContent=fmt(S.gold);
  $('#upg-note').textContent=S.gold==0&&S.open==1&&!S.attempts[1]?
   '':
-  (S.level==1&&!S.cleared[1]?'Reinforce your five: try 4 Squares and 12 Circles (24 gold). Hold a recruit button to buy faster.':'Recruits stay with you. Select a node to inspect it; buy below. Swipe the tree on a phone.');
+  (S.level==1&&!S.cleared[1]?'Reinforce with Squares and Circles. Your first 24 gold buys 4 Squares and 12 Circles. Hold to buy faster.':'Recruits stay with you. Larger armies cost more to expand: compare the next recruit price with permanent upgrades. Swipe the tree on a phone.');
  const T=$('#tree');T.innerHTML='';
  const box=T.getBoundingClientRect(),sc=Math.min(box.width,box.height)-60;
  const f=p=>[(p[0]-50)*sc/100+box.width/2,(p[1]-50)*sc/100+box.height/2];
@@ -1033,12 +1037,12 @@ function upgrades(){
  }));
  if(node)about(...node);else{$('#nd-copy').innerHTML='<h3>Build your advantage</h3><p>Follow any crooked branch. Each shape has three permanent upgrades.</p>';$('#buy-node').hidden=true}
  const R=$('#recs');R.innerHTML='';for(let t=0;t<10;t++){
-  const d=document.createElement('div'),full=S.own[t]>=CAP[t];d.className='rec';
+  const d=document.createElement('div'),full=S.own[t]>=CAP[t],price=recruitCost(t,S.own[t]);d.className='rec';
   d.append(mk(U[t].k,'#3a4048'));
   d.insertAdjacentHTML('beforeend',`<span>${U[t].n}</span><span>${fmt(S.own[t])} <small>/ ${fmt(CAP[t])}</small></span>`);
   const b=document.createElement('button');b.className='key';b.dataset.rec=t;
-  b.innerHTML=full?'Full':`<span class="pr">${U[t].cost}</span>`;b.disabled=full||S.gold<U[t].cost;
-  b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${U[t].cost} gold`);hold(b,t);d.append(b);R.append(d)
+  b.innerHTML=full?'Full':`<span class="pr">${price}</span>`;b.disabled=full||S.gold<price;
+  b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${price} gold`);hold(b,t);d.append(b);R.append(d)
  }
 }
 const about=(b,i)=>{
@@ -1050,7 +1054,7 @@ const about=(b,i)=>{
 $('#buy-node').onclick=()=>{if(node)buyNode()};
 $('#deploy-recruits').onclick=()=>{closeAll();if(mode=='demo')enter();else if(mode=='over')$('#again').click();formation('line');fit();tip('Formation deployed. Troops that do not fit stay in reserve.',3500)};
 function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(S.gold<c)play('no'),tip('Not enough gold. Even defeats earn gold.');else{S.gold-=c;S.up[b+'.'+i]=1;play('buy');save()}}upgrades()}
-let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{if(S.own[t]>=CAP[t]||S.gold<U[t].cost)return false;S.own[t]++;S.gold-=U[t].cost;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
+let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{const price=recruitCost(t,S.own[t]);if(S.own[t]>=CAP[t]||S.gold<price)return false;S.own[t]++;S.gold-=price;b.innerHTML=`<span class="pr">${recruitCost(t,S.own[t])}</span>`;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
   b.onpointerdown=e=>{e.preventDefault();let d=260;const go=()=>{if(one()){d=Math.max(12,d*.8);ht=setTimeout(go,d)}else save()};clearTimeout(ht);go();const done=()=>{save();stopHold();removeEventListener('pointerup',done);removeEventListener('pointercancel',done);removeEventListener('blur',done)};addEventListener('pointerup',done,{once:true});addEventListener('pointercancel',done,{once:true});addEventListener('blur',done,{once:true})};b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();one();save();upgrades();const n=$(`[data-rec="${t}"]`);if(n)n.focus()}}}
 $('#upgrades').onclick=()=>{show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
 $('#lvb').onclick=()=>{

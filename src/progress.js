@@ -16,7 +16,11 @@ const TREE=[
  {t:-1,c:60,s:[['Spoils','Earn 20% more gold',{}],['Tribute','Earn another 20% more gold',{}],['Treasury','Earn another 20% more gold',{}]]},
 ];
 
-const nodeCost=(b,i)=>Math.round(TREE[b].c*[.5,1.5,4][i]);
+const nodeCost=(b,i)=>Math.round(TREE[b].c*[.5,2,10][i]);
+// Larger standing armies cost more to expand. Early reinforcements retain their
+// original prices; this buys depth instead of hitting every ownership cap by L19.
+const RECRUIT_SCALE=[60,35,35,24,5,24,8,18,5,5];
+const recruitCost=(t,owned)=>U[t].cost*(1+Math.floor(Math.max(0,owned)/RECRUIT_SCALE[t]));
 const modsOf=up=>{const m=Array.from({length:NT},()=>({}));TREE.forEach((b,bi)=>{if(b.t>=0)b.s.forEach((s,i)=>{if(up[bi+'.'+i])for(const k in s[2])m[b.t][k]=(m[b.t][k]||1)*s[2][k]})});return m};
 // Solo-only progression. Never change sim.js: friend matches share that simulation.
 const CAMPAIGN=[
@@ -60,11 +64,11 @@ function campaignEnemy(l,blk){
 // Relief depends on the army actually deployed, so one empty/cheap troop cannot
 // farm late-level grants. Recruits persist; defeat never removes your investment.
 const reward=(worth,won,first,level,up,deployed=5)=>Math.round(
- (worth*.20+(won?campaignBudget(level)*(first?.30:.06):
+ (worth*.20+(won?campaignBudget(level)*(first?(level<=16?.30:.22):.06):
   Math.max(4,Math.min(campaignBudget(level)*.3,deployed*.3)))+
   (!won&&level==1?20:0))*
  (1+[0,1,2].reduce((a,i)=>a+(up['11.'+i]?.2:0),0)));
-const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1),dmg:1+.014*(l-1)}));
+const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0)),dmg:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0))}));
 // Existing saves keep their army, purchases, gold and unlocked levels.
 function migrateCampaign(old){
  const base=JSON.parse(JSON.stringify(START));
@@ -86,4 +90,4 @@ const TREE_POS=[
  [[47,22],[42,10],[55,7]],[[78,17],[88,10],[92,21]],
  [[43,83],[48,93],[58,95]],[[16,47],[7,43],[6,57]]
 ];
-if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});
+if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});

@@ -4,7 +4,7 @@ const P=(()=>{const m={exports:{}};new Function('module',...Object.keys(S),'NT',
 assert.equal(P.LEVELS,25);assert.equal(P.CAMPAIGN.length,25);
 assert.deepEqual(P.START.own,[5,0,0,0,0,0,0,0,0,0]);assert.equal(P.START.gold,0);
 const fresh=P.migrateCampaign(null);assert.equal(fresh.campaign,1);
-const old={v:3,maps:20,own:[110,30,30,12,1,8,2,3,1,1],gold:523,up:{'0.0':1,'11.1':1},open:20,level:19,army:{a:[[0,1,2]]},pal:1};
+const old={v:3,maps:20,own:[110,30,30,12,1,8,2,3,1,1],gold:523,up:{'0.0':1,'0.1':1,'0.2':1,'11.1':1},open:20,level:19,army:{a:[[0,1,2]]},pal:1};
 const migrated=P.migrateCampaign(old);
 assert.deepEqual(migrated.own,old.own);assert.deepEqual(migrated.army,old.army);assert.equal(migrated.gold,523);
 assert.equal(migrated.level,19);assert.equal(migrated.open,20);assert.equal(Object.keys(migrated.cleared).length,19);
@@ -35,6 +35,17 @@ for(let l=1;l<=25;l++){
 }
 assert(P.reward(100,true,true,5,{})>P.reward(100,true,false,5,{}),'first clear bonus exceeds replay');
 assert(P.reward(100,false,false,5,{'11.0':1},100)>P.reward(100,false,false,5,{},100),'economy upgrades apply');
+for(let t=0;t<10;t++){
+ assert.equal(P.recruitCost(t,0),S.U[t].cost);
+ assert.equal(P.recruitCost(t,P.RECRUIT_SCALE[t]),S.U[t].cost*2);
+ assert(P.recruitCost(t,P.CAP[t]-1)>S.U[t].cost);
+}
+assert.equal(P.recruitCost(0,5),1);assert.equal(P.recruitCost(0,29),1);
+assert.equal(P.recruitCost(1,4),3);
 const points=P.TREE_POS.flat();assert.equal(new Set(points.map(p=>p.join(','))).size,36);
 for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++)assert(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])>7,'nodes do not overlap');
+// A fully invested auto-formation can still beat the final boss; no manual
+// deployment workaround or save reset is needed to finish.
+const fullUp={};for(let b=0;b<12;b++)for(let i=0;i<3;i++)fullUp[b+'.'+i]=1;
+for(const seed of [1,17,99])assert.equal(fight(25,[...P.CAP,0],fullUp,seed).sim.over,0);
 console.log('campaign regressions: 25 encounters, migration, 8 opening losses + funded wins, rewards and tree layout PASS');

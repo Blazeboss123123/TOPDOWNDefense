@@ -26,3 +26,8 @@ Old saves retain recruits, gold, upgrades and unlocked levels.
 
 Campaign checks: `node tests/campaign.test.js`; investment/difficulty playthrough:
 `node tests/campaign.js 1 balanced` (also `infantry` and `upgrades`).
+
+Recruit prices rise with the number of that shape already owned (the first
+reinforcements keep the original prices). This keeps late gold useful: compare
+growing the army with buying a permanent capstone. Existing troops never incur
+upkeep or debt, and existing upgrades stay purchased after migration.
