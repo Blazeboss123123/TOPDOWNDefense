@@ -28,4 +28,7 @@ for(let i=0;i<MAPS.length;i++){const m=makeMap(i,2),b=shore(m),c=[60,20,20,10,1,
 // troops stay side by side in the thick of a fight
 {const c=[200,60,30,12,3,16,4,8,2,2,1],s=new Sim([...arrange(c,'deep'),...arrange(c,'deep').map(u=>({...u,team:1,x:W-u.x,y:H-u.y}))],flat,2);let pairs=0,deep=0,worst=0;while(s.over<0&&s.time<40){s.step();if(s.tick%30)continue;for(let i=0;i<s.n;i++)if(s.hp[i]>0)for(let j=i+1;j<s.n;j++)if(s.hp[j]>0){const r=U[s.t[i]].r+U[s.t[j]].r,d=Math.hypot(s.x[i]-s.x[j],s.y[i]-s.y[j]);if(d<r){pairs++;const q=1-d/r;worst=Math.max(worst,q);if(q>.15)deep++}}}
  console.log('overlaps deeper than 15%:',deep,'of',pairs,'touching pairs, worst',(worst*100).toFixed(0)+'%')}
+// end-of-battle stats add up
+{const c=[100,40,30,10,1,10,2,6,1,1,1],s=fight([...arrange(c),...arrange(c,'deep').map(u=>({...u,team:1,x:W-u.x,y:H-u.y}))]),[a,b]=s.stats();for(const[p,q]of[[a,b],[b,a]]){assert.equal(p.kills,q.lost);assert.equal(p.lost+s.cnt[p==a?0:1],s.start[p==a?0:1]);assert(p.best>=0);assert.equal(q.spent-q.value,s.worth[p==a?0:1])}
+ for(const k of[0,1]){let gone=0;for(let i=0;i<s.n;i++)if(s.team[i]!=k)gone+=s.mx[i]-Math.max(0,s.hp[i]);assert(Math.abs(gone-s.dealt[k])<gone*.001,'damage is the health the enemy lost')}console.log('stats',JSON.stringify([a,b]))}
 if(bad)throw Error(bad+' balance checks failed');

@@ -92,9 +92,9 @@ class Sim{
     this.m=[0,1].map(k=>U.map((_,t)=>({hp:1,dmg:1,sp:1,rng:1,cd:1,aura:1,boost:1,...(opt.mods&&opt.mods[k]&&opt.mods[k][t])})));
     for(const f of['x','y','a','hp','mx','cd','fl','kick','boost','bv','run','px','py','sx','sy','pr'])this[f]=F();
     this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.pairs=new Int32Array(n*24+2);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
-    this.cnt=[0,0];this.kills=[0,0];this.worth=[0,0];this.groups=[];const by=new Map();
+    this.cnt=[0,0];this.kills=[0,0];this.worth=[0,0];this.dealt=[0,0];this.took=[0,1].map(()=>Array(U.length).fill(0));this.spent=[0,1].map(()=>Array(U.length).fill(0));this.groups=[];const by=new Map();
     for(let i=0;i<n;i++){const u=units[i];this.t[i]=u.t;this.team[i]=u.team;this.x[i]=this.px[i]=u.x;this.y[i]=this.py[i]=u.y;
-      this.a[i]=u.team?-Math.PI/2:Math.PI/2;this.hp[i]=this.mx[i]=U[u.t].hp*this.m[u.team][u.t].hp;this.cd[i]=this.R()*.8;this.cnt[u.team]++;
+      this.a[i]=u.team?-Math.PI/2:Math.PI/2;this.hp[i]=this.mx[i]=U[u.t].hp*this.m[u.team][u.t].hp;this.cd[i]=this.R()*.8;this.cnt[u.team]++;this.spent[u.team][u.t]+=U[u.t].cost;
       if(u.o){const k=u.o;if(!by.has(k))by.set(k,[]);by.get(k).push(i)}}
     for(const[o,ids]of by)this.order(ids,o);
     this.start=this.cnt.slice();
@@ -142,8 +142,12 @@ class Sim{
         if(edge)for(let gx=Math.max(0,cx-s);gx<=Math.min(GW-1,cx+s);gx++)scan(gy*GW+gx);
         else{if(cx-s>=0)scan(gy*GW+cx-s);if(cx+s<GW)scan(gy*GW+cx+s)}}}
     return best}
+  // what each side did: best = the shape that destroyed the most enemy gold for its own cost (tiny side picks don't count)
+  stats(){return[0,1].map(k=>{const all=this.spent[k].reduce((a,b)=>a+b,0);let v=0,best=-1,bv=0;for(let i=0;i<this.n;i++)if(this.team[i]==k&&this.hp[i]>0)v+=U[this.t[i]].cost;
+    this.spent[k].forEach((c,t)=>{const q=c&&this.took[k][t]/c;if(c>=all*.05&&q>bv){bv=q;best=t}});return{kills:this.kills[k],lost:this.start[k]-this.cnt[k],dmg:Math.round(this.dealt[k]),best,value:v,spent:all}})}
   hit(j,d,by){if(this.hp[j]<=0)return;const t=this.t[j];
     const good=t==KING?by==this.cx.king:this.cx.beats[by]===t;if(good)d*=this.cx.x;else if(by==KING?this.cx.king==t:this.cx.beats[t]===by)d/=this.cx.x;
+    const w=1-this.team[j],r=Math.min(d,this.hp[j]);this.dealt[w]+=r;this.took[w][by]+=U[t].cost*r/this.mx[j];
     this.hp[j]-=d;this.fl[j]=1;
     if(this.hp[j]<=0){const k=this.team[j];this.cnt[k]--;this.kills[1-k]++;this.worth[1-k]+=U[t].cost;this.ev.push({e:'die',x:this.x[j],y:this.y[j],team:k,r:U[t].r})}}
   step(dt=DT){
