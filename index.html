@@ -1037,7 +1037,8 @@ function sync(){const plan=mode=='plan',N=net.on,C=campaign();document.body.data
   tally()}
 function tally(){if(!sim)return;const b=$$('#score b');b[0].textContent=fmt(sim.cnt[me]);b[1].textContent=fmt(sim.cnt[1-me])}
 // ---- pages ----
-const closeAll=()=>{let any=0;$$('.page,.veil').forEach(p=>{if(!p.hidden&&p.id!='v-end'&&p.id!='nogl'&&p.id!='v-net'){p.hidden=true;any=1}});return any},show=id=>{closeAll();$(id).hidden=false;const f=$(id+' button:not(:disabled)');if(f)f.focus({preventScroll:true})};
+// Leaving Upgrades by any route refreshes the troop counts, so new recruits can be placed straight away.
+const closeAll=()=>{let any=0;const shop=!$('#p-upg').hidden;$$('.page,.veil').forEach(p=>{if(!p.hidden&&p.id!='v-end'&&p.id!='nogl'&&p.id!='v-net'){p.hidden=true;any=1}});if(shop&&campaign())sync();return any},show=id=>{closeAll();$(id).hidden=false;const f=$(id+' button:not(:disabled)');if(f)f.focus({preventScroll:true})};
 $$('[data-close]').forEach(b=>b.onclick=()=>{closeAll();if(mode=='demo')home2();sync()});const home2=()=>{$('#h-play').focus({preventScroll:true})};
 $('#menu').onclick=()=>{menuText();show('#v-menu')};const menuText=()=>{$('#m-mus').value=S.mus??.7;$('#m-sfx').value=S.sfx??.8;$('#m-home').hidden=mode=='demo';$('#m-col').textContent='Colours: '+PALS[S.pal][0];$('#m-big').textContent='Menu size: '+(S.big?'large':'normal');$('#m-reset').hidden=net.on};
 for(const[q,k]of[['#m-mus','mus'],['#m-sfx','sfx']])$(q).oninput=e=>{S[k]=+e.target.value;S.mute=false;setVol();if(k=='sfx')play('clash')},$(q).onchange=()=>save();$('#m-home').onclick=()=>{closeAll();if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}home()};$('#m-col').onclick=()=>{S.pal^=1;paint();menuText();save()};$('#m-big').onclick=()=>{S.big=!S.big;paint();menuText();save()};$('#m-help').onclick=()=>show('#v-help');
