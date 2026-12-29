@@ -196,7 +196,7 @@ const past=()=>{if(!net.on)return;pastList();show('#v-his')};$('#lvl').onclick=p
 // ---- home screen: real battles on different maps play behind the menu ----
 let demoAt=-1,demoT=0,demoN=0;
 function home(){sim=null;mode='demo';sel.clear();arm=pasting=false;$('#v-end').hidden=true;document.body.classList.add('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}$('#h-play').textContent=S.level>1||S.army&&S.army.a.length?'Continue: level '+S.level:'Play';demoNext();sync();if(demoN>1)$('#h-play').focus({preventScroll:true})}
-function demoNext(){demoAt=demoAt<0?[1,3,5,11][Math.random()*4|0]:(demoAt+7)%MAPS.length;demoN++;const m=makeMap(demoAt,demoN),b=shore(m),kinds=['line','wedge','flanks','deep'],army=(team)=>{const v=()=>.5+Math.random(),c=[90*v(),40*v(),36*v(),16*v(),3*v(),14*v(),4*v(),8*v(),2.5*v(),2.5*v(),1].map(Math.round),l=arrange(c,kinds[Math.random()*4|0]);return settle(team?l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})):l,b,team)};
+function demoNext(){demoAt=demoAt<0?[1,3,5,21][Math.random()*4|0]:(demoAt+7)%MAPS.length;demoN++;const m=makeMap(demoAt,demoN),b=shore(m),kinds=['line','wedge','flanks','deep'],army=(team)=>{const v=()=>.5+Math.random(),c=[90*v(),40*v(),36*v(),16*v(),3*v(),14*v(),4*v(),8*v(),2.5*v(),2.5*v(),1].map(Math.round),l=arrange(c,kinds[Math.random()*4|0]);return settle(team?l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})):l,b,team)};
   ter=m;blk=b;g.terrain(ter);g.clearBlots();fxl=[];blots=[];paused=false;speed=1;acc=0;sim=new Sim([...army(0),...army(1)],m,demoN*77+(Math.random()*1e6|0));for(let i=0;i<40;i++)sim.step();sim.ev.length=0;demoT=0;const c=g.cam;zg=0;c.tilt=.5;$('#h-map').textContent=MAPS[demoAt].n}
 function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.max(innerWidth/105,innerHeight/62)*(1+.18*q);const off=innerWidth>800?innerWidth*.13/c.z:0;c.x=W/2-off+s*(q-.5)*22;c.y=H/2+Math.sin(q*2.2)*3;const f=$('#fade');f.style.opacity=demoT>28.8||sim.over>=0?1:demoT<.9?0:0;if(sim.over>=0&&demoT<28.8)demoT=28.8;if(demoT>30)demoNext()}
 const enter=()=>{toPlan();loadLevel(S.level);fit();if(!units.some(mine))tip('Pick a shape and paint your army, or use Formations',5000)};
@@ -204,8 +204,8 @@ $('#h-play').onclick=enter;$('#h-lv').onclick=()=>$('#lvb').click();$('#h-up').o
 // ---- friend matches ----
 const netUi=(a)=>{$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
 // maps and budget
-const TC=['#ecebe6','#c9dcc4','#9ec9e2','#cfccc3','#aeb087','#97948d'];
-const terNote=()=>[ter.includes(T.SWAMP)?'Swamp slows troops a lot.':'',ter.includes(T.ROCK)?'Mountains block troops and shots, go around.':''].filter(Boolean).join(' ');
+const TC=['#ecebe6','#c9dcc4','#9ec9e2','#cfccc3','#aeb087','#97948d','#b98f5e','#b98f5e'];
+const terNote=()=>[ter.includes(T.SWAMP)?'Swamp slows troops a lot.':'',ter.includes(T.ROCK)?'Mountains block troops and shots, go around.':'',ter.sea?'Troops can only cross the sea on bridges.':''].filter(Boolean).join(' ');
 function mapGrid(el,on,pick){el.innerHTML='';MAPS.forEach((m,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=makeMap(i,1),x=(c.width=W,c.height=H,c.getContext('2d'));b.className='map'+(i==on?' on':'');b.setAttribute('aria-pressed',i==on);for(let y=0;y<H;y++)for(let q=0;q<W;q++){x.fillStyle=TC[t[y*W+q]];x.fillRect(q,H-1-y,1,1)}for(const[a,d,r]of t.peaks.filter(q=>q[3])){x.fillStyle='#7c7973';x.beginPath();x.moveTo(a,H-d-r*.95);x.lineTo(a+r*.95,H-d+r*.6);x.lineTo(a+r*.1,H-d+r*.6);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(a,H-d-r*.95);x.lineTo(a+r*.4,H-d-r*.3);x.lineTo(a-r*.4,H-d-r*.3);x.fill()}b.append(c,m.n);b.onclick=()=>pick(i);el.append(b)})}
 const budText=()=>{$('#n-budv').textContent=fmt($('#n-bud').value)};$('#n-bud').oninput=budText;
 const pickMap=()=>mapGrid($('#n-maps'),net.map,i=>{net.map=i;pickMap()});

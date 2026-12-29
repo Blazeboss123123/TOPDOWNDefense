@@ -1,7 +1,7 @@
 // Swamp and mountain rules, on every map and many random shapes.
 const assert=require('assert');const {shore,settle,Sim,U,makeMap,MAPS,arrange,W,H,DEPLOY,T,FOREVER}=require('../src/sim.js');
 const flip=l=>l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})),mid=(ter,x0,x1,y0,y1,t)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)ter[y*W+x]=t;return ter};
-assert.equal(MAPS.length,20);assert.equal(new Set(MAPS.map(m=>m.id)).size,20);
+assert.equal(MAPS.length,25);assert.equal(new Set(MAPS.map(m=>m.id)).size,25);
 // 5,000 circles a side fit, and every open square can be walked to from every other
 let low=1e9;for(let i=0;i<MAPS.length;i++)for(let seed=0;seed<40;seed++){const m=makeMap(i,seed),b=shore(m);let open=0,all=0,first=-1;for(let c=0;c<W*H;c++)if(!b[c]){all++;if(first<0&&c>W)first=c;const x=c%W,y=c/W|0;if(y<DEPLOY&&y>0&&x>0&&x<W-1)open++}
  low=Math.min(low,open);assert(open>5050,MAPS[i].n+' room '+open);const seen=new Uint8Array(W*H),q=[first];seen[first]=1;for(let z=0;z<q.length;z++){const c=q[z],x=c%W;for(const n of[x?c-1:-1,x<W-1?c+1:-1,c-W,c+W])if(n>=0&&n<W*H&&!b[n]&&!seen[n]){seen[n]=1;q.push(n)}}

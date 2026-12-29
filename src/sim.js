@@ -3,8 +3,8 @@
 // identical in every browser: only + - * / and Math.sqrt/floor here, never Math.sin/cos/hypot/pow.
 const W=160,H=100,DEPLOY=46,MAXU=10400,MAXP=6000,DT=1/30;
 // swamp: very slow going. rock (mountains): nobody walks over it, sees through it or shoots across it
-const T={WOODS:1,WATER:2,HILL:3,SWAMP:4,ROCK:5};
-const TSPEED=[1,.72,.36,.55,.3,1],TCOST=[1,1.5,4.5,2.2,3.3,9];
+const T={WOODS:1,WATER:2,HILL:3,SWAMP:4,ROCK:5,BRIDGE:6,RAMP:7}; // ramp = the end of a bridge that lies on land
+const TSPEED=[1,.72,.36,.55,.3,1,1,1],TCOST=[1,1.5,4.5,2.2,3.3,9,1,1];
 const hy=(x,y)=>Math.sqrt(x*x+y*y);
 const dsin=x=>{x-=6.283185307179586*Math.floor((x+3.141592653589793)/6.283185307179586);if(x>1.5707963)x=3.141592653589793-x;if(x<-1.5707963)x=-3.141592653589793-x;const q=x*x;return x*(1-q/6*(1-q/20*(1-q/42*(1-q/72))))};
 const CIRCLE=0,SQUARE=1,TRIANGLE=2,DIAMOND=3,HEPTAGON=4,CRESCENT=5,RING=6,NEEDLE=7,OCTAGON=8,NONAGON=9,KING=10,NT=11;
@@ -50,19 +50,31 @@ const MAPS=[
  {n:'Pine ridge',id:22,d(p){p.blob(T.WOODS,80,50,8);p.blob(T.WOODS,40,34,8);p.blob(T.WOODS,14,44,7);for(const q of[[32,44,5],[43,48,6],[54,52,5]])p.peak(...q)}},
  {n:'Causeway',id:15,d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4);p.peak(34,32,5)}},
  {n:'Flooded pass',id:23,d(p){p.river(50,2,3,[34,80,126],9);p.blob(T.SWAMP,34,50,8);p.blob(T.SWAMP,80,50,8);p.peak(58,42,5);p.peak(12,42,5);p.blob(T.WOODS,80,32,4)}},
+ // sea maps: only the bridges cross. Wide ones carry an army, narrow ones are for sneaking round
+ {n:'Three bridges',id:24,d(p){p.sea(9);p.bridge(80,6,38,62);p.bridge(28,4.5,38,62);p.blob(T.WOODS,54,30,5);p.blob(T.WOODS,10,28,5)}},
+ {n:'Island hop',id:25,d(p){p.sea(12);p.isle(80,50,10);p.isle(34,50,9);p.bridge(80,5,34,44);for(const y of[34,55])p.bridge(34,5,y,y+11);p.across(50,3,41,72);p.blob(T.WOODS,58,28,5)}},
+ {n:'Great bridge',id:26,d(p){p.sea(13);p.bridge(80,13,34,66);p.bridge(14,3,34,66);p.blob(T.WOODS,44,28,6);p.blob(T.WOODS,110,26,4)}},
+ {n:'Skull island',id:27,d(p){p.sea(15);p.isle(80,50,12.5);p.peak(80,50,3);p.bridge(72,4,32,44);p.bridge(88,4,32,44);p.bridge(10,4,34,66);p.blob(T.WOODS,36,26,6)}},
+ {n:'Pirate cove',id:28,d(p){p.sea(11);p.isle(54,50,11);for(const y of[35,55])p.bridge(54,5,y,y+10);p.across(50,4,62,98);p.isle(12,50,7);for(const y of[35,54])p.bridge(12,3.5,y,y+11);p.blob(T.WOODS,80,28,5)}},
 ];
 function makeMap(id,seed=1){
-  const M=MAPS[id%MAPS.length],R=rng(seed*7919+M.id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{if(g[y*W+x]!=T.ROCK)g[y*W+x]=g[(H-1-y)*W+W-1-x]=t};g.peaks=[]; // peaks: where mountains are drawn
+  const M=MAPS[id%MAPS.length],R=rng(seed*7919+M.id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{if(g[y*W+x]!=T.ROCK)g[y*W+x]=g[(H-1-y)*W+W-1-x]=t};g.peaks=[];g.bridges=[]; // peaks: where mountains are drawn
   const p={blob(t,cx,cy,rad){const c=[[cx,cy,rad]];for(let i=0;i<4;i++)c.push([cx+(R()-.5)*rad*1.9,cy+(R()-.5)*rad*1.1,rad*(.5+R()*.35)]);
       for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c.some(q=>(x-q[0])*(x-q[0])+(y-q[1])*(y-q[1])<q[2]*q[2]))set(x,y,t)},
     peak(cx,cy,rad){const c=[[cx,cy,rad,1]];for(let i=0;i<3;i++)c.push([cx+(R()-.5)*rad*1.7,cy+(R()-.5)*rad*1.1,rad*(.5+R()*.22)]);
       for(const q of c)g.peaks.push(q,[W-q[0],H-q[1],q[2],q[3]]);
       for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c.some(q=>(x+.5-q[0])*(x+.5-q[0])+(y+.5-q[1])*(y+.5-q[1])<q[2]*q[2]))set(x,y,T.ROCK)},
+    // open sea across the middle, h either side, with a wavy coast
+    sea(h){g.sea=1;const a=R()*6,b=R()*6;for(let x=0;x<W;x++){const e=H/2-h-1.3*dsin(x*.11+a)-.8*dsin(x*.27+b);for(let y=0;y<H/2;y++)if(y+.5>e)set(x,y,T.WATER)}},
+    isle(cx,cy,r){const a=R()*6;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x+.5-cx,dy=(y+.5-cy)*1.25,d=dx*dx+dy*dy,q=r*(1+.09*dsin(dx*.5+a)+.07*dsin(dy*.6+a*2));if(d<q*q)set(x,y,0)}},
+    deck(x0,y0,x1,y1,v){for(const b of[[x0,y0,x1,y1,v],[W-x1,H-y1,W-x0,H-y0,v]])if(!g.bridges.some(q=>q.every((v,i)=>v==b[i])))g.bridges.push(b);
+      for(let y=Math.round(y0);y<Math.round(y1);y++)for(let x=Math.round(x0);x<Math.round(x1);x++){const t=g[y*W+x];if(t!=T.BRIDGE&&t!=T.RAMP)set(x,y,t==T.WATER?T.BRIDGE:T.RAMP)}},
+    bridge(cx,w,y0,y1){this.deck(cx-w,y0,cx+w,y1,1)},across(cy,w,x0,x1){this.deck(x0,cy-w,x1,cy+w,0)},
     river(y0,amp,w,fords,fw,t=T.WATER){const k=R()<.5?1:-1;for(let x=0;x<W;x++){if(fords.some(f=>Math.abs(x+.5-f)<fw))continue;const yc=y0-.5+k*amp*dsin((x+.5-W/2)*.06);for(let y=0;y<H;y++)if(Math.abs(y-yc)<w)set(x,y,t)}}};
   M.d(p);return g;
 }
 // nobody can stand in or cross water or mountains; one cell of shore is kept clear so big shapes don't hang over it
-const shore=g=>{const b=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let j=-1;j<2&&!b[y*W+x];j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H&&(g[Y*W+X]==T.WATER||g[Y*W+X]==T.ROCK)){b[y*W+x]=1;break}}return b};
+const shore=g=>{const b=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(g[y*W+x]<T.BRIDGE)for(let j=-1;j<2&&!b[y*W+x];j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H&&(g[Y*W+X]==T.WATER||g[Y*W+X]==T.ROCK)){b[y*W+x]=1;break}}return b};
 // which 2x2 squares of the map can see each other past the mountains. Worked out once per pair, then remembered.
 // core = rock with rock all round it, so a shot along the foot of a mountain is not swallowed
 function sight(g){if(g.sight!==undefined)return g.sight;if(!g.includes(T.ROCK))return g.sight=null;const core=new Uint8Array(W*H),v=new Uint8Array(GN*GN);
@@ -129,7 +141,7 @@ class Sim{
     this.order(ids,{h:Math.max(0,Math.min(FOREVER,+c.h||0)),m,w:Math.max(0,Math.min(FOREVER,+c.w||0))})}
   hash(){let h=this.tick;for(let i=0;i<this.n;i++)h=Math.imul(h^(this.hp[i]*8|0)^(this.x[i]*64|0)<<9^(this.y[i]*64|0),16777619);return h}
   // move, but never into water: slide along the shore instead
-  go(i,nx,ny){nx=Math.max(.6,Math.min(W-.6,nx));ny=Math.max(.6,Math.min(H-.6,ny));const b=this.blk,x=this.x[i],y=this.y[i];
+  go(i,nx,ny){nx=Math.fround(Math.max(.6,Math.min(W-.6,nx)));ny=Math.fround(Math.max(.6,Math.min(H-.6,ny)));const b=this.blk,x=this.x[i],y=this.y[i];
     if(!b[(ny|0)*W+(nx|0)]){this.x[i]=nx;this.y[i]=ny}else if(!b[(y|0)*W+(nx|0)])this.x[i]=nx;else if(!b[(ny|0)*W+(x|0)])this.y[i]=ny}
   gc(x,y){return Math.max(0,Math.min(GH-1,y/CS|0))*GW+Math.max(0,Math.min(GW-1,x/CS|0))}
   grid(){for(let k=0;k<2;k++)this.head[k].fill(0);
