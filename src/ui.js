@@ -64,12 +64,19 @@ function groups(){const by=new Map();if(sim){for(let i=0;i<sim.n;i++)if(sim.hp[i
   else for(const u of units)if(mine(u)&&u.o){if(!by.has(u.o))by.set(u.o,{ids:[],x:0,y:0,o:u.o});const q=by.get(u.o);q.ids.push(u);q.x+=u.x;q.y+=u.y}
   return[...by.values()].slice(0,40).map(q=>({...q,x:q.x/q.ids.length,y:q.y/q.ids.length}))}
 // ---- pointer and camera ----
-const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let pan=null,space=false,zg=0,za=null;const ptr=new Map();let pinch=0;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let pan=null,space=false,zg=0,za=null;const ptr=new Map();let pinch=0,wait=null;const PHONE=matchMedia('(max-width:640px),(max-height:480px)');
 const pick=w=>{let b=null,bd=9;if(fighting()){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me){const d=Math.hypot(sim.x[i]-w[0],sim.y[i]-w[1])-U[sim.t[i]].r;if(d<bd){bd=d;b=i}}}else for(const u of units)if(mine(u)){const d=Math.hypot(u.x-w[0],u.y-w[1])-U[u.t].r;if(d<bd){bd=d;b=u}}return bd<8/g.cam.z+.15?b:null};
 const handle=s=>{if(mode!='plan'||tool!='select')return null;for(const q of groups()){if(!q.o.m||!q.ids.some(u=>sel.has(u)))continue;const o=q.o,a=g.screen(o.m[2],o.m[3]),b=g.screen(...bez({m:o.m,cx:q.x,cy:q.y},.5));if(Math.hypot(a[0]-s[0],a[1]-s[1])<16)return{k:'end',q};if(Math.hypot(b[0]-s[0],b[1]-s[1])<16)return{k:'bend',q}}return null};
 cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.focus({preventScroll:true});const s=pos(e),w=g.world(...s);ptr.set(e.pointerId,s);
-  if(ptr.size==2){if(drag&&drag.did)back();drag=null;pan=null;const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);return}if(ptr.size>2)return;
+  if(ptr.size==2){if(drag&&drag.did)back();drag=null;pan=null;calm();const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);return}if(ptr.size>2)return;
   if(mode=='demo')return;if(e.button||space||mode=='over'){pan={s,from:s,right:e.button==2};return}
+  // a finger waits until it moves or lifts, so the first finger of a pinch never places anything
+  if(e.pointerType=='touch'){const w0=wait={s,w,go(hold){calm();press(e,s,w,hold)}};if(fighting())w0.t=setTimeout(()=>{if(wait==w0){w0.go(true);if(navigator.vibrate)navigator.vibrate(12)}},330);return}
+  press(e,s,w)};
+const calm=()=>{if(wait)clearTimeout(wait.t);wait=null},ours=w=>w[0]>0&&w[0]<W&&(me?w[1]>H-DEPLOY&&w[1]<H:w[1]>0&&w[1]<DEPLOY);
+function press(e,s,w,hold){const finger=e.pointerType=='touch';$('#dock').classList.remove('more');
+  if(tool=='hand'&&mode=='plan'&&!arm){pan={s,from:s};return}
+  if(finger&&!arm&&!pasting&&(mode=='plan'?(tool=='paint'||tool=='fill')&&!ours(w):fighting()&&!hold)){pan={s,from:s,tap:fighting()?w:null};return}
   if(net.on&&net.mine&&mode=='plan')return tip('Press Ready again to change your army');
   if(arm&&sel.size){drag={k:'send',a:w,b:w};return}
   const L={a:w,b:w,s};
@@ -77,16 +84,19 @@ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.focus({p
   if(pasting){pasteAt(w);return}
   if(tool=='select'){const h=handle(s);if(h){push();const o={...h.q.o,m:h.q.o.m.slice()};for(const u of h.q.ids)u.o=o;drag={...h,o,cx:h.q.x,cy:h.q.y,...L};return}
     const u=pick(w);if(u){if(!sel.has(u)){if(!e.shiftKey)sel.clear();const grp=u.o?units.filter(v=>v.o==u.o):[u];grp.forEach(v=>sel.add(v))}drag={k:'move',...L}}else drag={k:'box',add:e.shiftKey,...L};sync();return}
-  push();if(tool=='fill'){drag={k:'fill',did:1,...L};return}drag={k:'paint',did:1,...L};tool=='erase'?wipe(...w):dab(...w)};
+  push();if(tool=='fill'){drag={k:'fill',did:1,...L};return}drag={k:'paint',did:1,...L};tool=='erase'?wipe(...w):dab(...w)}
 cv.onpointermove=e=>{const s=pos(e),w=g.world(...s);mouse=w;
   if(ptr.has(e.pointerId)){const o=ptr.get(e.pointerId);ptr.set(e.pointerId,s);if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoomAt(g.cam.z*d/Math.max(1,pinch),c);zg=0;pinch=d;move(-(s[0]-o[0])/2,-(s[1]-o[1])/2);return}}
+  if(wait){if(Math.hypot(s[0]-wait.s[0],s[1]-wait.s[1])<7)return;wait.go()}
   if(pan){move(-(s[0]-pan.s[0]),-(s[1]-pan.s[1]));pan.s=s;return}
   if(!drag){cv.style.cursor=mode=='plan'&&tool=='select'&&handle(s)?'grab':pasting||arm?'copy':'crosshair';return}
   if(drag.k=='paint')stroke(drag.b,w,tool=='erase'?wipe:dab);drag.b=w;
   if(drag.k=='end'){drag.o.m[2]=clamp(w[0],1,W-1);drag.o.m[3]=clamp(w[1],1,H-1)}
   if(drag.k=='bend'){const m=drag.o.m;m[0]=2*w[0]-(drag.cx+m[2])/2;m[1]=2*w[1]-(drag.cy+m[3])/2}};
 let lastTap=null;
-const up=e=>{const s=ptr.get(e.pointerId)||pos(e);ptr.delete(e.pointerId);if(pan){const p=pan;pan=null;if(p.right&&Math.hypot(s[0]-p.from[0],s[1]-p.from[1])<5&&sel.size&&mode!='over'&&!(net.on&&net.mine&&mode=='plan'))sendTo(...g.world(...s));return}
+const up=e=>{const s=ptr.get(e.pointerId)||pos(e);if(wait&&ptr.size==1)wait.go(fighting());ptr.delete(e.pointerId);
+  if(!drag&&!pan&&pinch&&ptr.size==1){const r=[...ptr.values()][0];pinch=0;pan={s:r,from:r};return}pinch=0;
+  if(pan){const p=pan;pan=null;if(p.right&&Math.hypot(s[0]-p.from[0],s[1]-p.from[1])<5&&sel.size&&mode!='over'&&!(net.on&&net.mine&&mode=='plan'))sendTo(...g.world(...s));return}
   if(!drag)return;const{k,a,b}=drag,d=drag;drag=null;const click=Math.hypot(s[0]-(d.s||s)[0],s[1]-(d.s||s)[1])<6,t=performance.now();
   if((k=='box'||k=='paint'||k=='move'||k=='fill')&&click&&tool!='erase'){const u=pick(a),dbl=lastTap&&t-lastTap.t<380&&Math.hypot(s[0]-lastTap.s[0],s[1]-lastTap.s[1])<14;lastTap=dbl?null:{t,s};
     if(dbl&&u!=null){if(!fighting()&&(u.t==0||u.t==KING)){crown(u);return}const ty=fighting()?sim.t[u]:u.t;if(!fighting())tool='select';sel.clear();if(fighting()){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me&&sim.t[i]==ty)sel.add(i)}else for(const v of units)if(mine(v)&&v.t==ty)sel.add(v);sync();return}}
@@ -96,17 +106,22 @@ const up=e=>{const s=ptr.get(e.pointerId)||pos(e);ptr.delete(e.pointerId);if(pan
     if(click){const u=pick(a);if(u!=null)sel.add(u)}else if(fighting()){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me&&sim.x[i]>x0&&sim.x[i]<x1&&sim.y[i]>y0&&sim.y[i]<y1)sel.add(i)}else for(const u of units)if(mine(u)&&u.x>x0&&u.x<x1&&u.y>y0&&u.y<y1)sel.add(u)}
   if(k=='move'){const dx=Math.round(b[0]-a[0]),dy=Math.round(b[1]-a[1]);if(dx||dy){if(list().every(u=>okAt(u.t,u.x+dx,u.y+dy,sel))){push();for(const u of sel){u.x+=dx;u.y+=dy}reocc()}else tip('No room there')}}
   if(k=='end'||k=='bend')for(let i=0;i<4;i++)d.o.m[i]=clamp(d.o.m[i],1,(i%2?H:W)-1);
-  sync();save()};cv.onpointerup=up;cv.onpointercancel=e=>{ptr.delete(e.pointerId);pan=null;if(drag){drag=null;sync();save()}};cv.oncontextmenu=e=>e.preventDefault();cv.onpointerleave=()=>{if(!drag)mouse=null};
+  sync();save()};cv.onpointerup=up;cv.onpointercancel=e=>{ptr.delete(e.pointerId);calm();pan=null;if(drag){drag=null;sync();save()}};cv.oncontextmenu=e=>e.preventDefault();cv.onpointerleave=()=>{if(!drag)mouse=null};
 const bound=()=>{g.cam.x=clamp(g.cam.x,-4,W+4);g.cam.y=clamp(g.cam.y,-4,H+4)},move=(px,py)=>{g.cam.x+=g.flip*px/g.cam.z;g.cam.y-=g.flip*py/g.cam.z/Math.cos(g.cam.tilt);bound()};
 const zoomAt=(z,s)=>{const a=g.world(...s);g.cam.z=clamp(z,zMin(),70);const b=g.world(...s);g.cam.x+=a[0]-b[0];g.cam.y+=a[1]-b[1];bound()},zMin=()=>Math.min(innerWidth/(W+8),innerHeight/(H+8))*.9;
-$$('#zoom button').forEach(b=>b.onclick=()=>{zg=clamp((zg||g.cam.z)*+b.dataset.z,zMin(),70);za=[innerWidth/2,(innerHeight-$('#dock').getBoundingClientRect().height)/2]});
+$$('#zoom [data-z]').forEach(b=>b.onclick=()=>{zg=clamp((zg||g.cam.z)*+b.dataset.z,zMin(),70);za=[innerWidth/2,(innerHeight-$('#dock').getBoundingClientRect().height)/2]});
 // iPhones zoom the page itself unless told not to
+$('#whole').onclick=()=>{wide=!wide;fit(wide)};
+// nor may a finger scroll, select or magnify the page
+cv.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable&&!e.target.closest('input,.page,.veil'))e.preventDefault()},{passive:false});
+for(const q of['#dock','#top','#flags'])$(q).oncontextmenu=e=>e.preventDefault();
 for(const e of['gesturestart','gesturechange'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='demo')return;const d=e.deltaY*(e.deltaMode==1?18:1);zg=clamp((zg||g.cam.z)*Math.exp(-clamp(d,-240,240)*.0019),zMin(),70);za=pos(e)},{passive:false});
 const fit=(all=false)=>{const d=$('#dock').getBoundingClientRect().height,h=innerHeight-d-20,plan=mode=='plan',ct=Math.cos(view[plan?'plan':'fight']==3?.62:0);
   // frame both armies, with room around them; the menu covers the bottom of the screen
   let x0=W,x1=0,y0=H,y1=0;const see=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)};if(sim){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0)see(sim.x[i],sim.y[i])}else for(const u of units)see(u.x,u.y);if(!all){see(55,me?H-36:32);see(105,me?H-DEPLOY-6:DEPLOY+6)}
-  if(all||x1<x0){x0=y0=0;x1=W;y1=H}const m=all?1:6;g.cam.z=clamp(Math.min(innerWidth/(x1-x0+m*2),(h-54)/((y1-y0+m*2)*ct)),zMin(),30);zg=0;g.cam.x=(x0+x1)/2;g.cam.y=(y0+y1)/2-g.flip*(d-34)/2/g.cam.z/ct};let wide=false;
+  if(all||x1<x0){x0=y0=0;x1=W;y1=H}const m=all?1:6;g.cam.z=clamp(Math.min(innerWidth/(x1-x0+m*2),(h-54)/((y1-y0+m*2)*ct)),zMin(),30);if(PHONE.matches&&plan&&!all)g.cam.z=Math.max(g.cam.z,Math.min(g.cam.z*1.6,(h-54)/((y1-y0+m*2)*ct)));zg=0;g.cam.x=(x0+x1)/2;g.cam.y=(y0+y1)/2-g.flip*(d-34)/2/g.cam.z/ct};let wide=false;
 // ---- keyboard ----
 const keys={};addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!='range')return;const k=e.key.toLowerCase();if(k=='escape'){if(!closeAll()){arm=pasting=false;sel.clear();sync()}return}if($$('.page,.veil').some(p=>!p.hidden)||(mode=='demo'&&k!='m'))return;
   if((e.ctrlKey||e.metaKey)&&mode=='plan'){if(k=='z')back();else if(k=='a')$('#all').click();else if(k=='c'||k=='v')$('#paste').click();else return;e.preventDefault();return}if(e.ctrlKey||e.metaKey)return;
@@ -122,7 +137,9 @@ const scale=()=>{const w=innerWidth;document.documentElement.style.setProperty('
 const css=k=>PALS[S.pal][1][k],mk=(k,col)=>{const c=document.createElement('canvas');icon(c,k,col);return c};
 for(let t=0;t<10;t++){const b=document.createElement('button');b.className='key troop';b.dataset.t=t;b.setAttribute('aria-label',U[t].n);b.append(mk(U[t].k,'#fff'),document.createElement('span'));b.onclick=()=>{ut=t;if(tool!='fill')tool='paint';pasting=arm=false;sel.clear();sync()};$('#troops').append(b)}
 $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));$('#size').oninput=e=>{size=+e.target.value};
-$('#undo').onclick=back;$('#clear').onclick=()=>{push();setMine([])};
+$('#more').onclick=()=>{$('#dock').classList.toggle('more');sync()};$$('.ex').forEach(b=>b.addEventListener('click',()=>{$('#dock').classList.remove('more');sync()}));
+$('#slow').onclick=()=>tip(`Triangles, Needles and Nonagons cost over ${SHOTCAP.share*100}% of your army, so they fire slower. Add other shapes`,4500);
+$('#bud').onclick=()=>{if(PHONE.matches&&net.on&&!net.me)showRules()};$('#undo').onclick=back;$('#clear').onclick=()=>{push();setMine([])};
 $('#all').onclick=()=>{tool='select';pasting=false;sel=new Set(units.filter(mine));sync()};
 $('#paste').onclick=()=>{if(sel.size){const c=mid();clip=list().filter(u=>u.t!=KING).map(u=>({t:u.t,x:u.x-Math.round(c[0]),y:u.y-Math.round(c[1]),o:u.o&&!u.o.m?u.o:null}));sel.clear();pasting=true;tool='select';tip('Click where to paste')}else if(clip){pasting=!pasting}else tip('Select some troops first');sync()};
 function pasteAt(w){push();let n=0;const L=Array.from({length:10},(_,t)=>left(t));let cash=net.budget-spent();for(const u of clip){if(net.on?cash<U[u.t].cost:L[u.t]<=0)continue;if(put(u.t,u.x+Math.round(w[0]),u.y+Math.round(w[1]),u.o)){L[u.t]--;cash-=U[u.t].cost;n++}}if(n<clip.length)tip(n?`Pasted ${n} of ${clip.length}. The rest did not fit or ran out`:'No room, or no troops left');if(!n)undo.pop();sync();save()}
@@ -132,13 +149,13 @@ $('#fall').onclick=()=>{sel.clear();for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.
 $('#pause').onclick=()=>{paused=!paused;if(Au)Au.pause(paused);sync()};$$('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;paused=false;if(Au)Au.pause(false);sync()});
 const setView=v=>{view[mode=='plan'?'plan':'fight']=v;sync()};$$('[data-v]').forEach(b=>b.onclick=()=>setView(+b.dataset.v));
 $('#leave').onclick=()=>{if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}else toPlan()};
-function sync(){const plan=mode=='plan',N=net.on;$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=N;
+function sync(){const plan=mode=='plan',N=net.on;document.body.dataset.mode=mode;flagBox.classList.toggle('thru',plan&&tool!='select');$('#more').setAttribute('aria-expanded',$('#dock').classList.contains('more'));$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=N;
   const on=(q,f)=>$$(q).forEach(b=>{const v=!!f(b);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});
   on('[data-tool]',b=>b.dataset.tool==tool&&!pasting);on('.troop',b=>+b.dataset.t==ut&&(tool=='paint'||tool=='fill'));on('[data-v]',b=>+b.dataset.v==view[plan?'plan':'fight']);on('[data-sp]',b=>+b.dataset.sp==speed&&!paused);on('#paste',()=>pasting);on('#send,#fsend',()=>arm);
   $('#paste span').textContent=sel.size||!clip?'Copy':'Paste selection';$('#pause').textContent=paused?'Resume':'Pause';$('#undo').disabled=!undo.length;$('#upgrades').disabled=N;$('#lvb').lastChild.textContent=N?'Map':'Levels';
   $('#lvl').textContent=N?`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:'Level '+S.level;$('#lvl').disabled=!N;$('#lvl').title=N?'See past battles':'';
   if(plan&&N){const c=net.budget-spent();$('#bud').classList.toggle('bad',c<0);$('#budl').textContent=c<0?fmt(-c)+' over budget':fmt(c)+' left';$('#budo').textContent=`of ${fmt(net.budget)}${c<0?', remove some troops':net.me?', set by your friend':''}`;$('#budh').hidden=!!net.me;if(document.activeElement!=$('#budi'))$('#budi').value=net.budget;$('#budm').disabled=net.budget<=200;$('#budp').disabled=net.budget>=5000}
-  const by=Array(NT).fill(0);if(plan)for(const u of units)if(mine(u))by[u.t]+=U[u.t].cost;const fr=fireRate(by);$('#slow').hidden=!plan||fr>.98;$('#slow').textContent=`Too many shooters: they fire ${Math.round(100-fr*100)}% slower. Add melee`;
+  const by=Array(NT).fill(0);if(plan)for(const u of units)if(mine(u))by[u.t]+=U[u.t].cost;const fr=fireRate(by);$('#slow').hidden=!plan||fr>.98;$('#slow').textContent=`Too many shooters: ${Math.round(100-fr*100)}% slower`;
   if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,n[t]));b.classList.toggle('out',n[t]<=0)});
     const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=N?net.budget:en;$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
     const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
@@ -176,7 +193,9 @@ const FK=[['line','Battle line'],['deep','Deep block'],['wedge','Wedge'],['flank
 const LOSES=t=>t==KING?COUNTERS.king:COUNTERS.beats.indexOf(t);
 function describe(t,el){el.innerHTML='';const u=U[t],h=document.createElement('h3'),p=document.createElement('p');h.innerHTML=`<span>${u.n}</span><span class="pr">${u.cost}</span>`;h.className='cost';p.textContent=u.role+'.'+(SHOOTERS.includes(t)?` Keep shooters under ${SHOTCAP.share*100}% of your army or they all fire slower.`:'');el.append(h,p);const r=document.createElement('div');r.className='vs';const row=(w,q,c)=>{const d=document.createElement('span');d.className=c;d.append(w,mk(U[q].k,'currentColor'),U[q].n);r.append(d)};row('Beats',COUNTERS.beats[t],'good');row('Loses to',LOSES(t),'bad');el.append(r);if(t==0){const k=document.createElement('p');k.className='k';k.textContent='Double-click one on the map to crown him King.';el.append(k)}}
 let cardT;const card=(t,b)=>{clearTimeout(cardT);const c=$('#hover');describe(t,c);c.hidden=false;const r=b.getBoundingClientRect(),w=c.offsetWidth;c.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';c.style.top=r.top-c.offsetHeight-12+'px'},uncard=(ms=0)=>{clearTimeout(cardT);cardT=setTimeout(()=>$('#hover').hidden=true,ms)};
-$$('.troop').forEach((b,t)=>{b.onpointerenter=()=>card(t,b);b.onpointerleave=e=>uncard(e.pointerType=='mouse'?0:2600);b.onfocus=()=>{if(b.matches(':focus-visible'))card(t,b)};b.onblur=()=>uncard()});
+// a mouse has to rest on a shape, a finger has to hold it: picking one never covers the battlefield
+$$('.troop').forEach((b,t)=>{let w;const off=()=>{clearTimeout(w);uncard()},soon=ms=>{clearTimeout(w);w=setTimeout(()=>card(t,b),ms)};b.onpointerenter=e=>{if(e.pointerType=='mouse')soon(450)};b.onpointerdown=e=>{off();if(e.pointerType!='mouse')soon(400)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.onfocus=()=>{if(b.matches(':focus-visible'))card(t,b)};b.onblur=off;
+  b.addEventListener('click',()=>{if(PHONE.matches&&!S.held){S.held=1;save();tip('Hold a shape to see what it does',3000)}})});
 // ---- battles ----
 function begin(all,seed,opt){$('#big').classList.remove('on');$('#big').textContent='';sel.clear();drag=null;arm=pasting=false;g.clearBlots();sim=new Sim(all,ter,seed,opt);mode='fight';fxl=[];paused=false;if(net.on)speed=1;acc=0;closeAll();sync();fit();rate=heat=0;tune('war',.55,.4);if(Au)Au.sting('go')}
 function toPlan(){sim=null;mode='plan';document.body.classList.remove('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}sel.clear();arm=false;g.clearBlots();fxl=[];blots=[];$('#v-end').hidden=true;const b=now();for(const u of units)u.b=b+Math.random()*.15;sync();fit()}
@@ -294,4 +313,4 @@ if(S.v!=3){S.v=3;S.army=null}
 // the map list changed, so a map picked before means a different one now
 if(S.maps!=20){S.maps=20;S.map=null}
 const loadSolo=()=>{units=S.army?unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()})):[]};loadSolo();
-paint();const keep=S.army;home();S.army=keep;addEventListener('resize',()=>{scale();if(mode!='demo')fit();if(!$('#p-upg').hidden)upgrades()});frame();
+paint();const keep=S.army;home();S.army=keep;let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{scale();if(mode!='demo'&&(innerWidth!=vw||Math.abs(innerHeight-vh)>120||!PHONE.matches))fit();vw=innerWidth;vh=innerHeight;if(!$('#p-upg').hidden)upgrades()});frame();

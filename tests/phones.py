@@ -37,7 +37,7 @@ async def main():
     for _,p in P:await p.wait_for_selector('#bud:visible',timeout=20000)
     ok('match starts with no direct link',True);await h.screenshot(path=O/'host.png')
     for _,p in P:
-        await p.tap('#form');await p.tap('#forms button >> nth=0');await p.wait_for_timeout(500)
+        await p.tap('#more');await p.tap('#form');await p.tap('#forms button >> nth=0');await p.wait_for_timeout(500)
     await pinch(gc,g,40,100);await g.screenshot(path=O/'guest.png')
     for _,p in P:await p.tap('#go')
     for _,p in P:await p.wait_for_function("BF.mode=='fight'",timeout=20000)

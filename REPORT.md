@@ -36,7 +36,7 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 | 6 | Sandbox | Draw your own map, place both armies, save it and share it with a code. |
 | 7 | More upgrades that change how a shape plays | For example fire arrows, or squares that lock into a wall. Today's upgrades only raise numbers. |
 | 8 | More sound and feel | A slow-motion ending, extra music tracks, a different tune for the last levels. |
-| 9 | Phone version | Pinch zoom and + and − buttons work in simulated iPhones. Next: check on real phones and make the buttons fit thumbs. |
+| 9 | Phone version | Small two-part menu, Move map, drag outside your side to move, hold a shape for its card. Tested on simulated phones. Next: check on real ones. |
 | 10 | Bigger battles | Above about 5,000 troops, move the battle to its own processor thread so the screen stays smooth. |
 
 ## Not tested yet
