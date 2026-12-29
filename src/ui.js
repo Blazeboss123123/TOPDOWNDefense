@@ -265,7 +265,7 @@ function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.
 const enter=()=>{toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]?'Place your five Circles on your side of the line, then press Fight.':CAMPAIGN[S.level-1].hint,6500)};
 $('#h-play').onclick=enter;$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
 // ---- friend matches ----
-const netUi=(a)=>{$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
+const netUi=(a)=>{$('#invite-fallback').hidden=true;$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
 // maps and budget
 const TC=['#ecebe6','#c9dcc4','#9ec9e2','#cfccc3','#aeb087','#97948d','#b98f5e','#b98f5e'];
 const terNote=()=>[ter.includes(T.SWAMP)?'Swamp slows troops a lot, but hides them from shots.':'',ter.includes(T.ROCK)?'Mountains block troops and shots, go around.':'',ter.sea?'Troops can only cross the sea on bridges.':''].filter(Boolean).join(' ');
@@ -288,6 +288,8 @@ const hooks={status:s=>{$('#n-st').textContent=s;if(net.me==0&&!s){$('#code').te
     else if(o.k=='t'&&Number.isInteger(o.n)&&Array.isArray(o.c)){if(o.r==net.round)net.q[1-me].set(o.n,o.c);if(o.h!=null)check(o.n,o.h)}}};
 $('#n-host').onclick=()=>{netUi('');netOpen('',{seed:Math.random()*1e6|0,budget:+$('#n-bud').value,map:net.map},hooks)};
 const join=()=>{const c=$('#join').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!=5)return $('#n-st').textContent='The code has 5 letters or numbers.';netUi('');netOpen(c,null,hooks)};$('#n-join').onclick=join;$('#join').onkeydown=e=>{if(e.key=='Enter')join()};
+const inviteLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('join',net.code);return u.href};
+$('#n-invite').onclick=async()=>{const link=inviteLink();try{await navigator.clipboard.writeText(link);tip('Invite link copied')}catch(e){$('#invite-fallback').hidden=false;const f=$('#invite-url');f.value=link;f.focus();f.select();tip('Select and copy the invite link below',4000)}};
 $('#n-copy').onclick=async()=>{try{await navigator.clipboard.writeText(net.code);tip('Copied')}catch(e){tip('Select the code and copy it')}};
 const shout=s=>{const b=$('#big');b.classList.remove('on');b.textContent=s;void b.offsetWidth;b.classList.add('on')};$('#big').onanimationend=e=>{e.target.classList.remove('on');e.target.textContent=''};
 function matchMap(){ter=makeMap(net.map,net.seed);g.terrain(ter);blk=shore(ter);units=settle(units.filter(mine),blk,me);reocc();sync()}
@@ -355,3 +357,10 @@ if(S.v!=3){S.v=3;S.army=null}
 if(S.maps!=25){S.maps=25;S.map=null}
 const loadSolo=()=>{units=S.army?unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()})):[]};loadSolo();
 paint();const keep=S.army;home();S.army=keep;let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{scale();if(mode!='demo'&&(innerWidth!=vw||Math.abs(innerHeight-vh)>120||!PHONE.matches))fit();vw=innerWidth;vh=innerHeight;if(!$('#p-upg').hidden)upgrades()});frame();
+
+// Consume invite URLs only after the normal home/save setup. Joining uses the
+// same path as a typed code and never overwrites the guest's solo state.
+{const url=new URL(location.href),code=url.searchParams.get('join');if(code!==null){
+ url.searchParams.delete('join');history.replaceState(null,'',url.pathname+url.search+url.hash);
+ $('#friend').click();$('#join').value=code;join();
+}}

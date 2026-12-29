@@ -139,6 +139,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
  #bar .tools .w{flex-direction:row;gap:6px}
  #top .r .key{min-height:40px;padding:0 12px}
 }
+.invite-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#invite-url{width:100%;padding:10px;margin-top:7px;background:#fff;border:1px solid #b8bcb9;border-radius:4px;user-select:text;-webkit-user-select:text;font:inherit;font-size:14px}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Battlefield"></canvas><div id="flags"></div>
 <div id="fade"></div>
@@ -176,7 +177,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 <section class="page" id="p-lv" hidden><header><h1>Campaign · 25 levels</h1><button class="key" data-close>Back</button></header><p id="campaign-summary"></p><div id="levels"></div><details class="map-override"><summary>Practice on another map</summary><p>Changes terrain only. Your campaign opponent stays the same.</p><div class="maps" id="lvmaps"></div></details></section>
 <div class="veil" id="v-menu" hidden><div class="box"><h2>Settings</h2><label class="row">Music <input type="range" id="m-mus" min="0" max="1" step=".05"></label><label class="row">Sounds <input type="range" id="m-sfx" min="0" max="1" step=".05"></label><button class="key" id="m-col"></button><button class="key" id="m-big"></button><button class="key" id="m-help">Controls</button><button class="key" id="m-home">Main menu</button><button class="key" id="m-reset">Reset solo progress</button><button class="key go" data-close>Close</button></div></div>
 <div class="veil" id="v-help" hidden><div class="box"><h2>Controls</h2><p>Scroll to zoom. Drag with the right mouse button, or use W A S D, to move the camera. F switches between the armies and the whole map.</p><p>Double-click a circle to crown your King. Double-click any other troop to select all of that kind.</p><p>Select troops, then set how long they wait or press Send to and click the map. Hold the click and drag to bend the path. Right-click does the same in one step. Wait there makes them hide at that spot before they attack.</p><p>1 to 9 picks a group that has orders. H holds, G charges, Space pauses, M mutes, Ctrl Z undoes.</p><p>Phone: drag on your side to place troops, or drag anywhere else to move the map. Two fingers move and zoom. Hold a shape to see what it does. In a battle, drag to look around, tap a troop to select it, or hold and drag to select many.</p><button class="key go" data-close>Got it</button></div></div>
-<div class="veil" id="v-net" hidden><div class="box wide"><h2>Play a friend</h2><div id="n-pick" style="display:grid;gap:13px"><label class="row">Budget each <span><input type="range" id="n-bud" min="200" max="5000" step="100" value="1500"> <b id="n-budv"></b></span></label><div class="maps" id="n-maps"></div><button class="key go" id="n-host">Create a code</button><div class="sep">or join your friend</div><input id="join" maxlength="5" placeholder="CODE" aria-label="Friend's code" autocomplete="off" spellcheck="false"><button class="key" id="n-join">Join</button></div><div id="n-code" hidden style="display:grid;gap:12px"><p>Send this code to your friend. The match starts when they join.</p><div id="code"></div><button class="key" id="n-copy">Copy code</button></div><p id="n-st" role="status"></p><button class="key" id="n-x">Cancel</button></div></div>
+<div class="veil" id="v-net" hidden><div class="box wide"><h2>Play a friend</h2><div id="n-pick" style="display:grid;gap:13px"><label class="row">Budget each <span><input type="range" id="n-bud" min="200" max="5000" step="100" value="1500"> <b id="n-budv"></b></span></label><div class="maps" id="n-maps"></div><button class="key go" id="n-host">Create a code</button><div class="sep">or join your friend</div><input id="join" maxlength="5" placeholder="CODE" aria-label="Friend's code" autocomplete="off" spellcheck="false"><button class="key" id="n-join">Join</button></div><div id="n-code" hidden style="display:grid;gap:12px"><p>Send this code to your friend. The match starts when they join.</p><div id="code"></div><div class="invite-actions"><button class="key go" id="n-invite">Copy invite link</button><button class="key" id="n-copy">Copy code</button></div><label id="invite-fallback" hidden>Invite link<input id="invite-url" readonly aria-label="Invite link"></label></div><p id="n-st" role="status"></p><button class="key" id="n-x">Cancel</button></div></div>
 <div class="veil" id="v-rules" hidden><div class="box wide"><h2>Map and budget</h2><label class="row">Budget each <span><input type="range" id="r-bud" min="200" max="5000" step="100"> <b id="r-budv"></b></span></label><div class="maps" id="r-maps"></div><button class="key go" id="r-ok">Use these</button><button class="key" data-close>Cancel</button></div></div>
 <div class="veil" id="v-end" hidden><div class="box"><h2 id="endt"></h2><p id="ends"></p><div class="stt" id="endst"></div><div class="row" id="endg" hidden><span>Gold earned</span><span class="gold" id="endgv"></span></div><button class="key go" id="again"></button><button class="key" id="endu">Upgrades</button><button class="key" id="endm" hidden>Next battle on a new map</button><button class="key" id="endh" hidden>Past battles</button><button class="key" id="endl" hidden>Leave match</button></div></div>
 <div class="veil" id="v-his" hidden><div class="box"><h2 id="hist"></h2><p id="hiss"></p><div id="hisl"></div><div class="stt" id="hisd"></div><button class="key" id="hisb" hidden>All battles</button><button class="key go" data-close>Close</button></div></div>
@@ -1136,7 +1137,7 @@ function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.
 const enter=()=>{toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]?'Place your five Circles on your side of the line, then press Fight.':CAMPAIGN[S.level-1].hint,6500)};
 $('#h-play').onclick=enter;$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
 // ---- friend matches ----
-const netUi=(a)=>{$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
+const netUi=(a)=>{$('#invite-fallback').hidden=true;$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
 // maps and budget
 const TC=['#ecebe6','#c9dcc4','#9ec9e2','#cfccc3','#aeb087','#97948d','#b98f5e','#b98f5e'];
 const terNote=()=>[ter.includes(T.SWAMP)?'Swamp slows troops a lot, but hides them from shots.':'',ter.includes(T.ROCK)?'Mountains block troops and shots, go around.':'',ter.sea?'Troops can only cross the sea on bridges.':''].filter(Boolean).join(' ');
@@ -1159,6 +1160,8 @@ const hooks={status:s=>{$('#n-st').textContent=s;if(net.me==0&&!s){$('#code').te
     else if(o.k=='t'&&Number.isInteger(o.n)&&Array.isArray(o.c)){if(o.r==net.round)net.q[1-me].set(o.n,o.c);if(o.h!=null)check(o.n,o.h)}}};
 $('#n-host').onclick=()=>{netUi('');netOpen('',{seed:Math.random()*1e6|0,budget:+$('#n-bud').value,map:net.map},hooks)};
 const join=()=>{const c=$('#join').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!=5)return $('#n-st').textContent='The code has 5 letters or numbers.';netUi('');netOpen(c,null,hooks)};$('#n-join').onclick=join;$('#join').onkeydown=e=>{if(e.key=='Enter')join()};
+const inviteLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('join',net.code);return u.href};
+$('#n-invite').onclick=async()=>{const link=inviteLink();try{await navigator.clipboard.writeText(link);tip('Invite link copied')}catch(e){$('#invite-fallback').hidden=false;const f=$('#invite-url');f.value=link;f.focus();f.select();tip('Select and copy the invite link below',4000)}};
 $('#n-copy').onclick=async()=>{try{await navigator.clipboard.writeText(net.code);tip('Copied')}catch(e){tip('Select the code and copy it')}};
 const shout=s=>{const b=$('#big');b.classList.remove('on');b.textContent=s;void b.offsetWidth;b.classList.add('on')};$('#big').onanimationend=e=>{e.target.classList.remove('on');e.target.textContent=''};
 function matchMap(){ter=makeMap(net.map,net.seed);g.terrain(ter);blk=shore(ter);units=settle(units.filter(mine),blk,me);reocc();sync()}
@@ -1226,5 +1229,12 @@ if(S.v!=3){S.v=3;S.army=null}
 if(S.maps!=25){S.maps=25;S.map=null}
 const loadSolo=()=>{units=S.army?unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()})):[]};loadSolo();
 paint();const keep=S.army;home();S.army=keep;let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{scale();if(mode!='demo'&&(innerWidth!=vw||Math.abs(innerHeight-vh)>120||!PHONE.matches))fit();vw=innerWidth;vh=innerHeight;if(!$('#p-upg').hidden)upgrades()});frame();
+
+// Consume invite URLs only after the normal home/save setup. Joining uses the
+// same path as a typed code and never overwrites the guest's solo state.
+{const url=new URL(location.href),code=url.searchParams.get('join');if(code!==null){
+ url.searchParams.delete('join');history.replaceState(null,'',url.pathname+url.search+url.hash);
+ $('#friend').click();$('#join').value=code;join();
+}}
 
 if(location.hash=='#test')window.BF={get sim(){return sim},get units(){return units},get S(){return S},set S(v){S=v},net,g,draw,get mode(){return mode},get Au(){return Au},get heat(){return heat}}})();</script></body></html>

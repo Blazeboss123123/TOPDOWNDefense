@@ -1,0 +1,16 @@
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync('src/shell.html','utf8'),ui=fs.readFileSync('src/ui.js','utf8');
+assert(!/id="(?:form|forms|v-form|deploy-recruits)"/.test(html),'no player formation entry point');
+assert(!/function formation|const FK=|formation\('line'\)/.test(ui),'no automatic player army placement');
+assert(!/Formations|auto-deploy|Two armies/.test(html),'no visible formation instructions');
+const top=html.slice(html.indexOf('<div id="top">'),html.indexOf('<div id="zoom">'));
+const bar=html.slice(html.indexOf('<div id="bar">'),html.indexOf('<div id="bar2"'));
+assert(top.includes('id="lvb"')&&top.includes('id="menu"'));
+assert(!bar.includes('id="lvb"')&&!bar.includes('id="form"'));
+assert(ui.includes("if(!campaign()||mode=='fight')return"),'campaign guards exist');
+assert(ui.includes("$('#lvb').hidden=$('#upgrades').hidden=!C"),'campaign tabs hidden outside campaign');
+assert(html.includes('id="n-invite"')&&html.includes('id="n-copy"')&&html.includes('id="invite-url"'));
+assert(ui.includes("url.searchParams.delete('join')")&&ui.includes("$('#join').value=code;join()"),'invite consumed through typed path');
+assert(ui.includes("navigator.clipboard.writeText(link)")&&ui.includes("$('#invite-fallback').hidden=false"));
+assert(!html.includes('Your first five troops are outnumbered'));
+console.log('UI regressions: manual placement only; top campaign Levels; campaign-only tabs; invite and clipboard fallback PASS');

@@ -36,3 +36,7 @@ Armies are built by hand with Paint, Fill, Select and Copy; there are no player
 formation presets. During campaign play, Levels is beside Menu and Upgrades is
 in the action group. Neither campaign control appears in friend matches or on
 the home screen. Friend hosts use Rules to change the existing map/budget settings.
+
+Hosts can copy an invite link alongside the join code. Opening `?join=ABCDE`
+joins through the normal lobby path and removes that parameter from the address
+bar. If clipboard access is blocked, the host gets a selectable link field.
