@@ -42,8 +42,17 @@ async def main():
     for _,p in P:await p.tap('#go')
     for _,p in P:await p.wait_for_function("BF.mode=='fight'",timeout=20000)
     for who,p,o in(('guest',g,h),('host',h,g)):
-        await p.wait_for_timeout(1500);await p.evaluate('offline=true;drop()');await o.wait_for_timeout(1500);t=await p.evaluate('BF.sim.tick');ok(f'{who} drops: the other is told','lost connection' in await o.inner_text('#tip') or 'Waiting' in await o.inner_text('#tip'),await o.inner_text('#tip'))
-        await o.screenshot(path=O/f'{who}-dropped.png');await p.wait_for_timeout(3000);await p.evaluate('offline=false');await p.wait_for_function(f'BF.sim.tick>{t}+60||BF.sim.over>=0',timeout=30000);ok(f'{who} comes back and the battle goes on',True)
+        await p.wait_for_timeout(1500);await p.evaluate('offline=true;drop()');
+        for i in range(24):
+            await o.wait_for_timeout(500);tip=await o.inner_text('#tip')
+            if 'lost connection' in tip:break
+        t=await p.evaluate('BF.sim.tick');print('   told after',(i+1)/2,'s; over',await o.evaluate('BF.sim.over'),'tick',t);ok(f'{who} drops: the other is told','lost connection' in tip,tip)
+        await o.screenshot(path=O/f'{who}-dropped.png');await p.wait_for_timeout(3000);await p.evaluate('offline=false');
+        for i in range(90):
+            await p.wait_for_timeout(1000);n=await p.evaluate('[BF.sim.tick,BF.sim.over,BF.net.on,socks.at(-1).readyState,socks.at(-1).url.slice(-5),BF.net.q[0].size,BF.net.q[1].size]')
+            if i%5==0:print('   ',i+1,'s',n,await o.evaluate('BF.sim.tick'),flush=True)
+            if n[0]>t+60 or n[1]>=0:break
+        ok(f'{who} back and moving',n[0]>t+60 or n[1]>=0,(i+1,n));ok(f'{who} comes back and the battle goes on',True)
     for _,p in P:await p.wait_for_selector('#v-end:visible',timeout=240000)
     H=[await p.evaluate('[BF.sim.tick,BF.sim.hash(),BF.net.bad]') for _,p in P];ok('both phones saw the same battle',H[0]==H[1] and not H[0][2],H)
     await g.tap('#endl');await h.wait_for_timeout(1500);ok('leaving tells the other',not await h.evaluate('BF.net.on'),await h.inner_text('#tip'))

@@ -28,7 +28,7 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 
 | # | Add | How and why |
 | --- | --- | --- |
-| 1 | Let friends in | On Render, make a Static Site with an empty build command and publish directory `.`, or a Web Service with build `yarn` and start `yarn start`. Send friends that link. Then play one real match from two homes. Do this first, because it shows whether the connection needs work. |
+| 1 | Two real homes | The game runs on Render as a Web Service (build `yarn`, start `yarn start`). It must not be a Static Site, because the server also carries friend matches. Play one real match from two homes or two phones. |
 | 2 | Fix what that match shows | If some networks block it, add a small game server on Render so friends can always connect, and let a dropped player rejoin. |
 | 3 | Balance from real play | Note which shapes feel too strong or useless after 10 or so matches, then adjust them. |
 | 4 | Better friend matches | Best of 3 or 5, ready timer, quick rematch, 2 against 2. |
@@ -36,7 +36,7 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 | 6 | Sandbox | Draw your own map, place both armies, save it and share it with a code. |
 | 7 | More upgrades that change how a shape plays | For example fire arrows, or squares that lock into a wall. Today's upgrades only raise numbers. |
 | 8 | More sound and feel | A slow-motion ending, extra music tracks, a different tune for the last levels. |
-| 9 | Phone version | Test touch and make the buttons fit thumbs. |
+| 9 | Phone version | Pinch zoom and + and − buttons work in simulated iPhones. Next: check on real phones and make the buttons fit thumbs. |
 | 10 | Bigger battles | Above about 5,000 troops, move the battle to its own processor thread so the screen stays smooth. |
 
 ## Not tested yet
@@ -44,7 +44,7 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 - A friend match between two different homes.
 - A friend match through the live link.
 - Smoothness on a real graphics card. The tests ran without one.
-- A real phone. The layout fits a phone-sized screen, but touch wasn't tried.
+- A real phone. Pinch zoom and a friend match were tested on simulated iPhones only.
 - Hosting on Render.
 
 ## Picking it up after a top-up
@@ -71,7 +71,7 @@ A troop does double damage to the shape it beats, and takes half damage back.
 
 ### Known limits
 
-- Friend codes use a free public service called PeerJS. If it's down, or a home or school network blocks it, players can't connect.
+- Friend matches go through the Render server. A redeploy or restart ends any match being played. PeerJS is only a fallback when the game runs without that server.
 - If a friend disconnects during a match, the match ends. There's no rejoining.
 - If a player switches to another tab, the battle waits for them.
 - Solo progress is saved in one browser on one computer.
