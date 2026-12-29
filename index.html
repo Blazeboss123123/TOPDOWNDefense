@@ -100,6 +100,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
  #levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lv{height:122px}
  .rec .key{min-height:40px}.rec{grid-template-columns:22px 1fr auto 62px;gap:7px}
 }
+#upg-note:empty{display:none}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Battlefield"></canvas><div id="flags"></div>
 <div id="fade"></div>
@@ -1009,7 +1010,7 @@ const nst=(b,i)=>S.up[b+'.'+i]?'have':i&&!S.up[b+'.'+(i-1)]?'no':'can';
 function upgrades(){
  $('#gold').textContent=fmt(S.gold);
  $('#upg-note').textContent=S.gold==0&&S.open==1&&!S.attempts[1]?
-  'Your first five troops are outnumbered. Fight once to earn relief gold, then recruit here.':
+  '':
   (S.level==1&&!S.cleared[1]?'Reinforce your five: try 4 Squares and 12 Circles (24 gold). Hold a recruit button to buy faster.':'Recruits stay with you. Select a node to inspect it; buy below. Swipe the tree on a phone.');
  const T=$('#tree');T.innerHTML='';
  const box=T.getBoundingClientRect(),sc=Math.min(box.width,box.height)-60;

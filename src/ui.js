@@ -178,7 +178,7 @@ const nst=(b,i)=>S.up[b+'.'+i]?'have':i&&!S.up[b+'.'+(i-1)]?'no':'can';
 function upgrades(){
  $('#gold').textContent=fmt(S.gold);
  $('#upg-note').textContent=S.gold==0&&S.open==1&&!S.attempts[1]?
-  'Your first five troops are outnumbered. Fight once to earn relief gold, then recruit here.':
+  '':
   (S.level==1&&!S.cleared[1]?'Reinforce your five: try 4 Squares and 12 Circles (24 gold). Hold a recruit button to buy faster.':'Recruits stay with you. Select a node to inspect it; buy below. Swipe the tree on a phone.');
  const T=$('#tree');T.innerHTML='';
  const box=T.getBoundingClientRect(),sc=Math.min(box.width,box.height)-60;
