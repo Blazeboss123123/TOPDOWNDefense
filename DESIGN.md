@@ -3,7 +3,7 @@
 Blotfield is a repeatedly operated strategy game, not a landing page. Keep the existing warm paper, teal/orange armies, heavy sans typography and dark dock.
 
 ## Structure and direction
-Opening battlefield: five deployed volunteers and an explicit relief-gold hint. Results: earned gold and recruit action. Upgrades: irregular tree beside recruiting; select then explicitly buy, then deploy the whole army. Campaign: 5x5 named encounters, cleared state, optional map practice collapsed below.
+Opening battlefield: five recruitable volunteers and an explicit relief-gold hint. Results: earned gold and recruit action. Upgrades: irregular tree beside recruiting; select then explicitly buy, then return to place recruits by hand. Campaign: 5x5 named encounters, cleared state, optional map practice collapsed below.
 
 Mood: playful strategy, readable at a glance. Alternatives considered: dark sci-fi constellation (too far from Blotfield); radial garden (still too orderly); crooked branching network (chosen). Signature: angular, irregular paths with varied branch lengths, not uniform spokes.
 
@@ -16,3 +16,10 @@ Typography inherits the game: 12px status, 14px encounter names, 16px detail hea
 Late-campaign economy: inexpensive entry nodes, medium second nodes, expensive
 capstones. Capstones compete with recruits instead of all being bought before
 the final chapters. Existing purchased nodes remain owned at no extra charge.
+
+
+Toolbar revision approved scope: remove player formations, show campaign Levels
+beside Menu, and keep campaign-only Upgrades out of friend matches. Desktop dock
+has three clear groups (editing, a complete 5x2 troop grid, actions). Phone shows
+Move/Paint/Fill/Select/Erase/More, a 5x2 troop grid beside Fight, then Undo/Clear/
+Upgrades; More exposes Select all and Copy. No changes to the approved tree art.

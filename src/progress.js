@@ -38,7 +38,7 @@ const CAMPAIGN=[
  ['Broken stone',940,'Choose a formation that can move around the crags.'],
  ['Around the lake',1160,'Two fronts. Do not leave your support isolated.'],
  ['The long climb',1410,'A King and Rings can strengthen a compact army.'],
- ['Three fronts',1690,'Try Two armies if your line gets tangled.'],
+ ['Three fronts',1690,'Split your force between the three lanes, or copy a second battle group.'],
  ['Swamp offensive',2000,'Durable troops buy time for your support.'],
  ['Hold the forest',2350,'Use cover; do not rely on shooter spam.'],
  ['Needle ridge',2740,'Charge the back line before it can pick you apart.'],

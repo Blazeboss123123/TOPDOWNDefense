@@ -51,7 +51,6 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 .maps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.map{display:grid;gap:4px;justify-items:center;font-size:12.5px;padding:5px;border-radius:9px;border:2.5px solid transparent}.map canvas{width:100%;border-radius:5px;outline:1px solid #d5d2c8}.map.on{border-color:var(--ink);background:#fff}#lvmaps,.mh{max-width:860px;width:100%;margin:12px auto 0}.mh{font-size:18px}.box.wide{width:min(560px,100%)}b[id$=budv]{display:inline-block;min-width:46px;text-align:right}
 .stt:empty{display:none}.str{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #e6e3da;font-variant-numeric:tabular-nums;font-weight:800}.str>span:first-child{font-weight:600;color:#555c66;font-size:14px}.str>span+span{text-align:right}.str.hd{border:0;padding:0 0 6px}.str.hd span:nth-child(2){color:var(--me)}.str.hd span:nth-child(3){color:var(--foe)}.bst{display:inline-flex;gap:6px;align-items:center}.bst canvas{width:18px;height:18px}.box .sth{font-size:12.5px;padding-top:4px}#v-end .box,#v-his .box{width:min(460px,100%)}#hisl{display:grid;gap:7px;max-height:46vh;overflow:auto}#hisl[hidden]{display:none}.hisr{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:left;background:#efece4;border-radius:8px;padding:11px 13px;font-variant-numeric:tabular-nums}.hisr:hover{background:#e5e1d6}.hisr span:nth-child(2){font-weight:800}.hisr.w span:nth-child(2){color:var(--me)}.hisr.l span:nth-child(2){color:var(--foe)}.hisr span:last-child{text-align:right;color:#555c66}
 .sep{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px}.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--line)}
-.forms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.forms button{background:#efece4;border-radius:9px;padding:12px;display:grid;gap:7px;justify-items:center}.forms button:hover{background:#e5e1d6}.forms svg{width:84px;height:46px;stroke:none;fill:var(--me)}
 @media(max-width:879px){#bar{flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 10px 13px}#bar>div+div{border:0;padding:0}.tools{grid-template-columns:repeat(8,auto)}.tools .w{grid-column:auto;padding:0 8px;min-height:44px}.tool{min-height:44px;min-width:42px}.acts{grid-template-columns:repeat(6,minmax(0,40px)) 96px}}
 @media(max-width:800px){#home{background:#f4f2ecc4}}
 @media(max-width:640px){#over{justify-content:center;gap:7px}#views{position:static;transform:none}#over>span{display:none}#brush input{width:74px}#army i{display:none}.maps{grid-template-columns:repeat(2,1fr)}#dock{width:calc(100vw - 16px);bottom:8px}.tools{grid-template-columns:repeat(6,1fr);gap:6px;width:100%}.tool,.tools .w{font-size:10.5px;min-width:0}.tools .w{flex-direction:column;gap:2px;white-space:normal;line-height:1.05}#troops{grid-template-columns:repeat(5,1fr);gap:6px;width:100%}.troop{min-height:46px;padding:3px 0}.acts{width:100%;grid-template-columns:repeat(6,1fr) 84px;gap:6px}#army span.x{display:none}#over{min-height:34px;margin-bottom:6px}#top .key{padding:0 10px;font-size:13px}#score{top:58px;font-size:16px}#upg{flex-direction:column;flex:none}#tree{aspect-ratio:1;min-height:0}.node{width:32px;height:32px;border-radius:7px}.node canvas{width:17px;height:17px}.node small{display:none}.node.hub{width:38px;height:38px}#side{width:100%}.page{padding:14px}#fbar span.v{display:none}}
@@ -64,7 +63,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 #top{inset:8px 8px auto}#lvl,#lvl:not(:disabled){font-size:14px;padding:7px 9px;margin:0}#slow{margin-top:3px;font-size:11.5px;padding:3px 7px}#bud{padding:6px 10px;margin-top:5px;white-space:nowrap}#bud .gold{font-size:16px}#bud small{font-size:12px}#budh{display:none}[data-mode=fight] #friend,[data-mode=over] #friend{display:none}
 #score{top:48px;left:8px;transform:none;font-size:15px;padding:5px 11px;gap:10px}#tip{width:max-content;max-width:94vw;top:52px;padding:7px 12px;font-size:13px}#zoom{top:84px;right:8px;gap:6px}#zoom .key{width:40px;height:40px;font-size:21px}.flag{font-size:11px;padding:2px 7px}#flags.thru .flag{pointer-events:none;opacity:.75}
 #fbar{gap:6px!important;padding:8px 8px 11px}#fbar .key{flex:1;min-height:40px;padding:0 6px;font-size:12.5px}#fbar #spd{flex:1 0 74%;gap:6px!important}#fbar #leave{order:0}#fbar #spd{order:-1}#fbar .key[id^=f]{order:1}#fbar span.v{display:none}#hover{width:240px}}
-@media(max-height:480px){#bar{grid-template-columns:repeat(18,1fr)}#bar .ex,#bar .ex.e3{order:-1;grid-column:span 2}.more #bar .e3{grid-column:span 2}#bar .tools .key:not(.ex){order:1}#undo{order:1}#troops{grid-column:7/17;grid-row:var(--r,1)/span 2}#bar #go{grid-column:17/19;grid-row:var(--r,1)/span 2}.more #bar{--r:2}#zoom{top:54px}#score{top:8px;left:190px}.more #bar .ex{grid-column:span 2}.more #bar #form{grid-column:span 6}}
+@media(max-height:480px){#bar{grid-template-columns:repeat(18,1fr)}#bar .ex,#bar .ex.e3{order:-1;grid-column:span 2}.more #bar .e3{grid-column:span 2}#bar .tools .key:not(.ex){order:1}#undo{order:1}#troops{grid-column:7/17;grid-row:var(--r,1)/span 2}#bar #go{grid-column:17/19;grid-row:var(--r,1)/span 2}.more #bar{--r:2}#zoom{top:54px}#score{top:8px;left:190px}.more #bar .ex{grid-column:span 2}}
 
 /* Campaign: quiet Blotfield chrome, unruly upgrade paths. */
 #upg-note,#campaign-summary{color:var(--dim);font-weight:500;margin:0 0 16px;line-height:1.5}
@@ -82,8 +81,8 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 .node.hub{width:58px;height:58px;border-radius:50%}
 #nd{height:auto;min-height:164px;display:grid;gap:12px}#nd p{min-height:0;line-height:1.5}
 #side{position:sticky;top:0;width:330px;flex:none}
-#buy-node,#deploy-recruits{width:100%;min-height:42px}
-#deploy-recruits{margin-top:12px}
+#buy-node,#return-recruits{width:100%;min-height:42px}
+#return-recruits{margin-top:12px}
 #levels{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1100px;gap:10px}
 .lv{height:126px;align-content:start;place-items:start;text-align:left;padding:13px;border:0;border-radius:3px;gap:5px}
 .lv strong{font-size:26px;line-height:1.1}.lv span{font-size:14px;font-weight:800}.lv small{font-size:12px;line-height:1.4}
@@ -101,11 +100,50 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
  .rec .key{min-height:40px}.rec{grid-template-columns:22px 1fr auto 62px;gap:7px}
 }
 #upg-note:empty{display:none}
+
+/* Hand-built armies: tools / all ten shapes / battle actions. */
+#dock{width:min(1100px,calc((100vw - 24px)/var(--z)))}
+#bar{display:grid;grid-template-columns:256px minmax(280px,1fr) 248px;gap:20px;width:100%}
+#bar .tools{grid-template-columns:repeat(4,1fr);width:auto}
+#troops{grid-template-columns:repeat(5,minmax(0,1fr));width:auto;gap:9px}
+#bar>.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 100px;grid-template-rows:54px 42px;gap:8px}
+#bar #undo{grid-column:1;grid-row:1}#bar #clear{grid-column:2;grid-row:1}
+#bar #upgrades{grid-column:1/3;grid-row:2}
+#bar #go{grid-column:3;grid-row:1/3}
+[data-campaign=false] #bar #undo,[data-campaign=false] #bar #clear{grid-row:1/3}
+[data-campaign=false] #lvb,[data-campaign=false] #upgrades{display:none!important}
+#top .r{align-items:flex-start}
+@media(min-width:641px) and (max-height:480px){#dock{width:calc(100vw - 12px)}}
+@media(min-width:641px) and (min-height:481px) and (max-width:1100px){
+ #bar{grid-template-columns:200px minmax(250px,1fr) 200px;gap:12px;padding:12px}
+ #bar>div+div{padding-left:12px}#bar>.acts{grid-template-columns:repeat(2,minmax(0,1fr)) 76px}
+ .tool{font-size:11px}#troops{gap:8px}
+}
+@media(max-width:640px),(max-height:480px){
+ #dock{width:calc(100vw - 12px)}
+ #bar{--head:1;--army:2;--act:4;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:6px;padding:8px 8px 11px}
+ #bar>.tools,#bar>.acts{display:contents}
+ #bar .key{min-height:42px;font-size:11px;grid-column:span 2;padding:4px 0}
+ #bar [data-tool],#bar #more{grid-row:var(--head);order:0}
+ #bar .ex{display:none;grid-row:1;grid-column:span 6}
+ .more #bar{--head:2;--army:3;--act:5}
+ .more #bar .ex{display:flex;grid-column:span 6}
+ #troops{grid-column:1/11;grid-row:var(--army)/span 2;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;order:0}
+ #troops .troop{grid-row:auto;grid-column:auto;min-height:44px}
+ #bar #go{grid-column:11/13;grid-row:var(--army)/span 2;order:0;font-size:16px}
+ #bar #undo{grid-column:1/5;grid-row:var(--act)}
+ #bar #clear{grid-column:5/9;grid-row:var(--act)}
+ #bar #upgrades{grid-column:9/13;grid-row:var(--act)}
+ [data-campaign=false] #bar #undo{grid-column:1/7;grid-row:var(--act)}
+ [data-campaign=false] #bar #clear{grid-column:7/13;grid-row:var(--act)}
+ #bar .tools .w{flex-direction:row;gap:6px}
+ #top .r .key{min-height:40px;padding:0 12px}
+}
 </style></head><body>
 <canvas id="cv" tabindex="0" aria-label="Battlefield"></canvas><div id="flags"></div>
 <div id="fade"></div>
-<main id="home"><div class="hb"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Blotfield</h1><p>Build an army. Watch it fight.</p><button class="key go" id="h-play">Play</button><button class="key" id="h-fr">Play a friend</button><button class="key" id="h-lv">Levels</button><button class="key" id="h-up">Upgrades</button><button class="key" id="h-set">Settings</button></div><span id="h-map"></span></main>
-<div id="top"><div><button id="lvl"></button><div id="bud" hidden><div class="gold"><span id="budl"></span></div><small id="budo"></small><div id="budh"><span>Budget each</span><button class="key" id="budm" aria-label="Lower budget by 100">−</button><input type="number" id="budi" min="200" max="5000" step="100" inputmode="numeric" aria-label="Budget for each player"><button class="key" id="budp" aria-label="Raise budget by 100">+</button></div></div><button id="slow" hidden></button></div><div class="r"><button class="key go" id="friend">Play a friend</button><button class="key" id="menu">Menu</button></div></div>
+<main id="home"><div class="hb"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Blotfield</h1><p>Build an army. Watch it fight.</p><button class="key go" id="h-play">Play</button><button class="key" id="h-fr">Play a friend</button><button class="key" id="h-set">Settings</button></div><span id="h-map"></span></main>
+<div id="top"><div><button id="lvl"></button><div id="bud" hidden><div class="gold"><span id="budl"></span></div><small id="budo"></small><div id="budh"><span>Budget each</span><button class="key" id="budm" aria-label="Lower budget by 100">−</button><input type="number" id="budi" min="200" max="5000" step="100" inputmode="numeric" aria-label="Budget for each player"><button class="key" id="budp" aria-label="Raise budget by 100">+</button></div></div><button id="slow" hidden></button></div><div class="r"><button class="key go" id="friend">Play a friend</button><button class="key" id="lvb" hidden>Levels</button><button class="key" id="matchrules" hidden>Rules</button><button class="key" id="menu">Menu</button></div></div>
 <div id="zoom"><button class="key" data-z="1.5" aria-label="Zoom in">+</button><button class="key" data-z=".667" aria-label="Zoom out">−</button><button class="key" id="whole" aria-label="Whole map or your army"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 <div id="big" role="status"></div>
 <div id="score" hidden><b></b><b></b></div>
@@ -117,7 +155,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
   <div class="tools">
    <button class="key tool ph" data-tool="hand"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Move map</button>
    <button class="key tool" data-tool="paint"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-8 8-6-6zM6 12l-2 8 8-2"/></svg>Paint</button>
-   <button class="key tool ex" data-tool="fill"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" fill="currentColor"/><path d="M2 3h3M19 21h3"/></svg>Fill</button>
+   <button class="key tool" data-tool="fill"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" fill="currentColor"/><path d="M2 3h3M19 21h3"/></svg>Fill</button>
    <button class="key tool" data-tool="select"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M4 16v4h4M12 12l8 3-4 1-1 4z"/></svg>Select</button>
    <button class="key tool" data-tool="erase"><svg viewBox="0 0 24 24"><path d="M4 15L14 5l6 6-9 9H8zM9 10l6 6"/></svg>Erase</button>
    <button class="key w ex" id="all"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" stroke-dasharray="3 3"/><rect x="9" y="9" width="6" height="6" fill="currentColor"/></svg>Select all</button>
@@ -126,21 +164,18 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
   <div id="troops"></div>
   <div class="acts">
    <button class="key tool h" id="undo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2"/></svg>Undo</button>
-   <button class="key tool h ex" id="clear"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Clear</button>
-   <button class="key tool t ex e3" id="upgrades"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 8v4M12 12l-5 4M12 12l5 4"/></svg>Upgrades</button>
-   <button class="key tool t ex e3" id="lvb"><svg viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>Levels</button>
-   <button class="key tool t ex e3" id="form"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5h.01M8 11h.01M12 11h.01M16 11h.01M4 17h.01M8 17h.01M12 17h.01M16 17h.01M20 17h.01" stroke-width="4"/></svg>Formations</button>
+   <button class="key tool h" id="clear"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Clear</button>
+   <button class="key tool t" id="upgrades" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 8v4M12 12l-5 4M12 12l5 4"/></svg>Upgrades</button>
    <button id="go">Fight</button></div>
  </div>
  <div id="bar2" hidden><div id="fbar" class="chip" style="background:var(--bar);color:#f3f2ee"><span id="spd" style="display:flex;gap:8px"><button class="key" id="pause">Pause</button><button class="key" data-sp="1">1×</button><button class="key" data-sp="2">2×</button><button class="key" data-sp="4">4×</button></span><span class="v"></span><button class="key" id="fall">Select all</button><button class="key" id="fhold">Hold</button><button class="key" id="fsend">Send to…</button><button class="key go" id="fgo">Charge</button><span class="v"></span><button class="key" id="leave">Leave</button></div></div>
 </div>
 <div id="hover" class="card" hidden></div>
 <div id="tip" role="status"></div>
-<section class="page" id="p-upg" hidden><header><h1>Upgrades</h1><span class="gold" id="gold"></span><button class="key" data-close>Back</button></header><p id="upg-note"></p><div id="upg"><div id="tree-scroll"><div id="tree"></div></div><div id="side"><div class="card" id="nd" aria-live="polite"><div id="nd-copy"></div><button class="key" id="buy-node" hidden></button></div><div class="card"><div style="display:flex;justify-content:space-between"><h3>Recruit</h3><small style="color:var(--dim)">Hold to buy more</small></div><div id="recs"></div><button class="key go" id="deploy-recruits">Auto-deploy recruits</button></div></div></div></section>
+<section class="page" id="p-upg" hidden><header><h1>Upgrades</h1><span class="gold" id="gold"></span><button class="key" data-close>Back</button></header><p id="upg-note"></p><div id="upg"><div id="tree-scroll"><div id="tree"></div></div><div id="side"><div class="card" id="nd" aria-live="polite"><div id="nd-copy"></div><button class="key" id="buy-node" hidden></button></div><div class="card"><div style="display:flex;justify-content:space-between"><h3>Recruit</h3><small style="color:var(--dim)">Hold to buy more</small></div><div id="recs"></div><button class="key go" id="return-recruits">Back to battlefield</button></div></div></div></section>
 <section class="page" id="p-lv" hidden><header><h1>Campaign · 25 levels</h1><button class="key" data-close>Back</button></header><p id="campaign-summary"></p><div id="levels"></div><details class="map-override"><summary>Practice on another map</summary><p>Changes terrain only. Your campaign opponent stays the same.</p><div class="maps" id="lvmaps"></div></details></section>
 <div class="veil" id="v-menu" hidden><div class="box"><h2>Settings</h2><label class="row">Music <input type="range" id="m-mus" min="0" max="1" step=".05"></label><label class="row">Sounds <input type="range" id="m-sfx" min="0" max="1" step=".05"></label><button class="key" id="m-col"></button><button class="key" id="m-big"></button><button class="key" id="m-help">Controls</button><button class="key" id="m-home">Main menu</button><button class="key" id="m-reset">Reset solo progress</button><button class="key go" data-close>Close</button></div></div>
 <div class="veil" id="v-help" hidden><div class="box"><h2>Controls</h2><p>Scroll to zoom. Drag with the right mouse button, or use W A S D, to move the camera. F switches between the armies and the whole map.</p><p>Double-click a circle to crown your King. Double-click any other troop to select all of that kind.</p><p>Select troops, then set how long they wait or press Send to and click the map. Hold the click and drag to bend the path. Right-click does the same in one step. Wait there makes them hide at that spot before they attack.</p><p>1 to 9 picks a group that has orders. H holds, G charges, Space pauses, M mutes, Ctrl Z undoes.</p><p>Phone: drag on your side to place troops, or drag anywhere else to move the map. Two fingers move and zoom. Hold a shape to see what it does. In a battle, drag to look around, tap a troop to select it, or hold and drag to select many.</p><button class="key go" data-close>Got it</button></div></div>
-<div class="veil" id="v-form" hidden><div class="box"><h2>Formations</h2><p>Places your whole army for you.</p><div class="forms" id="forms"></div><button class="key" data-close>Cancel</button></div></div>
 <div class="veil" id="v-net" hidden><div class="box wide"><h2>Play a friend</h2><div id="n-pick" style="display:grid;gap:13px"><label class="row">Budget each <span><input type="range" id="n-bud" min="200" max="5000" step="100" value="1500"> <b id="n-budv"></b></span></label><div class="maps" id="n-maps"></div><button class="key go" id="n-host">Create a code</button><div class="sep">or join your friend</div><input id="join" maxlength="5" placeholder="CODE" aria-label="Friend's code" autocomplete="off" spellcheck="false"><button class="key" id="n-join">Join</button></div><div id="n-code" hidden style="display:grid;gap:12px"><p>Send this code to your friend. The match starts when they join.</p><div id="code"></div><button class="key" id="n-copy">Copy code</button></div><p id="n-st" role="status"></p><button class="key" id="n-x">Cancel</button></div></div>
 <div class="veil" id="v-rules" hidden><div class="box wide"><h2>Map and budget</h2><label class="row">Budget each <span><input type="range" id="r-bud" min="200" max="5000" step="100"> <b id="r-budv"></b></span></label><div class="maps" id="r-maps"></div><button class="key go" id="r-ok">Use these</button><button class="key" data-close>Cancel</button></div></div>
 <div class="veil" id="v-end" hidden><div class="box"><h2 id="endt"></h2><p id="ends"></p><div class="stt" id="endst"></div><div class="row" id="endg" hidden><span>Gold earned</span><span class="gold" id="endgv"></span></div><button class="key go" id="again"></button><button class="key" id="endu">Upgrades</button><button class="key" id="endm" hidden>Next battle on a new map</button><button class="key" id="endh" hidden>Past battles</button><button class="key" id="endl" hidden>Leave match</button></div></div>
@@ -458,7 +493,7 @@ const CAMPAIGN=[
  ['Broken stone',940,'Choose a formation that can move around the crags.'],
  ['Around the lake',1160,'Two fronts. Do not leave your support isolated.'],
  ['The long climb',1410,'A King and Rings can strengthen a compact army.'],
- ['Three fronts',1690,'Try Two armies if your line gets tangled.'],
+ ['Three fronts',1690,'Split your force between the three lanes, or copy a second battle group.'],
  ['Swamp offensive',2000,'Durable troops buy time for your support.'],
  ['Hold the forest',2350,'Use cover; do not rely on shooter spam.'],
  ['Needle ridge',2740,'Charge the back line before it can pick you apart.'],
@@ -875,10 +910,6 @@ function crown(u){if(!net.on&&S.open<5)return tip('The King joins after level 4.
   // a full budget still gets its King: the furthest circles make way, then other cheap troops
   let gone=0,over=net.on?spent()-net.budget:0;if(over>0){const far=v=>(v.x-x)**2+(v.y-y)**2,out=new Set();for(const v of units.filter(v=>mine(v)&&v!=u).sort((p,q)=>U[p.t].cost-U[q.t].cost||far(q)-far(p))){if(over<=0)break;out.add(v);over-=U[v.t].cost}gone=out.size;units=units.filter(v=>!out.has(v))}
   sel.clear();reocc();play('crown');tip(gone?`King crowned for ${U[KING].cost}. ${gone} ${gone==1?'troop':'troops'} made way in your budget`:'King crowned. Troops near him are faster and stronger',gone?4000:undefined);sync();save()}
-function formation(kind){const c=Array(NT).fill(0),had=units.some(u=>mine(u)&&u.t==KING);push();units=units.filter(u=>!mine(u));sel.clear();
-  if(net.on){const b=net.budget,w=[.2,.2,.18,.12,.06,.09,.05,.05,.03,.02];w.forEach((v,t)=>c[t]=Math.floor(b*v/U[t].cost));if(had)c[KING]=1}
-  else{S.own.forEach((n,t)=>c[t]=n);if(had&&S.open>=5){c[KING]=1;c[0]--}}
-  reocc();const b=now();for(const u of settle(arrange(c,kind).map(u=>me?{...u,x:W-u.x,y:H-u.y}:u),blk,me)){if(net.on&&spent()+U[u.t].cost>net.budget)continue;const v=put(u.t,u.x,u.y);if(v)v.b=b+Math.random()*.2}sync();save()}
 // ---- tools ----
 function lineup(x0,y0,x1,y1){const s=foot(ut),o=[],xa=Math.min(x0,x1),xb=Math.max(x0,x1),ya=Math.min(y0,y1),yb=Math.max(y0,y1);const n=Math.max(0,left(ut));
   const ys=[];for(let y=ya;y<=yb+.01;y+=s)ys.push(y);if(!me)ys.reverse();for(const y of ys)for(let x=xa;x<=xb+.01;x+=s){if(o.length>=n)return o;o.push([x,y])}return o}
@@ -985,10 +1016,11 @@ $('#fall').onclick=()=>{sel.clear();for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.
 $('#pause').onclick=()=>{paused=!paused;if(Au)Au.pause(paused);sync()};$$('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;paused=false;if(Au)Au.pause(false);sync()});
 const setView=v=>{view[mode=='plan'?'plan':'fight']=v;sync()};$$('[data-v]').forEach(b=>b.onclick=()=>setView(+b.dataset.v));
 $('#leave').onclick=()=>{if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}else toPlan()};
-function sync(){const plan=mode=='plan',N=net.on;document.body.dataset.mode=mode;flagBox.classList.toggle('thru',plan&&tool!='select');$('#more').setAttribute('aria-expanded',$('#dock').classList.contains('more'));$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=N;
+const campaign=()=>!net.on&&mode!='demo';
+function sync(){const plan=mode=='plan',N=net.on,C=campaign();document.body.dataset.campaign=String(C);$('#lvb').hidden=$('#upgrades').hidden=!C;$('#lvb').disabled=mode=='fight';$('#matchrules').hidden=!N||!plan;document.body.dataset.mode=mode;flagBox.classList.toggle('thru',plan&&tool!='select');$('#more').setAttribute('aria-expanded',$('#dock').classList.contains('more'));$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=true;
   const on=(q,f)=>$$(q).forEach(b=>{const v=!!f(b);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});
   on('[data-tool]',b=>b.dataset.tool==tool&&!pasting);on('.troop',b=>+b.dataset.t==ut&&(tool=='paint'||tool=='fill'));on('[data-v]',b=>+b.dataset.v==view[plan?'plan':'fight']);on('[data-sp]',b=>+b.dataset.sp==speed&&!paused);on('#paste',()=>pasting);on('#send,#fsend',()=>arm);
-  $('#paste span').textContent=sel.size||!clip?'Copy':'Paste selection';$('#pause').textContent=paused?'Resume':'Pause';$('#undo').disabled=!undo.length;$('#upgrades').disabled=N;$('#lvb').lastChild.textContent=N?'Map':'Levels';
+  $('#paste span').textContent=sel.size||!clip?'Copy':'Paste selection';$('#pause').textContent=paused?'Resume':'Pause';$('#undo').disabled=!undo.length;$('#upgrades').disabled=!C||!plan;
   $('#lvl').textContent=N?`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:'Level '+S.level;$('#lvl').disabled=!N;$('#lvl').title=N?'See past battles':'';
   if(plan&&N){const c=net.budget-spent();$('#bud').classList.toggle('bad',c<0);$('#budl').textContent=c<0?fmt(-c)+' over budget':fmt(c)+' left';$('#budo').textContent=`of ${fmt(net.budget)}${c<0?', remove some troops':net.me?', set by your friend':''}`;$('#budh').hidden=!!net.me;if(document.activeElement!=$('#budi'))$('#budi').value=net.budget;$('#budm').disabled=net.budget<=200;$('#budp').disabled=net.budget>=5000}
   const by=Array(NT).fill(0);if(plan)for(const u of units)if(mine(u))by[u.t]+=U[u.t].cost;const fr=fireRate(by);$('#slow').hidden=!plan||fr>.98;$('#slow').textContent=`Too many shooters: ${Math.round(100-fr*100)}% slower`;
@@ -1052,13 +1084,13 @@ const about=(b,i)=>{
  buy.textContent=st=='have'?'Owned':st=='no'?'Requires previous upgrade':`Buy upgrade · ${fmt(c)} gold`;
 };
 $('#buy-node').onclick=()=>{if(node)buyNode()};
-$('#deploy-recruits').onclick=()=>{closeAll();if(mode=='demo')enter();else if(mode=='over')$('#again').click();formation('line');fit();tip('Formation deployed. Troops that do not fit stay in reserve.',3500)};
+$('#return-recruits').onclick=()=>{closeAll();fit();tip('Choose a shape, then Paint or Fill to place your recruits.',3500)};
 function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(S.gold<c)play('no'),tip('Not enough gold. Even defeats earn gold.');else{S.gold-=c;S.up[b+'.'+i]=1;play('buy');save()}}upgrades()}
 let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{const price=recruitCost(t,S.own[t]);if(S.own[t]>=CAP[t]||S.gold<price)return false;S.own[t]++;S.gold-=price;b.innerHTML=`<span class="pr">${recruitCost(t,S.own[t])}</span>`;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
   b.onpointerdown=e=>{e.preventDefault();let d=260;const go=()=>{if(one()){d=Math.max(12,d*.8);ht=setTimeout(go,d)}else save()};clearTimeout(ht);go();const done=()=>{save();stopHold();removeEventListener('pointerup',done);removeEventListener('pointercancel',done);removeEventListener('blur',done)};addEventListener('pointerup',done,{once:true});addEventListener('pointercancel',done,{once:true});addEventListener('blur',done,{once:true})};b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();one();save();upgrades();const n=$(`[data-rec="${t}"]`);if(n)n.focus()}}}
-$('#upgrades').onclick=()=>{show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
+$('#upgrades').onclick=()=>{if(!campaign()||mode=='fight')return;show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
 $('#lvb').onclick=()=>{
- if(net.on){if(net.me)return tip('Your friend made the code, so they pick the map');showRules();return}
+ if(!campaign()||mode=='fight')return;
  mapGrid($('#lvmaps'),S.map??campaignMap(S.level),i=>{S.map=i;if(mode=='demo')save();else loadLevel(S.level);$('#lvb').click()});
  $('#campaign-summary').textContent=`${Object.keys(S.cleared).length} / ${LEVELS} cleared · Your army and upgrades survive defeat.`;
  const L=$('#levels');L.innerHTML='';
@@ -1068,7 +1100,6 @@ $('#lvb').onclick=()=>{
   b.onclick=()=>{closeAll();S.map=null;S.level=n;enter()};L.append(b)
  }show('#p-lv')
 };
-const FK=[['line','Battle line'],['deep','Deep block'],['wedge','Wedge'],['flanks','Two armies']];FK.forEach(([k,n])=>{const b=document.createElement('button'),c=Array(NT).fill(0);c[0]=70;c[1]=50;c[2]=40;c[3]=24;b.innerHTML=`<svg viewBox="8 0 144 50" preserveAspectRatio="xMidYMid meet">${arrange(c,k).map(u=>`<rect x="${u.x-.45}" y="${46-u.y}" width="1.3" height="1.3"/>`).join('')}</svg>${n}`;b.onclick=()=>{closeAll();formation(k)};$('#forms').append(b)});$('#form').onclick=()=>{if(net.on&&net.mine)return tip('Press Ready again to change your army');show('#v-form')};
 // what a troop does, what it beats and what beats it: shown when you point at it
 const LOSES=t=>t==KING?COUNTERS.king:COUNTERS.beats.indexOf(t);
 function describe(t,el){el.innerHTML='';const u=U[t],h=document.createElement('h3'),p=document.createElement('p');h.innerHTML=`<span>${u.n}</span><span class="pr">${u.cost}</span>`;h.className='cost';p.textContent=u.role+'.'+(SHOOTERS.includes(t)?` Keep shooters under ${SHOTCAP.share*100}% of your army or they all fire slower.`:'');el.append(h,p);const r=document.createElement('div');r.className='vs';const row=(w,q,c)=>{const d=document.createElement('span');d.className=c;d.append(w,mk(U[q].k,'currentColor'),U[q].n);r.append(d)};row('Beats',COUNTERS.beats[t],'good');row('Loses to',LOSES(t),'bad');el.append(r);if(t==0){const k=document.createElement('p');k.className='k';k.textContent='Double-click one on the map to crown him King.';el.append(k)}}
@@ -1082,7 +1113,7 @@ function toPlan(){sim=null;mode='plan';document.body.classList.remove('home');tu
 $('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first');if(net.on){ready(!net.mine);return}save();begin(units,Math.random()*1e9|0,{mods:[modsOf(S.up),enemyMods(S.level)]})};
 // in a match both players look at the stats first, then the host starts the next battle
 function endKeys(){if(!net.on||mode!='over')return;const b=$('#again'),both=net.seen==net.round;b.disabled=net.me?both:!both;$('#endm').hidden=!!net.me;$('#endm').disabled=!both;b.textContent=net.me?(both?'Waiting for host':'Done looking'):both?'Next battle':'Waiting for your friend to look'}
-$('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}toPlan();if(net.on)matchMap();else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit()}};$('#endu').onclick=()=>{$('#again').click();$('#upgrades').click()};
+$('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}toPlan();if(net.on)matchMap();else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit()}};$('#endu').onclick=()=>{if(!campaign())return;$('#again').click();$('#upgrades').click()};
 function finish(){mode='over';sel.clear();arm=false;const w=sim.over,won=w==me,sec=Math.round(sim.time);$('#endg').hidden=$('#endu').hidden=net.on;$('#endh').hidden=$('#endl').hidden=!net.on;$('#endm').hidden=true;const st=sim.stats();statRows($('#endst'),st);$('#again').disabled=false;
   if(net.on){$('#again').classList.add('go');if(w<2)net.score[w]++;net.round++;net.mine=net.theirs=null;$('#endt').textContent=w==2?'Nobody left standing':won?'You win':'Your friend wins';$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]} after ${net.round} ${net.round==1?'battle':'battles'}.`;net.hist.push({w,st,map:net.map,sec,budget:net.budget});endKeys()}
   else{const first=won&&!S.cleared[S.level],gold=reward(sim.worth[0],won,first,S.level,S.up,sim.stats()[0].spent);S.attempts[S.level]=(S.attempts[S.level]||0)+1;if(won)S.cleared[S.level]=1;S.gold+=gold;const lastOne=S.level==LEVELS;if(first&&!lastOne)S.open=Math.max(S.open,S.level+1);result={won,next:won&&!lastOne};save();
@@ -1102,8 +1133,8 @@ function home(){sim=null;mode='demo';sel.clear();arm=pasting=false;$('#v-end').h
 function demoNext(){demoAt=demoAt<0?[1,3,5,21][Math.random()*4|0]:(demoAt+7)%MAPS.length;demoN++;const m=makeMap(demoAt,demoN),b=shore(m),kinds=['line','wedge','flanks','deep'],army=(team)=>{const v=()=>.5+Math.random(),c=[90*v(),40*v(),36*v(),16*v(),3*v(),14*v(),4*v(),8*v(),2.5*v(),2.5*v(),1].map(Math.round),l=arrange(c,kinds[Math.random()*4|0]);return settle(team?l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})):l,b,team)};
   ter=m;blk=b;g.terrain(ter);g.clearBlots();fxl=[];blots=[];paused=false;speed=1;acc=0;sim=new Sim([...army(0),...army(1)],m,demoN*77+(Math.random()*1e6|0));for(let i=0;i<40;i++)sim.step();sim.ev.length=0;demoT=0;const c=g.cam;zg=0;c.tilt=.5;$('#h-map').textContent=MAPS[demoAt].n}
 function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.max(innerWidth/105,innerHeight/62)*(1+.18*q);const off=innerWidth>800?innerWidth*.13/c.z:0;c.x=W/2-off+s*(q-.5)*22;c.y=H/2+Math.sin(q*2.2)*3;const f=$('#fade');f.style.opacity=demoT>28.8||sim.over>=0?1:demoT<.9?0:0;if(sim.over>=0&&demoT<28.8)demoT=28.8;if(demoT>30)demoNext()}
-const enter=()=>{toPlan();loadLevel(S.level);if(!units.some(mine))formation('line');fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]?'Five volunteers against a larger army. Fight to earn relief gold, then recruit.':CAMPAIGN[S.level-1].hint,6500)};
-$('#h-play').onclick=enter;$('#h-lv').onclick=()=>$('#lvb').click();$('#h-up').onclick=()=>$('#upgrades').click();$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
+const enter=()=>{toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]?'Place your five Circles on your side of the line, then press Fight.':CAMPAIGN[S.level-1].hint,6500)};
+$('#h-play').onclick=enter;$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
 // ---- friend matches ----
 const netUi=(a)=>{$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
 // maps and budget
@@ -1111,6 +1142,7 @@ const TC=['#ecebe6','#c9dcc4','#9ec9e2','#cfccc3','#aeb087','#97948d','#b98f5e',
 const terNote=()=>[ter.includes(T.SWAMP)?'Swamp slows troops a lot, but hides them from shots.':'',ter.includes(T.ROCK)?'Mountains block troops and shots, go around.':'',ter.sea?'Troops can only cross the sea on bridges.':''].filter(Boolean).join(' ');
 function mapGrid(el,on,pick){el.innerHTML='';MAPS.forEach((m,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=makeMap(i,1),x=(c.width=W,c.height=H,c.getContext('2d'));b.className='map'+(i==on?' on':'');b.setAttribute('aria-pressed',i==on);for(let y=0;y<H;y++)for(let q=0;q<W;q++){x.fillStyle=TC[t[y*W+q]];x.fillRect(q,H-1-y,1,1)}for(const[a,d,r]of t.peaks.filter(q=>q[3])){x.fillStyle='#7c7973';x.beginPath();x.moveTo(a,H-d-r*.95);x.lineTo(a+r*.95,H-d+r*.6);x.lineTo(a+r*.1,H-d+r*.6);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(a,H-d-r*.95);x.lineTo(a+r*.4,H-d-r*.3);x.lineTo(a-r*.4,H-d-r*.3);x.fill()}b.append(c,m.n);b.onclick=()=>pick(i);el.append(b)})}
 const budText=()=>{$('#n-budv').textContent=fmt($('#n-bud').value)};$('#n-bud').oninput=budText;
+$('#matchrules').onclick=()=>{if(!net.on||mode!='plan')return;if(net.me)return tip('The host chooses the map and budget');showRules()};
 const pickMap=()=>mapGrid($('#n-maps'),net.map,i=>{net.map=i;pickMap()});
 // the host can change the map and budget between battles
 const setBud=v=>{if(!net.on||net.me||mode!='plan')return;v=Math.max(200,Math.min(5000,Math.round(v)||net.budget));if(v!=net.budget){setRules({budget:v,map:net.map});net.rev++;net.mine=net.theirs=null;netTx({k:'set',v:net.rev,budget:net.budget,map:net.map})}$('#budi').value=net.budget;sync()};

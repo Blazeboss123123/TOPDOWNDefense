@@ -20,7 +20,7 @@ PeerJS and ws are MIT licensed, see `vendor/`.
 ## Solo campaign
 25 named encounters, one on each map. A fresh save starts with five Circles and no gold.
 The first opponent is stronger: lose the opening fight, collect relief gold, recruit,
-then auto-deploy and retry. Troops and permanent upgrades survive every defeat.
+then place your recruits by hand and retry. Troops and permanent upgrades survive every defeat.
 The King becomes available after level 4; friend matches remain unrestricted.
 Old saves retain recruits, gold, upgrades and unlocked levels.
 
@@ -31,3 +31,8 @@ Recruit prices rise with the number of that shape already owned (the first
 reinforcements keep the original prices). This keeps late gold useful: compare
 growing the army with buying a permanent capstone. Existing troops never incur
 upkeep or debt, and existing upgrades stay purchased after migration.
+
+Armies are built by hand with Paint, Fill, Select and Copy; there are no player
+formation presets. During campaign play, Levels is beside Menu and Upgrades is
+in the action group. Neither campaign control appears in friend matches or on
+the home screen. Friend hosts use Rules to change the existing map/budget settings.
