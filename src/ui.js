@@ -79,7 +79,7 @@ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.focus({p
     const u=pick(w);if(u){if(!sel.has(u)){if(!e.shiftKey)sel.clear();const grp=u.o?units.filter(v=>v.o==u.o):[u];grp.forEach(v=>sel.add(v))}drag={k:'move',...L}}else drag={k:'box',add:e.shiftKey,...L};sync();return}
   push();if(tool=='fill'){drag={k:'fill',did:1,...L};return}drag={k:'paint',did:1,...L};tool=='erase'?wipe(...w):dab(...w)};
 cv.onpointermove=e=>{const s=pos(e),w=g.world(...s);mouse=w;
-  if(ptr.has(e.pointerId)){const o=ptr.get(e.pointerId);ptr.set(e.pointerId,s);if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoomAt(g.cam.z*d/Math.max(1,pinch),c);zg=g.cam.z;pinch=d;move(-(s[0]-o[0])/2,-(s[1]-o[1])/2);return}}
+  if(ptr.has(e.pointerId)){const o=ptr.get(e.pointerId);ptr.set(e.pointerId,s);if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoomAt(g.cam.z*d/Math.max(1,pinch),c);zg=0;pinch=d;move(-(s[0]-o[0])/2,-(s[1]-o[1])/2);return}}
   if(pan){move(-(s[0]-pan.s[0]),-(s[1]-pan.s[1]));pan.s=s;return}
   if(!drag){cv.style.cursor=mode=='plan'&&tool=='select'&&handle(s)?'grab':pasting||arm?'copy':'crosshair';return}
   if(drag.k=='paint')stroke(drag.b,w,tool=='erase'?wipe:dab);drag.b=w;
@@ -99,6 +99,9 @@ const up=e=>{const s=ptr.get(e.pointerId)||pos(e);ptr.delete(e.pointerId);if(pan
   sync();save()};cv.onpointerup=up;cv.onpointercancel=e=>{ptr.delete(e.pointerId);pan=null;if(drag){drag=null;sync();save()}};cv.oncontextmenu=e=>e.preventDefault();cv.onpointerleave=()=>{if(!drag)mouse=null};
 const bound=()=>{g.cam.x=clamp(g.cam.x,-4,W+4);g.cam.y=clamp(g.cam.y,-4,H+4)},move=(px,py)=>{g.cam.x+=g.flip*px/g.cam.z;g.cam.y-=g.flip*py/g.cam.z/Math.cos(g.cam.tilt);bound()};
 const zoomAt=(z,s)=>{const a=g.world(...s);g.cam.z=clamp(z,zMin(),70);const b=g.world(...s);g.cam.x+=a[0]-b[0];g.cam.y+=a[1]-b[1];bound()},zMin=()=>Math.min(innerWidth/(W+8),innerHeight/(H+8))*.9;
+$$('#zoom button').forEach(b=>b.onclick=()=>{zg=clamp((zg||g.cam.z)*+b.dataset.z,zMin(),70);za=[innerWidth/2,(innerHeight-$('#dock').getBoundingClientRect().height)/2]});
+// iPhones zoom the page itself unless told not to
+for(const e of['gesturestart','gesturechange'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='demo')return;const d=e.deltaY*(e.deltaMode==1?18:1);zg=clamp((zg||g.cam.z)*Math.exp(-clamp(d,-240,240)*.0019),zMin(),70);za=pos(e)},{passive:false});
 const fit=(all=false)=>{const d=$('#dock').getBoundingClientRect().height,h=innerHeight-d-20,plan=mode=='plan',ct=Math.cos(view[plan?'plan':'fight']==3?.62:0);
   // frame both armies, with room around them; the menu covers the bottom of the screen
@@ -217,6 +220,7 @@ function showRules(){$('#r-bud').value=net.budget;$('#r-budv').textContent=fmt(n
 $('#friend').onclick=()=>{pickMap();budText();netUi('pick');$('#n-st').textContent='';show('#v-net')};$('#n-x').onclick=()=>{netClose();$('#v-net').hidden=true};
 const hooks={status:s=>{$('#n-st').textContent=s;if(net.me==0&&!s){$('#code').textContent=net.code;netUi('code');$('#n-st').textContent='Waiting for your friend…'}},
   start(){$('#v-net').hidden=true;closeAll();if(mode=='demo')loadSolo();if(sim)toPlan();solo=units.filter(mine);me=net.me;g.me=me;g.flip=me?-1:1;units=[];undo=[];paint();matchMap();fit();tip('Connected. Build your army, then press Ready. Double-click a circle to make him King',5000)},
+  note(s){tip(s,s?3500:1)},
   lost(s){if($('#v-net').hidden){tip(s,5000);if(solo)endNet()}else{netUi('pick');$('#n-st').textContent=s}},
   msg(o){if(o.k=='set'&&net.me==1){const m0=net.map;setRules(o);net.rev=o.v|0;net.mine=net.theirs=null;if(mode!='plan')toPlan();if(net.map==m0)sync();else matchMap();tip(net.map==m0?`Your friend set the budget to ${fmt(net.budget)} each`:`Your friend picked ${MAPS[net.map].n}, budget ${fmt(net.budget)}. ${terNote()}`,4000);return}
     if(o.k=='army'){const had=net.theirs;net.theirs=o.r==net.round&&o.v==net.rev&&o.a?o.a:null;sync();if(net.theirs&&!had&&!net.mine&&mode=='plan'){shout('Friend is ready!');play('crown')}tryGo()}else if(o.k=='go'&&net.me==1&&o.r==net.round)startMatch(o.a,net.sent);

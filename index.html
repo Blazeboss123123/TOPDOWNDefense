@@ -30,6 +30,7 @@ input[type=range]{accent-color:var(--me);width:120px;height:22px;vertical-align:
 #fbar{align-items:center;gap:10px!important;padding:11px 14px 14px;flex-wrap:wrap;justify-content:center}#fbar span.v{width:1px;height:30px;background:#454b54}
 .flag{position:fixed;left:0;top:0;transform:translate(-50%,-50%);background:var(--bar);color:#fff;border-radius:16px;padding:4px 10px;font-size:12px;display:flex;gap:6px;align-items:center;box-shadow:0 2px 6px #0003;white-space:nowrap}.flag svg{width:13px;height:13px}.flag kbd{font:inherit;opacity:.6}.flag.on{box-shadow:0 0 0 2.5px #fff,0 2px 8px #0004}
 #tip{position:fixed;left:50%;top:70px;transform:translate(-50%,-14px);background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center;z-index:9}#tip.on{opacity:1;transform:translate(-50%,0)}
+#zoom{position:fixed;right:10px;top:26%;display:none;gap:8px}#zoom .key{width:44px;height:44px;padding:0;font-size:24px}@media(any-pointer:coarse){#zoom{display:grid}.home #zoom{display:none}}
 #slow{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#f8dfd8;color:#8f2b18;border-radius:9px;padding:9px 15px;font-size:14px;text-align:center;box-shadow:0 3px 14px #0002;zoom:var(--z)}.home #slow{display:none}@media(max-width:900px){#slow{top:118px;width:max-content;max-width:88vw}}
 #big{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(38px,9vw,116px);line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--foe);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 14px #0004);pointer-events:none;opacity:0;z-index:8}#big.on{animation:big 2.8s both}@keyframes big{0%{opacity:0;transform:scale(2.1)}9%{opacity:1;transform:scale(.93)}15%,82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-34px)}}@media(prefers-reduced-motion:reduce){#big.on{animation-name:bigf}@keyframes bigf{0%,100%{opacity:0}10%,85%{opacity:1}}}
 #home{display:none;position:fixed;inset:0;z-index:2;background:linear-gradient(90deg,#f4f2ecf7 0,#f4f2ece8 26%,#f4f2ec00 58%)}.home #home{display:flex;align-items:center}.home #top,.home #dock,.home #score,.home #flags{display:none}
@@ -59,6 +60,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 <div id="fade"></div>
 <main id="home"><div class="hb"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Blotfield</h1><p>Build an army. Watch it fight.</p><button class="key go" id="h-play">Play</button><button class="key" id="h-fr">Play a friend</button><button class="key" id="h-lv">Levels</button><button class="key" id="h-up">Upgrades</button><button class="key" id="h-set">Settings</button></div><span id="h-map"></span></main>
 <div id="top"><div><button id="lvl"></button><div id="bud" hidden><div class="gold"><span id="budl"></span></div><small id="budo"></small><div id="budh"><span>Budget each</span><button class="key" id="budm" aria-label="Lower budget by 100">−</button><input type="number" id="budi" min="200" max="5000" step="100" inputmode="numeric" aria-label="Budget for each player"><button class="key" id="budp" aria-label="Raise budget by 100">+</button></div></div></div><div class="r"><button class="key go" id="friend">Play a friend</button><button class="key" id="menu">Menu</button></div></div>
+<div id="zoom"><button class="key" data-z="1.5" aria-label="Zoom in">+</button><button class="key" data-z=".667" aria-label="Zoom out">−</button></div>
 <div id="big" role="status"></div>
 <div id="slow" hidden></div>
 <div id="score" hidden><b></b><b></b></div>
@@ -658,31 +660,57 @@ function icon(cv,k,col,S=26){const d=2,s=SHAPES[k],R=S*d*.47;cv.width=cv.height=
   c.beginPath();path(s.p);if(s.hole)path(pol(36,s.hole).reverse());c.fillStyle=col=='currentColor'?'#3a4048':col;c.fill();
   if(s.top){c.beginPath();path(s.top[0]);c.fillStyle=s.top[2]?'rgba(0,0,0,.5)':'rgba(255,255,255,.42)';c.fill()}
   if(k=='king'){c.beginPath();CROWN.forEach(([x,y],i)=>c[i?'lineTo':'moveTo'](S*d/2+x*R*.8,S*d/2-y*R*.8));c.closePath();c.fillStyle='#ffc738';c.fill()}}
-// Play a friend: a room code connects two browsers directly (PeerJS). Both run the same battle and only
+// Play a friend with a room code. Messages go through our own server (server.js) so phones on mobile data work;
+// where that server is missing (index.html opened as a file) the browsers connect directly with PeerJS. Both run the same battle and only
 // swap armies and orders. Every turn is 3 steps; a turn runs once both players' orders for it are in.
-const TURN=3,DELAY=3,net={on:false,conn:null,peer:null,me:0,code:'',round:0,seed:1,budget:1500,map:0,rev:0,score:[0,0],hist:[],seen:0,mine:null,theirs:null,turn:0,q:[new Map(),new Map()],out:[],wait:0,bad:false};
-const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',ROOM='blotfield8-';
-const netTx=o=>{if(!net.conn||!net.conn.open)return;const s=JSON.stringify(o),n=Math.ceil(s.length/9000);for(let i=0;i<n;i++)net.conn.send({i,n,s:s.slice(i*9000,(i+1)*9000)})};
+const TURN=3,DELAY=3,net={on:false,conn:null,link:null,me:0,code:'',round:0,seed:1,budget:1500,map:0,rev:0,score:[0,0],hist:[],seen:0,mine:null,theirs:null,turn:0,q:[new Map(),new Map()],out:[],wait:0,bad:false};
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',ROOM='blotfield9-';
+const netTx=o=>{if(net.conn)net.conn.tx(JSON.stringify(o))};
 const setRules=o=>{net.budget=Math.max(100,Math.min(5000,o.budget|0));net.map=Math.max(0,Math.min(MAPS.length-1,o.map|0))};
-function netClose(){const p=net.peer;net.on=false;net.conn=null;net.peer=null;net.mine=net.theirs=null;if(p)try{p.destroy()}catch(e){}}
-// on: {status(text), start(), msg(o), lost(text)}
+function netClose(){const c=net.conn,l=net.link;net.on=false;net.conn=net.link=null;net.mine=net.theirs=null;if(l)l.close();else if(c)c.close()}
+// on: {status(text), start(), msg(o), lost(text), note(text)}
 function netOpen(code,opt,on){
-  netClose();const host=!code;let buf='',done=false;if(typeof Peer=='undefined')return on.lost('Online play could not load. Refresh and try again.');
-  const wire=c=>{net.conn=c;let seen=Date.now();c.on('open',()=>{done=true;if(host)netTx({k:'hi',seed:net.seed,budget:net.budget,map:net.map})});
-    c.on('data',d=>{seen=Date.now();if(!d||typeof d.s!='string'||d.s.length>9000||!(d.n<200))return;buf=d.i?buf+d.s:d.s;if(d.i<d.n-1)return;let o;try{o=JSON.parse(buf)}catch(e){return}
-      if(o.k=='hi'&&!host){net.seed=o.seed|0;setRules(o);netTx({k:'hey'});net.on=true;on.start()}
-      else if(o.k=='hey'&&host){net.on=true;on.start()}else if(net.on)on.msg(o)});
-    const bye=()=>{if(net.conn==c){netClose();on.lost('Your friend left the match.')}};c.on('close',bye);c.on('error',bye);
-    // a closed laptop never says goodbye, so give up after 15 silent seconds
-    const beat=setInterval(()=>{if(net.conn!=c)return clearInterval(beat);if(!net.on)return seen=Date.now();netTx({k:'p'});if(Date.now()-seen>15000)bye()},2000)};
+  netClose();const host=!code;
   if(host){net.code=Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>ABC[v%ABC.length]).join('');net.me=0;Object.assign(net,opt)}else{net.code=code;net.me=1}
-  net.round=0;net.rev=0;net.score=[0,0];net.hist=[];net.seen=0;
-  const p=net.peer=host?new Peer(ROOM+net.code):new Peer();on.status(host?'Getting a code…':'Looking for your friend…');
-  p.on('open',()=>{if(host)on.status('');else{wire(p.connect(ROOM+net.code,{reliable:true,serialization:'json'}));setTimeout(()=>{if(net.peer==p&&!done){netClose();on.lost('Found the code but could not connect. One of your networks may be blocking it.')}},20000)}});
+  net.round=0;net.rev=0;net.score=[0,0];net.hist=[];net.seen=0;on.status(host?'Getting a code…':'Looking for your friend…');
+  const hello=()=>netTx({k:'hi',seed:net.seed,budget:net.budget,map:net.map}),hear=s=>{let o;try{o=JSON.parse(s)}catch(e){return}
+    if(o.k=='hi'&&!host){net.seed=o.seed|0;setRules(o);netTx({k:'hey'});net.on=true;on.start()}else if(o.k=='hey'&&host){net.on=true;on.start()}else if(net.on)on.msg(o)};
+  if(/^http/.test(location.protocol))viaServer(host,on,hello,hear,()=>direct(host,on,hello,hear));else direct(host,on,hello,hear)}
+// Through our server. Messages are numbered and resent after a reconnect, so a locked phone or a network change loses nothing.
+function viaServer(host,on,hello,hear,fallback){
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(36)).join('');let ws=null,in_=false,ready=false,sent=0,got=0,quiet=0,down=0,joined=false,log=[];
+  const link=net.link={close(){clearInterval(beat);document.removeEventListener('visibilitychange',wake);if(net.link==link)net.link=null;const w=ws;ws=null;if(w){if(w.readyState==1)w.send('{"k":"bye"}');w.close()}},
+    tx(d){const m={n:++sent,d};log.push(m);if(ready)raw(m)}};net.conn=link;
+  const raw=o=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(o))},end=t=>{if(net.link!=link)return;netClose();on.lost(t)},other=()=>{if(net.link!=link)return;link.close();net.conn=null;fallback()};
+  const dial=()=>{quiet=0;ready=false;let w;try{w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/play')}catch(e){return other()}
+    w.onopen=()=>{if(ws==w)raw({k:'in',room:ROOM+net.code,id,host,back:in_,got})};
+    w.onclose=()=>{if(ws!=w)return;ws=null;ready=false;if(!in_)other()};
+    w.onmessage=e=>{if(ws!=w)return;quiet=0;const m=JSON.parse(e.data);
+      if(m.k=='ok'){in_=ready=true;if(down)on.note('');down=0;log=log.filter(x=>x.n>m.got);log.forEach(raw);if(host&&!joined)on.status('')}
+      else if(m.k=='no'){if(m.why=='none')other();else end(m.why=='full'?'Someone already joined with that code. Ask for a new one.':m.why=='taken'?'That code was taken. Try again.':'The match was lost. Start a new one.')}
+      else if(m.k=='join'){if(host&&!joined)hello();joined=true}
+      else if(m.k=='away'){if(net.on)on.note('Your friend lost connection. Waiting for them to come back…');else if(!host)on.status('Found it. Ask your friend to open the game again.')}
+      else if(m.k=='back'){if(net.on)on.note('Your friend is back')}
+      else if(m.k=='gone')end('Your friend left the match.')
+      else if(m.k=='p')log=log.filter(x=>x.n>m.got);
+      else if(m.n==got+1){got=m.n;hear(m.d)}}};
+  // Every 2 seconds: say hello, and redial if the line has gone quiet. Time asleep does not count.
+  const tick=()=>{if(net.link!=link)return;if(ws&&++quiet>4){const w=ws;ws=null;ready=false;w.close();if(!in_)return other()}
+    if(ready)raw({k:'p',got});else if(in_){if(++down>45)return end('Lost the connection to the match.');on.note('Reconnecting…');if(!ws)dial()}};
+  const beat=setInterval(tick,2000),wake=()=>{if(!document.hidden){if(ready)quiet=Math.max(quiet,3);tick()}};document.addEventListener('visibilitychange',wake);dial()}
+// Straight from browser to browser.
+function direct(host,on,hello,hear){
+  if(typeof Peer=='undefined')return on.lost('Online play could not load. Refresh and try again.');let buf='',done=false;const p=host?new Peer(ROOM+net.code):new Peer(),link=net.link={close(){if(net.link==link)net.link=null;try{p.destroy()}catch(e){}}};
+  const live=()=>net.link==link,end=t=>{if(!live())return;netClose();on.lost(t)};
+  const wire=c=>{let seen=Date.now();const me=net.conn={tx(s){if(!c.open)return;const n=Math.ceil(s.length/9000);for(let i=0;i<n;i++)c.send({i,n,s:s.slice(i*9000,(i+1)*9000)})}};c.on('open',()=>{done=true;if(host)hello()});
+    c.on('data',d=>{seen=Date.now();if(!d||typeof d.s!='string'||d.s.length>9000||!(d.n<200))return;buf=d.i?buf+d.s:d.s;if(d.i==d.n-1)hear(buf)});
+    const bye=()=>{if(net.conn==me)end('Your friend left the match.')};c.on('close',bye);c.on('error',bye);
+    // a closed laptop never says goodbye, so give up after 15 silent seconds
+    const beat=setInterval(()=>{if(net.conn!=me)return clearInterval(beat);if(!net.on)return seen=Date.now();netTx({k:'p'});if(Date.now()-seen>15000)bye()},2000)};
+  p.on('open',()=>{if(host)on.status('');else{wire(p.connect(ROOM+net.code,{reliable:true,serialization:'json'}));setTimeout(()=>{if(!done)end('Found the code but could not connect. One of your networks may be blocking it.')},20000)}});
   p.on('connection',c=>{if(!host||net.conn){c.on('open',()=>c.close());return}wire(c)});
-  p.on('disconnected',()=>{if(net.peer==p&&!p.destroyed)try{p.reconnect()}catch(e){}});
-  p.on('error',e=>{if(net.peer!=p||net.on)return;netClose();on.lost(e.type=='peer-unavailable'?'No match with that code. Check it, and both refresh the page.':e.type=='unavailable-id'?'That code was taken. Try again.':'Could not reach the online service. Check your connection.')});
-}
+  p.on('disconnected',()=>{if(live()&&!p.destroyed)try{p.reconnect()}catch(e){}});
+  p.on('error',e=>{if(net.on)return;end(e.type=='peer-unavailable'?'No match with that code. Check it, and both refresh the page.':e.type=='unavailable-id'?'That code was taken. Try again.':'Could not reach the online service. Check your connection.')})}
 // armies travel as [type,x,y,orderIndex] so both sides build exactly the same battle
 const packArmy=u=>{const os=[],a=u.map(v=>{let i=-1;if(v.o){i=os.indexOf(v.o);if(i<0)i=os.push(v.o)-1}return[v.t,v.x,v.y,i]});return{a,o:os.map(o=>({h:o.h,m:o.m,w:o.w||0}))}};
 function unpackArmy(p,team,budget){const out=[];let left=budget,kings=0;if(!p||!Array.isArray(p.a)||!Array.isArray(p.o))return out;const fin=Number.isFinite,os=p.o.map(o=>({h:Math.max(0,Math.min(FOREVER,+o.h||0)),m:Array.isArray(o.m)&&o.m.length==4&&o.m.every(fin)?o.m:null,w:Math.max(0,Math.min(FOREVER,+o.w||0))}));
@@ -770,7 +798,7 @@ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.focus({p
     const u=pick(w);if(u){if(!sel.has(u)){if(!e.shiftKey)sel.clear();const grp=u.o?units.filter(v=>v.o==u.o):[u];grp.forEach(v=>sel.add(v))}drag={k:'move',...L}}else drag={k:'box',add:e.shiftKey,...L};sync();return}
   push();if(tool=='fill'){drag={k:'fill',did:1,...L};return}drag={k:'paint',did:1,...L};tool=='erase'?wipe(...w):dab(...w)};
 cv.onpointermove=e=>{const s=pos(e),w=g.world(...s);mouse=w;
-  if(ptr.has(e.pointerId)){const o=ptr.get(e.pointerId);ptr.set(e.pointerId,s);if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoomAt(g.cam.z*d/Math.max(1,pinch),c);zg=g.cam.z;pinch=d;move(-(s[0]-o[0])/2,-(s[1]-o[1])/2);return}}
+  if(ptr.has(e.pointerId)){const o=ptr.get(e.pointerId);ptr.set(e.pointerId,s);if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoomAt(g.cam.z*d/Math.max(1,pinch),c);zg=0;pinch=d;move(-(s[0]-o[0])/2,-(s[1]-o[1])/2);return}}
   if(pan){move(-(s[0]-pan.s[0]),-(s[1]-pan.s[1]));pan.s=s;return}
   if(!drag){cv.style.cursor=mode=='plan'&&tool=='select'&&handle(s)?'grab':pasting||arm?'copy':'crosshair';return}
   if(drag.k=='paint')stroke(drag.b,w,tool=='erase'?wipe:dab);drag.b=w;
@@ -790,6 +818,9 @@ const up=e=>{const s=ptr.get(e.pointerId)||pos(e);ptr.delete(e.pointerId);if(pan
   sync();save()};cv.onpointerup=up;cv.onpointercancel=e=>{ptr.delete(e.pointerId);pan=null;if(drag){drag=null;sync();save()}};cv.oncontextmenu=e=>e.preventDefault();cv.onpointerleave=()=>{if(!drag)mouse=null};
 const bound=()=>{g.cam.x=clamp(g.cam.x,-4,W+4);g.cam.y=clamp(g.cam.y,-4,H+4)},move=(px,py)=>{g.cam.x+=g.flip*px/g.cam.z;g.cam.y-=g.flip*py/g.cam.z/Math.cos(g.cam.tilt);bound()};
 const zoomAt=(z,s)=>{const a=g.world(...s);g.cam.z=clamp(z,zMin(),70);const b=g.world(...s);g.cam.x+=a[0]-b[0];g.cam.y+=a[1]-b[1];bound()},zMin=()=>Math.min(innerWidth/(W+8),innerHeight/(H+8))*.9;
+$$('#zoom button').forEach(b=>b.onclick=()=>{zg=clamp((zg||g.cam.z)*+b.dataset.z,zMin(),70);za=[innerWidth/2,(innerHeight-$('#dock').getBoundingClientRect().height)/2]});
+// iPhones zoom the page itself unless told not to
+for(const e of['gesturestart','gesturechange'])document.addEventListener(e,v=>v.preventDefault(),{passive:false});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='demo')return;const d=e.deltaY*(e.deltaMode==1?18:1);zg=clamp((zg||g.cam.z)*Math.exp(-clamp(d,-240,240)*.0019),zMin(),70);za=pos(e)},{passive:false});
 const fit=(all=false)=>{const d=$('#dock').getBoundingClientRect().height,h=innerHeight-d-20,plan=mode=='plan',ct=Math.cos(view[plan?'plan':'fight']==3?.62:0);
   // frame both armies, with room around them; the menu covers the bottom of the screen
@@ -908,6 +939,7 @@ function showRules(){$('#r-bud').value=net.budget;$('#r-budv').textContent=fmt(n
 $('#friend').onclick=()=>{pickMap();budText();netUi('pick');$('#n-st').textContent='';show('#v-net')};$('#n-x').onclick=()=>{netClose();$('#v-net').hidden=true};
 const hooks={status:s=>{$('#n-st').textContent=s;if(net.me==0&&!s){$('#code').textContent=net.code;netUi('code');$('#n-st').textContent='Waiting for your friend…'}},
   start(){$('#v-net').hidden=true;closeAll();if(mode=='demo')loadSolo();if(sim)toPlan();solo=units.filter(mine);me=net.me;g.me=me;g.flip=me?-1:1;units=[];undo=[];paint();matchMap();fit();tip('Connected. Build your army, then press Ready. Double-click a circle to make him King',5000)},
+  note(s){tip(s,s?3500:1)},
   lost(s){if($('#v-net').hidden){tip(s,5000);if(solo)endNet()}else{netUi('pick');$('#n-st').textContent=s}},
   msg(o){if(o.k=='set'&&net.me==1){const m0=net.map;setRules(o);net.rev=o.v|0;net.mine=net.theirs=null;if(mode!='plan')toPlan();if(net.map==m0)sync();else matchMap();tip(net.map==m0?`Your friend set the budget to ${fmt(net.budget)} each`:`Your friend picked ${MAPS[net.map].n}, budget ${fmt(net.budget)}. ${terNote()}`,4000);return}
     if(o.k=='army'){const had=net.theirs;net.theirs=o.r==net.round&&o.v==net.rev&&o.a?o.a:null;sync();if(net.theirs&&!had&&!net.mine&&mode=='plan'){shout('Friend is ready!');play('crown')}tryGo()}else if(o.k=='go'&&net.me==1&&o.r==net.round)startMatch(o.a,net.sent);
