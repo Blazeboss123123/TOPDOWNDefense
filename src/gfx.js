@@ -37,6 +37,14 @@ function extrudeRing({h,hole},n=36,bev=.1){const o=[],P=(r,a,z,N,e)=>o.push(r*Ma
   const band=(r0,z0,r1,z1,nr,nz,e)=>{for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,A=[Math.cos(a)*nr,Math.sin(a)*nr,nz],B=[Math.cos(b)*nr,Math.sin(b)*nr,nz];P(r0,a,z0,A,e);P(r0,b,z0,B,e);P(r1,b,z1,B,e);P(r0,a,z0,A,e);P(r1,b,z1,B,e);P(r1,a,z1,A,e)}};
   band(R,0,R,h-bev,1,0,.4);band(R,h-bev,R-bev,h,.6,.8,1);band(R-bev,h,hole+bev,h,0,1,.8);band(hole+bev,h,hole,h-bev,-.6,.8,1);band(hole,h-bev,hole,0,-1,0,.2);return new Float32Array(o)}
 function flatRing(d,hole,n=36){const o=[];for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,R=1.02+d,q=Math.max(.05,hole-d);for(const[r,t]of[[R,a],[R,b],[q,b],[R,a],[q,b],[q,a]])o.push(r*Math.cos(t),r*Math.sin(t),0,0,0,1,0)}return new Float32Array(o)}
+// low-poly mountain: rings of facets up to a snowy top. Each facet is one flat shade; edge value 1 = snow
+function mountains(list){const o=[],R=rng(11);for(const[cx,cy,r]of list){const n=8+(r>6?2:0),h=Math.min(8.5,1.6+r*.92),rings=[[1+.5/r,0],[.6,.36],[.26,.7]].map(([q,z],k)=>Array.from({length:n},(_,i)=>{const a=(i+(k%2)*.5)/n*2*PI,v=r*q*(k?.93+R()*.16:.98+R()*.06);return[cx+Math.cos(a)*v,cy+Math.sin(a)*v,k?h*z*(.85+R()*.3):0]})),top=[cx+(R()-.5)*r*.18,cy+(R()-.5)*r*.18,h];
+    const tri=(a,b,c,e)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...m)||1;for(const p of[a,b,c])o.push(...p,m[0]/l,m[1]/l,m[2]/l,e)};
+    for(let k=0;k<2;k++)for(let i=0;i<n;i++){const A=rings[k],B=rings[k+1],j=(i+1)%n,s=k%2;
+      if(s){tri(A[i],A[j],B[j],0);tri(A[i],B[j],B[i],0)}else{tri(A[i],A[j],B[i],0);tri(A[j],B[j],B[i],0)}}
+    for(let i=0;i<n;i++)tri(rings[2][i],rings[2][(i+1)%n],top,r>3.6?1:0)}return new Float32Array(o)}
+// cones for pine trees and reeds: [x, y, base height, radius, height, sides]
+function cones(l){const o=[];for(const[x,y,z,r,h,n]of l)for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,m=(a+b)/2,s=Math.hypot(r,h);for(const p of[[x+Math.cos(a)*r,y+Math.sin(a)*r,z],[x+Math.cos(b)*r,y+Math.sin(b)*r,z],[x,y,z+h]])o.push(...p,Math.cos(m)*h/s,Math.sin(m)*h/s,r/s,0)}return new Float32Array(o)}
 function flat(p,d){const q=inset(p,-d),o=[];for(const i of ear(q))o.push(q[i][0],q[i][1],0,0,0,1,0);return new Float32Array(o)}
 
 function Gfx(cv){
@@ -50,10 +58,10 @@ function Gfx(cv){
   if(mode==1){w=vec3(q.xy+A.xy+vec2(.34,-.3)*flip*(q.z+A.z),.03);}if(mode==2){w.z=A.z+.05;}gl_Position=pj(w);}`,
   `in vec3 vn;in float ve,vf,vh;flat in int vt;uniform int mode;uniform float flip;uniform vec3 ca,cb;out vec4 o;
   void main(){if(mode==1){o=vec4(.15,.18,.24,.2);return;}
-  vec3 b=vt==0?ca:vt==1?cb:vt==2?vec3(.62,.75,.6):vt==3?vec3(1.,.78,.22):vt==4?ca*.45:vt==5?cb*.45:vt==6?mix(ca,vec3(1.),.35):mix(cb,vec3(1.),.35);
+  vec3 b=vt==0?ca:vt==1?cb:vt==2?vec3(.62,.75,.6):vt==3?vec3(1.,.78,.22):vt==4?ca*.45:vt==5?cb*.45:vt==6?mix(ca,vec3(1.),.35):vt==7?mix(cb,vec3(1.),.35):vt==8?mix(vec3(.76,.755,.735),vec3(.985,.985,.98),step(.5,ve)):vt==9?vec3(.46,.62,.5):vec3(.62,.67,.42);
   if(mode==2){o=vec4(b*.55,1.);return;}
   float l=dot(normalize(vn*vec3(flip,flip,1.)),normalize(vec3(-.45,.5,.9)));vec3 c;
-  if(vn.z>.95)c=b*1.04;else if(vn.z<.1)c=b*(.66+.14*l);else c=mix(b*(.8+.3*l),vec3(1.),.16);
+  if(vt>7)c=b*(vt==8&&ve>.5?.84+.17*l:vt==10?.75+.25*l:.5+.52*l);else if(vn.z>.95)c=b*1.04;else if(vn.z<.1)c=b*(.66+.14*l);else c=mix(b*(.8+.3*l),vec3(1.),.16);
   c=mix(c,vec3(.55,.57,.6),(1.-vh)*.35);c=mix(c,vec3(1.),clamp(vf,0.,1.)*.75);o=vec4(c,1.);}`);
   const ground=prog(`layout(location=0)in vec2 p;out vec2 w;${CAM}void main(){w=p;gl_Position=pj(vec3(p,-.001));gl_Position.z=.99;}`,
   `in vec2 w;uniform sampler2D ter,blots;uniform float plan,me;uniform vec2 sz;uniform vec3 ca,cb;out vec4 o;
@@ -61,6 +69,8 @@ function Gfx(cv){
   void main(){vec3 c=vec3(.925,.92,.9);vec4 T=texture(ter,w/sz);
   c=mix(c,vec3(.865,.855,.825),st(T.b,.5));c=mix(c,vec3(.81,.8,.765),st(T.b,.93));
   c=mix(c,vec3(.8,.865,.775),st(T.r,.5));c=mix(c,vec3(.62,.79,.88),st(T.g,.5));
+  // swamp: mud with darker pools
+  if(T.a>.02){float n=sin(w.x*.5+.8*sin(w.y*.3))+sin(w.y*.8+.8*sin(w.x*.23+2.));c=mix(c,vec3(.79,.795,.67),st(T.a,.5));c=mix(c,vec3(.735,.75,.62),st(T.a,.93));c=mix(c,vec3(.6,.69,.63),st(n,1.05)*step(.96,T.a));}
   vec4 b=texture(blots,w/sz);c=mix(c,b.rgb/max(b.a,.001),min(b.a,.3));
   if(plan>.0){float y=me>.5?sz.y-w.y:w.y,L=${DEPLOY}.;c=mix(c,me>.5?cb:ca,step(y,L)*.07*plan);c=mix(c,me>.5?cb:ca,(1.-smoothstep(.06,.14,abs(y-L)))*step(.45,fract(w.x*.5))*plan*.7);}
   o=vec4(c,1.);}`);
@@ -87,11 +97,11 @@ function Gfx(cv){
   const buf=(d,u=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);return b};
   const IS=9,mkMesh=(v,n)=>{const vb=buf(v),ib=buf(n*IS*4,gl.DYNAMIC_DRAW),va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
     [[0,3,0],[1,3,12],[2,1,24]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,28,o)});gl.bindBuffer(gl.ARRAY_BUFFER,ib);
-    [[3,4,0],[4,4,16],[5,1,32]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,o);gl.vertexAttribDivisor(l,1)});return{va,ib,n:v.length/7,data:new Float32Array(n*IS),c:0}};
+    [[3,4,0],[4,4,16],[5,1,32]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,o);gl.vertexAttribDivisor(l,1)});return{va,vb,ib,n:v.length/7,data:new Float32Array(n*IS),c:0}};
   const link=(m,v)=>{const o=mkMesh(v,1);gl.bindVertexArray(o.va);gl.bindBuffer(gl.ARRAY_BUFFER,m.ib);[[3,4,0],[4,4,16],[5,1,32]].forEach(([l,s,f])=>gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,f));return o};
   const M=U.map(u=>{const s=SHAPES[u.k],big=s.top||u.k=='king'?2500:MAXU,m=mkMesh(s.hole?extrudeRing(s):extrude(s),u.k=='king'?64:big),d=.035/u.r;m.cap=u.k=='king'?64:big;m.rim=link(m,s.hole?flatRing(d,s.hole):flat(s.p,d));if(s.top){m.top=mkMesh(extrude({p:s.top[0],h:s.top[1]},.02),m.cap);m.tone=s.top[2];m.lift=s.h}return m});
   const crown=mkMesh(extrude({p:CROWN,h:.3},.05),64);crown.rim=link(crown,flat(CROWN,.09));const tops=M.filter(m=>m.top).map(m=>m.top);
-  const tree=mkMesh(extrude({p:pol(14,.8),h:1.1},.28),6000);
+  const tree0=mkMesh(extrude({p:pol(14,.8),h:1.1},.28),6000),pine=mkMesh(cones([[0,0,0,.92,1.5,8],[0,0,.85,.66,1.35,8]]),6000),reed=mkMesh(cones([[0,0,0,.2,1.4,4],[.4,.14,0,.17,1,4],[-.26,.34,0,.17,1.1,4]]),3000),hills=mkMesh(new Float32Array(7),1);
   const gva=gl.createVertexArray();gl.bindVertexArray(gva);buf(new Float32Array([0,0,W,0,W,H,0,0,W,H,0,H]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const FXN=12000,fxd=new Float32Array(FXN*12);let fxc=0;const fva=gl.createVertexArray();gl.bindVertexArray(fva);buf(new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const fib=buf(fxd.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(i+1,1)}
@@ -99,9 +109,12 @@ function Gfx(cv){
   const BW=2048,BH=1280,terT=tex(W,H,null),blT=tex(BW,BH,null),fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,blT,0);
   const G={cam:{x:W/2,y:H/2,z:8,tilt:0},gl,flip:1,me:0,col:[[.07,.62,.6],[.96,.45,.2]]};
   G.clearBlots=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};G.clearBlots();
-  G.terrain=g=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const X=Math.max(0,Math.min(W-1,x+i)),Y=Math.max(0,Math.min(H-1,y+j)),t=g[Y*W+X];if(t)d[(y*W+x)*4+t-1]+=10}}
+  G.terrain=g=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const X=Math.max(0,Math.min(W-1,x+i)),Y=Math.max(0,Math.min(H-1,y+j)),t=g[Y*W+X];if(t&&t<5)d[(y*W+x)*4+t-1]+=10}}
     gl.bindTexture(gl.TEXTURE_2D,terT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,d);
-    tree.c=0;const R=rng(7);for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){const a=R(),b=R(),c=R();if(g[y*W+x]==1&&g[y*W+x+1]==1&&g[y*W+x-1]==1&&a<.62)tree.data.set([x+.5+(b-.5)*.9,y+.5+(c-.5)*.9,0,0,0,1,2,0,.75+a*.55],tree.c++*IS)}
+    const pk=g.peaks||[],mv=mountains(pk);gl.bindBuffer(gl.ARRAY_BUFFER,hills.vb);gl.bufferData(gl.ARRAY_BUFFER,mv,gl.STATIC_DRAW);hills.n=mv.length/7;hills.c=pk.length?1:0;hills.data.set([0,0,0,0,0,1,8,0,1]);gl.bindBuffer(gl.ARRAY_BUFFER,hills.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,hills.data);
+    reed.c=0;const Q=rng(5);for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){const a=Q(),b=Q(),c=Q();if(g[y*W+x]==4&&g[y*W+x+1]==4&&a<.2)reed.data.set([x+b*2,y+c*2,0,b*6,0,1,10,0,.8+a*2.5],reed.c++*IS)}gl.bindBuffer(gl.ARRAY_BUFFER,reed.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,reed.data,0,reed.c*IS);
+    // pines grow where there are mountains
+    const tree=pk.length?pine:tree0;tree0.c=pine.c=0;const R=rng(7);for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){const a=R(),b=R(),c=R();if(g[y*W+x]==1&&g[y*W+x+1]==1&&g[y*W+x-1]==1&&a<.62)tree.data.set([x+.5+(b-.5)*.9,y+.5+(c-.5)*.9,0,0,0,1,pk.length?9:2,0,.75+a*.55],tree.c++*IS)}
     gl.bindBuffer(gl.ARRAY_BUFFER,tree.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,tree.data,0,tree.c*IS)};
   G.begin=()=>{for(const m of M)m.c=0;for(const m of tops)m.c=0;crown.c=0;fxc=0};
   const put=(m,x,y,z,a,s,fl,hp,c)=>{const o=m.c++*IS,d=m.data;d[o]=x;d[o+1]=y;d[o+2]=z;d[o+3]=a;d[o+4]=fl;d[o+5]=hp;d[o+6]=c;d[o+7]=0;d[o+8]=s};
@@ -117,7 +130,7 @@ function Gfx(cv){
     gl.useProgram(ground.p);camU(ground);gl.uniform2f(ground.u.sz,W,H);gl.uniform1f(ground.u.me,G.me);gl.uniform1f(ground.u.plan,plan);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,terT);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,blT);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(ground.u.ter,0);gl.uniform1i(ground.u.blots,1);
     gl.bindVertexArray(gva);gl.drawArrays(gl.TRIANGLES,0,6);
     gl.enable(gl.DEPTH_TEST);gl.useProgram(body.p);camU(body);for(const m of[...M,...tops,crown])if(m.c){gl.bindBuffer(gl.ARRAY_BUFFER,m.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,m.data,0,m.c*IS)}
-    const all=[...M,...tops,crown,tree],draw=(m,c)=>{if(c){gl.bindVertexArray(m.va);gl.drawArraysInstanced(gl.TRIANGLES,0,m.n,c)}};
+    const all=[...M,...tops,crown,tree0,pine,reed,hills],draw=(m,c)=>{if(c){gl.bindVertexArray(m.va);gl.drawArraysInstanced(gl.TRIANGLES,0,m.n,c)}};
     gl.uniform1i(body.u.mode,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LESS);for(const m of all)draw(m,m.c);
     gl.disable(gl.BLEND);gl.uniform1i(body.u.mode,2);for(const m of M)draw(m.rim,m.c);draw(crown.rim,crown.c);
     gl.uniform1i(body.u.mode,0);for(const m of all)draw(m,m.c);

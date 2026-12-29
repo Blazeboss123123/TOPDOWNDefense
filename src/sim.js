@@ -2,8 +2,9 @@
 // Online matches run this on both computers at once, so anything that changes a result must be
 // identical in every browser: only + - * / and Math.sqrt/floor here, never Math.sin/cos/hypot/pow.
 const W=160,H=100,DEPLOY=46,MAXU=10400,MAXP=6000,DT=1/30;
-const T={WOODS:1,WATER:2,HILL:3};
-const TSPEED=[1,.72,.36,.55],TCOST=[1,1.5,4.5,2.2];
+// swamp: very slow going. rock (mountains): nobody walks over it, sees through it or shoots across it
+const T={WOODS:1,WATER:2,HILL:3,SWAMP:4,ROCK:5};
+const TSPEED=[1,.72,.36,.55,.3,1],TCOST=[1,1.5,4.5,2.2,3.3,9];
 const hy=(x,y)=>Math.sqrt(x*x+y*y);
 const dsin=x=>{x-=6.283185307179586*Math.floor((x+3.141592653589793)/6.283185307179586);if(x>1.5707963)x=3.141592653589793-x;if(x<-1.5707963)x=-3.141592653589793-x;const q=x*x;return x*(1-q/6*(1-q/20*(1-q/42*(1-q/72))))};
 const CIRCLE=0,SQUARE=1,TRIANGLE=2,DIAMOND=3,HEPTAGON=4,CRESCENT=5,RING=6,NEEDLE=7,OCTAGON=8,NONAGON=9,KING=10,NT=11;
@@ -27,33 +28,47 @@ const foot=t=>U[t].f; // grid cells a troop takes up
 
 // ---------- map and army generation ----------
 // Every map is the same from both ends, so neither player gets the better side.
+// One map per solo level, in level order. id fixes a map's random shapes, so moving it in the list doesn't redraw it.
 const MAPS=[
- {n:'Open field',d(p){p.blob(T.WOODS,12,30,8);p.blob(T.WOODS,150,22,6)}},
- {n:'River',d(p){p.river(50,3,3,[40,80,120],8);p.blob(T.WOODS,16,26,8)}},
- {n:'Twin woods',d(p){p.blob(T.WOODS,48,50,11);p.blob(T.WOODS,22,40,8);p.blob(T.WOODS,80,18,4)}},
- {n:'The hill',d(p){p.blob(T.HILL,80,50,15);p.blob(T.WOODS,24,44,8)}},
- {n:'Lakes',d(p){p.blob(T.WATER,46,49,8);p.blob(T.WATER,14,38,6);p.blob(T.WOODS,80,50,5)}},
- {n:'High ground',d(p){p.blob(T.HILL,40,36,9);p.river(50,1.5,2.4,[24,58,102,136],7);p.blob(T.WOODS,80,28,5)}},
- {n:'Old forest',d(p){for(const q of[[18,48],[44,42],[66,52],[30,24],[80,38]])p.blob(T.WOODS,q[0],q[1],7)}},
- {n:'Two rivers',d(p){p.river(37,1.5,2,[20,56,104,140],7);p.blob(T.WOODS,80,50,6)}},
- {n:'One bridge',d(p){p.river(50,0,3.5,[80],10);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
- {n:'Big lake',d(p){p.blob(T.WATER,80,50,12);p.blob(T.HILL,28,46,7)}},
- {n:'Twin peaks',d(p){p.blob(T.HILL,44,50,11);p.blob(T.WOODS,80,44,5);p.blob(T.WOODS,12,30,6)}},
- {n:'Three lanes',d(p){for(let y=34;y<=50;y+=6){p.blob(T.WATER,54,y,4.5);p.blob(T.WATER,106,y,4.5)}}},
- {n:'Islands',d(p){for(const q of[[24,50],[52,40],[80,50],[108,38],[136,46]])p.blob(T.WATER,q[0],q[1],4.5)}},
- {n:'Hill forest',d(p){p.blob(T.HILL,80,50,17);p.blob(T.WOODS,80,50,8);p.blob(T.WATER,16,42,6)}},
- {n:'Marsh',d(p){for(const q of[[20,34],[42,48],[66,36],[88,46],[112,34],[134,48]]){p.blob(T.WATER,q[0],q[1],3);p.blob(T.WOODS,q[0]+9,q[1]-4,3.5)}}},
- {n:'Causeway',d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4)}},
+ {n:'Open field',id:0,d(p){p.blob(T.WOODS,12,30,8);p.blob(T.WOODS,150,22,6)}},
+ {n:'River',id:1,d(p){p.river(50,3,3,[40,80,120],8);p.blob(T.WOODS,16,26,8);p.peak(60,37,4.5)}},
+ {n:'The hill',id:3,d(p){p.blob(T.HILL,80,50,15);p.blob(T.WOODS,24,44,8)}},
+ {n:'Swamp',id:16,d(p){p.blob(T.SWAMP,80,50,16);p.blob(T.SWAMP,34,46,10);p.blob(T.SWAMP,6,52,8);p.blob(T.WOODS,56,38,4);p.blob(T.WOODS,16,32,5);p.blob(T.WOODS,80,50,4)}},
+ {n:'Lakes',id:4,d(p){p.blob(T.WATER,46,49,8);p.blob(T.WATER,14,38,6);p.blob(T.WOODS,80,50,5)}},
+ {n:'Mountain pass',id:17,d(p){for(const q of[[3,50,6],[15,51,6.5],[52,49,6],[62,51,5.5]])p.peak(...q);p.blob(T.WOODS,33,36,6);p.blob(T.WOODS,80,30,5)}},
+ {n:'Old forest',id:6,d(p){for(const q of[[18,48],[44,42],[66,52],[30,24],[80,38]])p.blob(T.WOODS,q[0],q[1],7)}},
+ {n:'Twin peaks',id:10,d(p){p.blob(T.HILL,44,50,11);p.blob(T.WOODS,80,44,5);p.blob(T.WOODS,12,30,6);p.peak(44,50,6)}},
+ {n:'One bridge',id:8,d(p){p.river(50,0,3.5,[80],10);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
+ {n:'Deep swamp',id:18,d(p){p.river(50,2,9,[46,114],6,T.SWAMP);p.blob(T.SWAMP,80,36,7);p.blob(T.WOODS,20,36,6);p.blob(T.WOODS,64,50,3.5)}},
+ {n:'High ground',id:5,d(p){p.blob(T.HILL,40,36,9);p.river(50,1.5,2.4,[24,58,102,136],7);p.blob(T.WOODS,80,28,5)}},
+ {n:'Crags',id:20,d(p){for(const q of[[16,43,4.5],[42,50,5],[66,38,4.5],[80,50,5],[100,33,4]])p.peak(...q);p.blob(T.WOODS,30,30,5)}},
+ {n:'Big lake',id:9,d(p){p.blob(T.WATER,80,50,12);p.blob(T.HILL,28,46,7)}},
+ {n:'Lone mountain',id:19,d(p){p.peak(80,50,12);p.peak(66,47,7.5);p.blob(T.WOODS,26,42,8);p.blob(T.WOODS,50,28,5)}},
+ {n:'Three lanes',id:11,d(p){for(let y=34;y<=50;y+=6){p.blob(T.WATER,54,y,4.5);p.blob(T.WATER,106,y,4.5)}}},
+ {n:'Swamp valley',id:21,d(p){p.blob(T.SWAMP,80,50,16);p.blob(T.SWAMP,60,50,10);for(const q of[[4,49,7],[17,48,7],[31,50,7],[43,51,5]])p.peak(...q);p.blob(T.WOODS,80,28,4)}},
+ {n:'Hill forest',id:13,d(p){p.blob(T.HILL,80,50,17);p.blob(T.WOODS,80,50,8);p.blob(T.WATER,16,42,6)}},
+ {n:'Pine ridge',id:22,d(p){p.blob(T.WOODS,80,50,8);p.blob(T.WOODS,40,34,8);p.blob(T.WOODS,14,44,7);for(const q of[[32,44,5],[43,48,6],[54,52,5]])p.peak(...q)}},
+ {n:'Causeway',id:15,d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4);p.peak(34,32,5)}},
+ {n:'Flooded pass',id:23,d(p){p.river(50,2,3,[34,80,126],9);p.blob(T.SWAMP,34,50,8);p.blob(T.SWAMP,80,50,8);p.peak(58,42,5);p.peak(12,42,5);p.blob(T.WOODS,80,32,4)}},
 ];
 function makeMap(id,seed=1){
-  const R=rng(seed*7919+id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{g[y*W+x]=t;g[(H-1-y)*W+W-1-x]=t};
+  const M=MAPS[id%MAPS.length],R=rng(seed*7919+M.id*101+13),g=new Uint8Array(W*H),set=(x,y,t)=>{if(g[y*W+x]!=T.ROCK)g[y*W+x]=g[(H-1-y)*W+W-1-x]=t};g.peaks=[]; // peaks: where mountains are drawn
   const p={blob(t,cx,cy,rad){const c=[[cx,cy,rad]];for(let i=0;i<4;i++)c.push([cx+(R()-.5)*rad*1.9,cy+(R()-.5)*rad*1.1,rad*(.5+R()*.35)]);
       for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c.some(q=>(x-q[0])*(x-q[0])+(y-q[1])*(y-q[1])<q[2]*q[2]))set(x,y,t)},
-    river(y0,amp,w,fords,fw){const k=R()<.5?1:-1;for(let x=0;x<W;x++){if(fords.some(f=>Math.abs(x+.5-f)<fw))continue;const yc=y0-.5+k*amp*dsin((x+.5-W/2)*.06);for(let y=0;y<H;y++)if(Math.abs(y-yc)<w)set(x,y,T.WATER)}}};
-  MAPS[id%MAPS.length].d(p);return g;
+    peak(cx,cy,rad){const c=[[cx,cy,rad,1]];for(let i=0;i<3;i++)c.push([cx+(R()-.5)*rad*1.7,cy+(R()-.5)*rad*1.1,rad*(.5+R()*.22)]);
+      for(const q of c)g.peaks.push(q,[W-q[0],H-q[1],q[2],q[3]]);
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(c.some(q=>(x+.5-q[0])*(x+.5-q[0])+(y+.5-q[1])*(y+.5-q[1])<q[2]*q[2]))set(x,y,T.ROCK)},
+    river(y0,amp,w,fords,fw,t=T.WATER){const k=R()<.5?1:-1;for(let x=0;x<W;x++){if(fords.some(f=>Math.abs(x+.5-f)<fw))continue;const yc=y0-.5+k*amp*dsin((x+.5-W/2)*.06);for(let y=0;y<H;y++)if(Math.abs(y-yc)<w)set(x,y,t)}}};
+  M.d(p);return g;
 }
-// nobody can stand in or cross water; one cell of shore is kept clear so big shapes don't hang over it
-const shore=g=>{const b=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let j=-1;j<2&&!b[y*W+x];j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H&&g[Y*W+X]==T.WATER){b[y*W+x]=1;break}}return b};
+// nobody can stand in or cross water or mountains; one cell of shore is kept clear so big shapes don't hang over it
+const shore=g=>{const b=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let j=-1;j<2&&!b[y*W+x];j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H&&(g[Y*W+X]==T.WATER||g[Y*W+X]==T.ROCK)){b[y*W+x]=1;break}}return b};
+// which 2x2 squares of the map can see each other past the mountains. Worked out once per pair, then remembered.
+// core = rock with rock all round it, so a shot along the foot of a mountain is not swallowed
+function sight(g){if(g.sight!==undefined)return g.sight;if(!g.includes(T.ROCK))return g.sight=null;const core=new Uint8Array(W*H),v=new Uint8Array(GN*GN);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let k=1;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(g[(y+j)*W+x+i]!=T.ROCK)k=0;core[y*W+x]=k}
+  return g.sight={core,see(a,b){const q=v[a*GN+b];if(q)return q==1;const x=(a%GW+.5)*CS,y=((a/GW|0)+.5)*CS,dx=(b%GW+.5)*CS-x,dy=((b/GW|0)+.5)*CS-y,d=hy(dx,dy),n=Math.ceil(d/.7);let r=1;
+    for(let i=1;i<n;i++){const s=i/n;if(s*d>1.5&&d-s*d>1.5&&g[((y+dy*s)|0)*W+((x+dx*s)|0)]==T.ROCK){r=2;break}}v[a*GN+b]=v[b*GN+a]=r;return r==1}}}
 // move troops that would land in water, or on each other, to the nearest free spot on their own side
 function settle(list,blk,team){const used=new Set(),ok=(t,x,y)=>{const f=foot(t),x0=Math.round(x-f/2),y0=Math.round(y-f/2);if(x0<1||x0+f>W-1||(team?y0<H-DEPLOY||y0+f>H-1:y0<1||y0+f>DEPLOY))return null;const o=[];for(let j=0;j<f;j++)for(let i=0;i<f;i++){const c=(y0+j)*W+x0+i;if(blk[c]||used.has(c))return null;o.push(c)}return o};
   return list.filter(u=>{for(let r=0;r<60;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i+=Math.abs(j)==r?1:Math.max(1,2*r)){const c=ok(u.t,u.x+i,u.y+j);if(c){u.x+=i;u.y+=j;c.forEach(v=>used.add(v));return true}}return false})}
@@ -88,7 +103,7 @@ class Sim{
   // opt: {mods:[team][type]={hp,dmg,sp,rng,cd,aura,boost}}
   constructor(units,ter,seed=1,opt={}){
     const n=this.n=Math.min(units.length,MAXU),F=()=>new Float32Array(n);
-    this.ter=ter;this.blk=shore(ter);this.R=rng(seed);this.time=0;this.tick=0;this.cx=COUNTERS;
+    this.ter=ter;this.blk=shore(ter);this.sight=sight(ter);this.R=rng(seed);this.time=0;this.tick=0;this.cx=COUNTERS;
     this.m=[0,1].map(k=>U.map((_,t)=>({hp:1,dmg:1,sp:1,rng:1,cd:1,aura:1,boost:1,...(opt.mods&&opt.mods[k]&&opt.mods[k][t])})));
     for(const f of['x','y','a','hp','mx','cd','fl','kick','boost','bv','run','px','py','sx','sy','pr'])this[f]=F();
     this.t=new Uint8Array(n);this.team=new Uint8Array(n);this.st=new Uint8Array(n);this.pairs=new Int32Array(n*24+2);this.tg=new Int32Array(n).fill(-1);this.g=new Int32Array(n).fill(-1);
@@ -135,8 +150,8 @@ class Sim{
     for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const j=l[q],dx=this.x[j]-x,dy=this.y[j]-y;if(this.hp[j]>0&&dx*dx+dy*dy<=r2)f(j,dx,dy)}}
   // nearest enemy, but a troop looks a little further for the kind it counters
   seek(i,r,min){const k=1-this.team[i],x=this.x[i],y=this.y[i],h=this.head[k],l=this.list[k],cx=Math.min(GW-1,x/CS|0),cy=Math.min(GH-1,y/CS|0),R=Math.ceil(r/CS)+1,fav=this.cx.beats[this.t[i]],spread=r>9;
-    let best=-1,bd=r*r;const m2=min*min;
-    const scan=c=>{for(let q=h[c];q<h[c+1];q++){const j=l[q];if(this.hp[j]<=0)continue;const dx=this.x[j]-x,dy=this.y[j]-y,d0=dx*dx+dy*dy;if(d0<m2||d0>r*r)continue;let d=this.t[j]==fav?d0*.45:d0;if(spread)d*=.6+.8*((i*29+j*13)%16)/16;if(d<bd){bd=d;best=j}}};
+    let best=-1,bd=r*r;const m2=min*min,S=this.sight,at=cy*GW+cx;
+    const scan=c=>{if(S&&h[c]<h[c+1]&&!S.see(at,c))return;for(let q=h[c];q<h[c+1];q++){const j=l[q];if(this.hp[j]<=0)continue;const dx=this.x[j]-x,dy=this.y[j]-y,d0=dx*dx+dy*dy;if(d0<m2||d0>r*r)continue;let d=this.t[j]==fav?d0*.45:d0;if(spread)d*=.6+.8*((i*29+j*13)%16)/16;if(d<bd){bd=d;best=j}}};
     for(let s=0;s<=R;s++){if(best>=0&&(s-1)*CS>Math.sqrt(bd)*(spread?1.7:1.5))break;
       for(let gy=Math.max(0,cy-s);gy<=Math.min(GH-1,cy+s);gy++){const edge=Math.abs(gy-cy)==s;
         if(edge)for(let gx=Math.max(0,cx-s);gx<=Math.min(GW-1,cx+s);gx++)scan(gy*GW+gx);
@@ -185,7 +200,7 @@ class Sim{
         for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const nx=cx+p,ny=cy+q;if((p||q)&&nx>=0&&ny>=0&&nx<W&&ny<H){const v=D[ny*W+nx]+(p&&q?.41:0);if(v<b){b=v;bx=p;by=q}}}
         const e=cx<W-1?D[cell+1]:1e9,w=cx?D[cell-1]:1e9,s=cy<H-1?D[cell+W]:1e9,o=cy?D[cell-W]:1e9;if(e<1e8&&w<1e8&&s<1e8&&o<1e8&&(e!=w||s!=o)){bx=w-e;by=o-s}
         if(bx||by){const l=hy(bx,by);mx=bx/l;my=by/l;if(j<0||!inReach){fx=mx;fy=my}}}
-      if(u.charge){if(st[i]!=HOLD&&st[i]!=LURK&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
+      if(u.charge){if(ter==T.SWAMP)this.run[i]=0;else if(st[i]!=HOLD&&st[i]!=LURK&&(mx||my)&&d>2.2&&d<20)this.run[i]=Math.min(1,this.run[i]+dt*1.1);else if(d>22)this.run[i]=0;if(st[i]==FREE)sp*=1+this.run[i]*.9}
       // keep apart, heavier pieces shove lighter ones
       let ox=0,oy=0;const qr=u.r+1.45,x0=Math.max(0,(x[i]-qr)/CS|0),x1=Math.min(GW-1,(x[i]+qr)/CS|0),y0=Math.max(0,(y[i]-qr)/CS|0),y1=Math.min(GH-1,(y[i]+qr)/CS|0);
       for(let s=0;s<2;s++){const h=this.head[s],l=this.list[s];for(let gy=y0;gy<=y1;gy++)for(let q=h[gy*GW+x0],e=h[gy*GW+x1+1];q<e;q++){const m=l[q];if(m==i)continue;
@@ -220,6 +235,7 @@ class Sim{
       this.p.push({k:lob?1:0,x:x[i],y:y[i],vx:(tx-x[i])/tt,vy:(ty-y[i])/tt,l:tt,l0:tt,dm,team:k,by,aoe:u.aoe,arch:lob?9:d*.09});this.ev.push({e:lob?'thump':'shoot',x:x[i],y:y[i],t:by})}}
   shots(dt){const P=this.p;let w=0;
     for(let q=0;q<P.length;q++){const s=P[q];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;
+      if(this.sight&&s.k!=1&&this.sight.core[Math.max(0,Math.min(H-1,s.y|0))*W+Math.max(0,Math.min(W-1,s.x|0))]){this.ev.push({e:'chip',x:s.x,y:s.y});continue}
       if(s.l>0){P[w++]=s;continue}
       if(s.k==1){this.near(1-s.team,s.x,s.y,s.aoe,(j,dx,dy)=>{const l=hy(dx,dy);this.hit(j,s.dm*(1-.5*l/s.aoe),s.by);if(U[this.t[j]].r<1)this.go(j,this.x[j]+dx/(l+.2)*.6,this.y[j]+dy/(l+.2)*.6)});this.ev.push({e:'boom',x:s.x,y:s.y,r:s.aoe,team:s.team})}
       else{if(s.k==0&&s.by==TRIANGLE)this.ev.push({e:'land',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),team:s.team});let b=-1,bd=99;this.near(1-s.team,s.x,s.y,1.6,(j,dx,dy)=>{const d=hy(dx,dy)-U[this.t[j]].r;if(d<.5&&d<bd){bd=d;b=j}});
