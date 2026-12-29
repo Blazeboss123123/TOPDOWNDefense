@@ -22,9 +22,9 @@ const U=[
  {k:'king',n:'King',role:'Double-click a circle to crown him. Nearby troops are 30% faster and stronger',hp:1500,dmg:40,cd:.8,rng:2,sp:3.8,r:1.02,f:3,cost:40,kind:'arc',aoe:3,aura:10,gives:.3},
 ];
 const COVER=.55;
-// spam guard: shooters past this share of an army's cost add no more firepower, they all just fire slower
-const SHOTCAP={share:.3},SHOOTERS=[TRIANGLE,NEEDLE,NONAGON];
-const fireRate=spent=>{let a=0,s=0;spent.forEach((c,t)=>{a+=c;if(SHOOTERS.includes(t))s+=c});return s>a*SHOTCAP.share?a*SHOTCAP.share/s:1};
+// spam guard: past this share of an army's cost, more shooters means less firepower in total (squared by plain multiplying, so both browsers agree)
+const SHOTCAP={share:.25},SHOOTERS=[TRIANGLE,NEEDLE,NONAGON];
+const fireRate=spent=>{let a=0,s=0;spent.forEach((c,t)=>{a+=c;if(SHOOTERS.includes(t))s+=c});const r=a*SHOTCAP.share/s;return r<1?r*r:1};
 // one loop: each troop counters the next. Hits on the troop you counter do x times the damage, hits back are weakened.
 const COUNTERS={beats:[NONAGON,DIAMOND,CRESCENT,TRIANGLE,RING,CIRCLE,NEEDLE,SQUARE,HEPTAGON,OCTAGON],king:TRIANGLE,x:2};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

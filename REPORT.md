@@ -17,7 +17,8 @@ As of 28 December 2026. The game is playable, live and pushed to GitHub, with no
 | Battle | Top-down, scroll to zoom, pause, 1×, 2× and 4× speed. Troops walk around water |
 | Shots | Arrows, needle bolts, ring pulses, and shells with smoke |
 | Solo | 20 levels, gold, recruiting, and an upgrade tree with 36 upgrades |
-| Maps | 16, each the same from both sides so it's fair |
+| Maps | 25, each the same from both sides so it is fair: rivers, swamps, mountains, woods, and 5 sea maps with islands and bridges |
+| Shooter limit | Over 25% of army cost, Triangle, Needle and Nonagon all fire slower, so spamming them loses |
 | Play a friend | One player makes a code and picks the map and budget. All shapes are unlocked |
 | Home screen | Live battles on different maps play behind the menu |
 | Sound | Calm music while you build, battle music that grows with the fight, and a sound for each kind of shot and hit |
