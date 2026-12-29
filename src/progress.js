@@ -26,52 +26,55 @@ const unlockNode=t=>TREE.findIndex(b=>b.t==t);
 const unlocked=(t,up)=>t==0||!!up[unlockNode(t)+'.0'];
 const modsOf=up=>{const m=Array.from({length:NT},()=>({}));TREE.forEach((b,bi)=>{if(b.t>=0)b.s.forEach((s,i)=>{if(up[bi+'.'+i])for(const k in s[2])m[b.t][k]=(m[b.t][k]||1)*s[2][k]})});return m};
 // Solo-only progression. Never change sim.js: friend matches share that simulation.
+// Each level fields one themed army (mix = share of its value per troop) that is worth more than the
+// budget you may deploy, so owning more troops never wins by itself: the right counters do.
+// budget is tuned by tests/balance.js. [name, enemy value, your budget, mix, formation, hint]
 const CAMPAIGN=[
- ['Outnumbered',18,'Five volunteers. Fight, earn relief gold, then recruit a bigger army.'],
- ['River recruits',34,'Keep a solid front line while crossing the river.'],
- ['High ground',55,'Add archers behind your infantry. Keep shooters below 25% of army value.'],
- ['Through the mire',85,'Swamp hides troops from shots, but slows every advance.'],
- ['Heavy footsteps',125,'A heavy enemy arrives. Invest in damage or bring its counter.'],
- ['Mountain teeth',180,'Tight approaches reward a durable front line.'],
- ['Forest ambush',250,'Use tree cover to protect the approach.'],
- ['Twin threats',340,'A wider army needs support on both flanks.'],
- ['The crossing',450,'A narrow bridge makes area damage valuable.'],
- ['Bogged down',590,'Buy upgrades as well as bodies. Your troops always return.'],
- ['Take the ridge',750,'Fast flankers can reach vulnerable ranged troops.'],
- ['Broken stone',940,'Choose a formation that can move around the crags.'],
- ['Around the lake',1160,'Two fronts. Do not leave your support isolated.'],
- ['The long climb',1410,'A King and Rings can strengthen a compact army.'],
- ['Three fronts',1690,'Split your force between the three lanes, or copy a second battle group.'],
- ['Swamp offensive',2000,'Durable troops buy time for your support.'],
- ['Hold the forest',2350,'Use cover; do not rely on shooter spam.'],
- ['Needle ridge',2740,'Charge the back line before it can pick you apart.'],
- ['Causeway',3170,'Upgrade your area attackers for this choke point.'],
- ['Flooded ranks',3640,'Spend your reserve gold before the final stretch.'],
- ['Three bridges',4160,'Several crossings reward a balanced, spread army.'],
- ['Island siege',4730,'Recruit reinforcements and keep your heavy units supported.'],
- ['Great bridge',5350,'A concentrated enemy line. Area attacks earn their keep.'],
- ['Skull island',6020,'Mix counters and upgrades; raw numbers alone get costly.'],
- ['Last stronghold',6750,'The final army. Spend, deploy, and take the campaign.']
-].map(([name,budget,hint],i)=>({name,budget,hint,map:i}));
-const campaignBudget=l=>CAMPAIGN[Math.max(0,Math.min(24,l-1))].budget;
-const campaignMap=l=>CAMPAIGN[Math.max(0,Math.min(24,l-1))].map;
+ ['Outnumbered',18,22,{0:12,1:6},'line','Five volunteers. Fight, earn relief gold, then recruit up to the budget.'],
+ ['River recruits',32,30,{0:.5,1:.5},'line','Same budget pressure from here on: what you bring matters more than how much you own.'],
+ ['The swarm',46,42,{0:.8,2:.2},'line','A crowd of Circles. One wide swing hits many of them.'],
+ ['Wall in the mire',50,56,{1:.6,5:.25,2:.15},'deep','A wall of Squares. Something precise punches through it.'],
+ ['Hoofbeats',93,72,{3:.65,5:.35},'flanks','Diamonds charge from both sides. Give them something solid to hit.'],
+ ['Mountain teeth',95,88,{1:.5,2:.2,5:.3},'deep','Archers behind a wall. Select a group and use Send to so it goes around.'],
+ ['Forest ambush',193,110,{5:.45,1:.3,2:.25},'line','Crescents shred crowds. Stay out of their reach.'],
+ ['Heavy footsteps',195,140,{4:.55,0:.45},'line','Heptagons crush groups. Bring something heavier.'],
+ ['The crossing',233,175,{4:.5,2:.22,1:.28},'deep','Slow heavies on a narrow bridge. Do not feed them small troops.'],
+ ['Bogged down',265,215,{1:.75,7:.25},'line','Needles behind Squares. Rings shrug off Needles.'],
+ ['Take the ridge',440,255,{3:.55,5:.3,6:.15},'flanks','Fast flankers with Rings. Use Wait to hold a reserve back until they arrive.'],
+ ['Broken stone',430,300,{8:.55,2:.22,0:.23},'line','Octagons barely move. Hit them from where they cannot reach.'],
+ ['Around the lake',485,340,{0:.7,6:.2,2:.1},'flanks','A boosted swarm on two fronts. The Rings are the weak point.'],
+ ['The long climb',590,385,{9:.24,1:.76},'deep','Shells rain on anything that bunches up. Spread out and close in.'],
+ ['Three fronts',692,430,{3:.4,5:.42,6:.18},'flanks','They come down the sides. Decide which lane you can afford to lose.'],
+ ['Swamp offensive',631,480,{8:.45,7:.23,1:.32},'line','A fortress with snipers. Break one part of it first.'],
+ ['Hold the forest',775,540,{5:.5,2:.22,6:.13,1:.15},'wedge','Every arc hits a crowd. Pick them off from cover.'],
+ ['Needle ridge',656,600,{7:.24,3:.46,0:.3},'flanks','Snipers behind a cavalry screen. Use Wait and Send to to time your own charge.'],
+ ['Causeway',1013,660,{4:.65,9:.2,6:.15},'deep','Heavies in a column with shells behind. One thing beats Heptagons.'],
+ ['Flooded ranks',840,730,{0:.5,1:.27,9:.23},'line','Endless infantry under a barrage. Sweep them and silence the guns.'],
+ ['Three bridges',1185,800,{3:.45,4:.4,6:.15},'flanks','Cavalry and heavies share the crossings. Match each lane.'],
+ ['Island siege',1180,870,{8:.5,9:.24,1:.26},'line','A dug-in fortress. A head-on push will fail.'],
+ ['Great bridge',1168,940,{4:.3,3:.35,8:.15,9:.2},'flanks','Heavies with a cavalry escort and shells behind. Every point of budget has to counter something.'],
+ ['Skull island',1040,1020,{5:.3,3:.3,7:.22,6:.18},'flanks','Three problems at once. Solve them in the right order.'],
+ ['Last stronghold',1280,1100,{0:.18,1:.13,2:.1,3:.12,4:.13,5:.12,6:.06,8:.1,9:.06},'flanks','Everything they have. Use everything you have learned.']
+].map(([name,force,budget,mix,kind,hint],i)=>({name,force,budget,mix,kind,hint,map:i}));
+const levelOf=l=>CAMPAIGN[Math.max(0,Math.min(24,l-1))];
+const campaignBudget=l=>levelOf(l).budget;
+const campaignForce=l=>levelOf(l).force;
+const campaignMap=l=>levelOf(l).map;
 function campaignEnemy(l,blk){
- const b=campaignBudget(l),from=[1,1,3,4,5,6,7,8,10,12];
- const w=[.34,.27,.14,.12,.09,.1,.04,.05,.07,.06].map((v,t)=>l<from[t]?0:v*(.8+((l*17+t*13)%19)/40));
- const total=w.reduce((a,v)=>a+v,0),c=w.map((v,t)=>Math.floor(b*v/total/U[t].cost));
- if(l==1){c.fill(0);c[0]=12;c[1]=2}
- c[KING]=l>=8?1:0;
- const a=arrange(c,['line','deep','wedge','flanks'][(l-1)%4]).map(u=>({...u,team:1,x:W-u.x,y:H-u.y}));
+ const L=levelOf(l),c=Array(NT).fill(0),king=l>=8&&l%2==0||l==25,b=L.force-(king?U[KING].cost:0),total=Object.values(L.mix).reduce((a,v)=>a+v,0);
+ for(const t in L.mix)c[t]=Math.max(1,Math.round(b*L.mix[t]/total/U[t].cost));
+ if(king)c[KING]=1;
+ const a=arrange(c,L.kind).map(u=>({...u,team:1,x:W-u.x,y:H-u.y}));
  return blk?settle(a,blk,1):a;
 }
 // Relief depends on the army actually deployed, so one empty/cheap troop cannot
 // farm late-level grants. Recruits persist; defeat never removes your investment.
 const reward=(worth,won,first,level,up,deployed=5)=>Math.round(
- (worth*.20+(won?campaignBudget(level)*(first?(level<=16?.30:.22):.06):
-  Math.max(4,Math.min(campaignBudget(level)*.3,deployed*.3)))+
+ (worth*.20+(won?campaignForce(level)*(first?(level<=16?.30:.22):.06):
+  Math.max(4,Math.min(campaignForce(level)*.3,deployed*.3)))+
   (!won&&level==1?20:0))*
  (1+[0,1,2].reduce((a,i)=>a+(up['11.'+i]?.2:0),0)));
-const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0)),dmg:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0))}));
+const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1)+(Math.max(0,l-16)*.012),dmg:1+.014*(l-1)+(Math.max(0,l-16)*.012)}));
 // Existing saves keep their army, purchases, gold and unlocked levels.
 function migrateCampaign(old){
  const base=JSON.parse(JSON.stringify(START));
@@ -93,4 +96,4 @@ const TREE_POS=[
  [[47,22],[42,10],[55,7]],[[78,17],[88,10],[92,21]],
  [[43,83],[48,93],[58,95]],[[16,47],[7,43],[6,57]]
 ];
-if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,unlockNode,unlocked,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});
+if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,unlockNode,unlocked,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignForce,campaignMap,campaignEnemy,migrateCampaign});

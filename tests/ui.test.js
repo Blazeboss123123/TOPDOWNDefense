@@ -13,4 +13,7 @@ assert(html.includes('id="n-invite"')&&html.includes('id="n-copy"')&&html.includ
 assert(ui.includes("url.searchParams.delete('join')")&&ui.includes("$('#join').value=code;join()"),'invite consumed through typed path');
 assert(ui.includes("navigator.clipboard.writeText(link)")&&ui.includes("$('#invite-fallback').hidden=false"));
 assert(!html.includes('Your first five troops are outnumbered'));
+assert(top.includes('id="cbud"')&&ui.includes("$('#cbud').hidden=!plan||!C"),'level budget sits top right in the campaign only');
+assert(ui.includes('if(room()<0)return tip(brief()'),'Fight is refused over budget');
+assert(ui.includes('const left=t=>Math.min(spare(t),Math.floor(room()/U[t].cost))'),'placing stops at the budget');
 console.log('UI regressions: manual placement only; top campaign Levels; campaign-only tabs; invite and clipboard fallback PASS');

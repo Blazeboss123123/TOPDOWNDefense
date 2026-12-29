@@ -12,7 +12,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .key.go{background:var(--me)}.key.go:hover:not(:disabled){background:var(--me);filter:brightness(1.08)}
 #top{position:fixed;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;zoom:var(--z)}#top>*{pointer-events:auto}
 #lvl{font-size:16px;font-weight:800;padding:8px 2px;display:block;white-space:pre}#lvl:disabled{opacity:1}#lvl:not(:disabled){background:var(--paper);border-radius:9px;padding:8px 14px;margin-bottom:8px;box-shadow:0 3px 14px #0002}#lvl:not(:disabled):hover{background:#fff}#top .r{display:flex;gap:8px}
-#bud{background:var(--paper);border-radius:10px;padding:10px 14px 12px;box-shadow:0 3px 14px #0002;font-variant-numeric:tabular-nums}#bud small{margin-left:7px;color:var(--dim);font-size:13px}#bud.bad .gold,#bud.bad small{color:#c02f2f}#budh{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px}#budh .key{min-height:34px;min-width:36px;padding:0;font-size:18px}#budi{width:72px;height:34px;text-align:center;font-weight:800;font-size:16px;border:1.5px solid #cfccc2;border-radius:7px;background:#fff;appearance:textfield;-moz-appearance:textfield}#budi::-webkit-inner-spin-button{display:none}
+#bud{background:var(--paper);border-radius:10px;padding:10px 14px 12px;box-shadow:0 3px 14px #0002;font-variant-numeric:tabular-nums}#bud small{margin-left:7px;color:var(--dim);font-size:13px}#bud.bad .gold,#bud.bad small{color:#c02f2f}#go.over,#go.over:hover:not(:disabled){background:#8a8d90;color:#fff;box-shadow:0 4px 0 #5d6065}
+#cbud{background:var(--paper);border-radius:9px;padding:5px 12px 6px;box-shadow:0 3px 14px #0002;font-variant-numeric:tabular-nums;text-align:right;line-height:1.15;white-space:nowrap}#cbud[hidden]{display:none}#cbud b{display:block;font-size:17px}#cbud small{display:block;color:var(--dim);font-size:12px}#cbud.bad{background:#c02f2f;color:#fff}#cbud.bad small{color:#fff}
+#budh{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px}#budh .key{min-height:34px;min-width:36px;padding:0;font-size:18px}#budi{width:72px;height:34px;text-align:center;font-weight:800;font-size:16px;border:1.5px solid #cfccc2;border-radius:7px;background:#fff;appearance:textfield;-moz-appearance:textfield}#budi::-webkit-inner-spin-button{display:none}
 #score{pointer-events:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--paper);border-radius:9px;padding:7px 16px;font-size:20px;font-weight:800;display:flex;gap:14px;font-variant-numeric:tabular-nums;zoom:var(--z)}#score b:first-child{color:var(--me)}#score b:last-child{color:var(--foe)}
 #dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc((100vw - 20px)/var(--z));zoom:var(--z)}
 #over{position:relative;display:flex;justify-content:space-between;align-items:flex-end;min-height:38px;margin-bottom:9px;gap:12px}
@@ -60,7 +62,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 #bar .ex{display:none;order:-1;grid-column:span 3}.more #bar .ex{display:flex}.more #bar .e3{grid-column:span 4}#undo{order:0}#more{order:1}#troops{order:2;grid-column:1/11;grid-template-columns:repeat(5,1fr);gap:6px;width:auto}#troops .troop{grid-column:auto;font-size:11.5px}#troops .troop canvas{width:21px;height:21px}#bar #go{order:3;grid-column:11/13;grid-row:auto;font-size:16px}#bar #go.wait{font-size:12px}
 #over{display:none}.more #over{display:flex;justify-content:space-between;gap:7px}#brush input{width:84px}#dock .chip{padding:6px 9px}
 #orders{gap:6px 8px;margin-bottom:6px}#orders input{width:84px}#orders .key{min-height:36px;font-size:12.5px;padding:0 9px}
-#top{inset:8px 8px auto}#lvl,#lvl:not(:disabled){font-size:14px;padding:7px 9px;margin:0}#slow{margin-top:3px;font-size:11.5px;padding:3px 7px}#bud{padding:6px 10px;margin-top:5px;white-space:nowrap}#bud .gold{font-size:16px}#bud small{font-size:12px}#budh{display:none}[data-mode=fight] #friend,[data-mode=over] #friend{display:none}
+#top{inset:8px 8px auto}#lvl,#lvl:not(:disabled){font-size:14px;padding:7px 9px;margin:0}#slow{margin-top:3px;font-size:11.5px;padding:3px 7px}#bud{padding:6px 10px;margin-top:5px;white-space:nowrap}#bud .gold{font-size:16px}#bud small{font-size:12px}#budh{display:none}#cbud{padding:3px 9px 4px}#cbud b{font-size:15px}#cbud small{font-size:11px}[data-mode=fight] #friend,[data-mode=over] #friend{display:none}
 #score{top:48px;left:8px;transform:none;font-size:15px;padding:5px 11px;gap:10px}#tip{width:max-content;max-width:94vw;top:52px;padding:7px 12px;font-size:13px}#zoom{top:84px;right:8px;gap:6px}#zoom .key{width:40px;height:40px;font-size:21px}.flag{font-size:11px;padding:2px 7px}#flags.thru .flag{pointer-events:none;opacity:.75}
 #fbar{gap:6px!important;padding:8px 8px 11px}#fbar .key{flex:1;min-height:40px;padding:0 6px;font-size:12.5px}#fbar #spd{flex:1 0 74%;gap:6px!important}#fbar #leave{order:0}#fbar #spd{order:-1}#fbar .key[id^=f]{order:1}#fbar span.v{display:none}#hover{width:240px}}
 @media(max-height:480px){#bar{grid-template-columns:repeat(18,1fr)}#bar .ex,#bar .ex.e3{order:-1;grid-column:span 2}.more #bar .e3{grid-column:span 2}#bar .tools .key:not(.ex){order:1}#undo{order:1}#troops{grid-column:7/17;grid-row:var(--r,1)/span 2}#bar #go{grid-column:17/19;grid-row:var(--r,1)/span 2}.more #bar{--r:2}#zoom{top:54px}#score{top:8px;left:190px}.more #bar .ex{grid-column:span 2}}
@@ -144,7 +146,7 @@ select{background:#fff;border:1.5px solid #cfccc2;border-radius:7px;padding:6px 
 <canvas id="cv" tabindex="0" aria-label="Battlefield"></canvas><div id="flags"></div>
 <div id="fade"></div>
 <main id="home"><div class="hb"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Blotfield</h1><p>Build an army. Watch it fight.</p><button class="key go" id="h-play">Play</button><button class="key" id="h-fr">Play a friend</button><button class="key" id="h-set">Settings</button></div><span id="h-map"></span></main>
-<div id="top"><div><button id="lvl"></button><div id="bud" hidden><div class="gold"><span id="budl"></span></div><small id="budo"></small><div id="budh"><span>Budget each</span><button class="key" id="budm" aria-label="Lower budget by 100">−</button><input type="number" id="budi" min="200" max="5000" step="100" inputmode="numeric" aria-label="Budget for each player"><button class="key" id="budp" aria-label="Raise budget by 100">+</button></div></div><button id="slow" hidden></button></div><div class="r"><button class="key go" id="friend">Play a friend</button><button class="key" id="lvb" hidden>Levels</button><button class="key" id="matchrules" hidden>Rules</button><button class="key" id="menu">Menu</button></div></div>
+<div id="top"><div><button id="lvl"></button><div id="bud" hidden><div class="gold"><span id="budl"></span></div><small id="budo"></small><div id="budh"><span>Budget each</span><button class="key" id="budm" aria-label="Lower budget by 100">−</button><input type="number" id="budi" min="200" max="5000" step="100" inputmode="numeric" aria-label="Budget for each player"><button class="key" id="budp" aria-label="Raise budget by 100">+</button></div></div><button id="slow" hidden></button></div><div class="r"><button class="key go" id="friend">Play a friend</button><div id="cbud" role="status" hidden><b id="cbudl"></b><small id="cbudo"></small></div><button class="key" id="lvb" hidden>Levels</button><button class="key" id="matchrules" hidden>Rules</button><button class="key" id="menu">Menu</button></div></div>
 <div id="zoom"><button class="key" data-z="1.5" aria-label="Zoom in">+</button><button class="key" data-z=".667" aria-label="Zoom out">−</button><button class="key" id="whole" aria-label="Whole map or your army"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 <div id="big" role="status"></div>
 <div id="score" hidden><b></b><b></b></div>
@@ -482,52 +484,55 @@ const unlockNode=t=>TREE.findIndex(b=>b.t==t);
 const unlocked=(t,up)=>t==0||!!up[unlockNode(t)+'.0'];
 const modsOf=up=>{const m=Array.from({length:NT},()=>({}));TREE.forEach((b,bi)=>{if(b.t>=0)b.s.forEach((s,i)=>{if(up[bi+'.'+i])for(const k in s[2])m[b.t][k]=(m[b.t][k]||1)*s[2][k]})});return m};
 // Solo-only progression. Never change sim.js: friend matches share that simulation.
+// Each level fields one themed army (mix = share of its value per troop) that is worth more than the
+// budget you may deploy, so owning more troops never wins by itself: the right counters do.
+// budget is tuned by tests/balance.js. [name, enemy value, your budget, mix, formation, hint]
 const CAMPAIGN=[
- ['Outnumbered',18,'Five volunteers. Fight, earn relief gold, then recruit a bigger army.'],
- ['River recruits',34,'Keep a solid front line while crossing the river.'],
- ['High ground',55,'Add archers behind your infantry. Keep shooters below 25% of army value.'],
- ['Through the mire',85,'Swamp hides troops from shots, but slows every advance.'],
- ['Heavy footsteps',125,'A heavy enemy arrives. Invest in damage or bring its counter.'],
- ['Mountain teeth',180,'Tight approaches reward a durable front line.'],
- ['Forest ambush',250,'Use tree cover to protect the approach.'],
- ['Twin threats',340,'A wider army needs support on both flanks.'],
- ['The crossing',450,'A narrow bridge makes area damage valuable.'],
- ['Bogged down',590,'Buy upgrades as well as bodies. Your troops always return.'],
- ['Take the ridge',750,'Fast flankers can reach vulnerable ranged troops.'],
- ['Broken stone',940,'Choose a formation that can move around the crags.'],
- ['Around the lake',1160,'Two fronts. Do not leave your support isolated.'],
- ['The long climb',1410,'A King and Rings can strengthen a compact army.'],
- ['Three fronts',1690,'Split your force between the three lanes, or copy a second battle group.'],
- ['Swamp offensive',2000,'Durable troops buy time for your support.'],
- ['Hold the forest',2350,'Use cover; do not rely on shooter spam.'],
- ['Needle ridge',2740,'Charge the back line before it can pick you apart.'],
- ['Causeway',3170,'Upgrade your area attackers for this choke point.'],
- ['Flooded ranks',3640,'Spend your reserve gold before the final stretch.'],
- ['Three bridges',4160,'Several crossings reward a balanced, spread army.'],
- ['Island siege',4730,'Recruit reinforcements and keep your heavy units supported.'],
- ['Great bridge',5350,'A concentrated enemy line. Area attacks earn their keep.'],
- ['Skull island',6020,'Mix counters and upgrades; raw numbers alone get costly.'],
- ['Last stronghold',6750,'The final army. Spend, deploy, and take the campaign.']
-].map(([name,budget,hint],i)=>({name,budget,hint,map:i}));
-const campaignBudget=l=>CAMPAIGN[Math.max(0,Math.min(24,l-1))].budget;
-const campaignMap=l=>CAMPAIGN[Math.max(0,Math.min(24,l-1))].map;
+ ['Outnumbered',18,22,{0:12,1:6},'line','Five volunteers. Fight, earn relief gold, then recruit up to the budget.'],
+ ['River recruits',32,30,{0:.5,1:.5},'line','Same budget pressure from here on: what you bring matters more than how much you own.'],
+ ['The swarm',46,42,{0:.8,2:.2},'line','A crowd of Circles. One wide swing hits many of them.'],
+ ['Wall in the mire',50,56,{1:.6,5:.25,2:.15},'deep','A wall of Squares. Something precise punches through it.'],
+ ['Hoofbeats',93,72,{3:.65,5:.35},'flanks','Diamonds charge from both sides. Give them something solid to hit.'],
+ ['Mountain teeth',95,88,{1:.5,2:.2,5:.3},'deep','Archers behind a wall. Select a group and use Send to so it goes around.'],
+ ['Forest ambush',193,110,{5:.45,1:.3,2:.25},'line','Crescents shred crowds. Stay out of their reach.'],
+ ['Heavy footsteps',195,140,{4:.55,0:.45},'line','Heptagons crush groups. Bring something heavier.'],
+ ['The crossing',233,175,{4:.5,2:.22,1:.28},'deep','Slow heavies on a narrow bridge. Do not feed them small troops.'],
+ ['Bogged down',265,215,{1:.75,7:.25},'line','Needles behind Squares. Rings shrug off Needles.'],
+ ['Take the ridge',440,255,{3:.55,5:.3,6:.15},'flanks','Fast flankers with Rings. Use Wait to hold a reserve back until they arrive.'],
+ ['Broken stone',430,300,{8:.55,2:.22,0:.23},'line','Octagons barely move. Hit them from where they cannot reach.'],
+ ['Around the lake',485,340,{0:.7,6:.2,2:.1},'flanks','A boosted swarm on two fronts. The Rings are the weak point.'],
+ ['The long climb',590,385,{9:.24,1:.76},'deep','Shells rain on anything that bunches up. Spread out and close in.'],
+ ['Three fronts',692,430,{3:.4,5:.42,6:.18},'flanks','They come down the sides. Decide which lane you can afford to lose.'],
+ ['Swamp offensive',631,480,{8:.45,7:.23,1:.32},'line','A fortress with snipers. Break one part of it first.'],
+ ['Hold the forest',775,540,{5:.5,2:.22,6:.13,1:.15},'wedge','Every arc hits a crowd. Pick them off from cover.'],
+ ['Needle ridge',656,600,{7:.24,3:.46,0:.3},'flanks','Snipers behind a cavalry screen. Use Wait and Send to to time your own charge.'],
+ ['Causeway',1013,660,{4:.65,9:.2,6:.15},'deep','Heavies in a column with shells behind. One thing beats Heptagons.'],
+ ['Flooded ranks',840,730,{0:.5,1:.27,9:.23},'line','Endless infantry under a barrage. Sweep them and silence the guns.'],
+ ['Three bridges',1185,800,{3:.45,4:.4,6:.15},'flanks','Cavalry and heavies share the crossings. Match each lane.'],
+ ['Island siege',1180,870,{8:.5,9:.24,1:.26},'line','A dug-in fortress. A head-on push will fail.'],
+ ['Great bridge',1168,940,{4:.3,3:.35,8:.15,9:.2},'flanks','Heavies with a cavalry escort and shells behind. Every point of budget has to counter something.'],
+ ['Skull island',1040,1020,{5:.3,3:.3,7:.22,6:.18},'flanks','Three problems at once. Solve them in the right order.'],
+ ['Last stronghold',1280,1100,{0:.18,1:.13,2:.1,3:.12,4:.13,5:.12,6:.06,8:.1,9:.06},'flanks','Everything they have. Use everything you have learned.']
+].map(([name,force,budget,mix,kind,hint],i)=>({name,force,budget,mix,kind,hint,map:i}));
+const levelOf=l=>CAMPAIGN[Math.max(0,Math.min(24,l-1))];
+const campaignBudget=l=>levelOf(l).budget;
+const campaignForce=l=>levelOf(l).force;
+const campaignMap=l=>levelOf(l).map;
 function campaignEnemy(l,blk){
- const b=campaignBudget(l),from=[1,1,3,4,5,6,7,8,10,12];
- const w=[.34,.27,.14,.12,.09,.1,.04,.05,.07,.06].map((v,t)=>l<from[t]?0:v*(.8+((l*17+t*13)%19)/40));
- const total=w.reduce((a,v)=>a+v,0),c=w.map((v,t)=>Math.floor(b*v/total/U[t].cost));
- if(l==1){c.fill(0);c[0]=12;c[1]=2}
- c[KING]=l>=8?1:0;
- const a=arrange(c,['line','deep','wedge','flanks'][(l-1)%4]).map(u=>({...u,team:1,x:W-u.x,y:H-u.y}));
+ const L=levelOf(l),c=Array(NT).fill(0),king=l>=8&&l%2==0||l==25,b=L.force-(king?U[KING].cost:0),total=Object.values(L.mix).reduce((a,v)=>a+v,0);
+ for(const t in L.mix)c[t]=Math.max(1,Math.round(b*L.mix[t]/total/U[t].cost));
+ if(king)c[KING]=1;
+ const a=arrange(c,L.kind).map(u=>({...u,team:1,x:W-u.x,y:H-u.y}));
  return blk?settle(a,blk,1):a;
 }
 // Relief depends on the army actually deployed, so one empty/cheap troop cannot
 // farm late-level grants. Recruits persist; defeat never removes your investment.
 const reward=(worth,won,first,level,up,deployed=5)=>Math.round(
- (worth*.20+(won?campaignBudget(level)*(first?(level<=16?.30:.22):.06):
-  Math.max(4,Math.min(campaignBudget(level)*.3,deployed*.3)))+
+ (worth*.20+(won?campaignForce(level)*(first?(level<=16?.30:.22):.06):
+  Math.max(4,Math.min(campaignForce(level)*.3,deployed*.3)))+
   (!won&&level==1?20:0))*
  (1+[0,1,2].reduce((a,i)=>a+(up['11.'+i]?.2:0),0)));
-const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0)),dmg:1+.014*(l-1)+(Math.max(0,l-16)*.012+(l==25?.14:0))}));
+const enemyMods=l=>Array.from({length:NT},()=>({hp:1+.014*(l-1)+(Math.max(0,l-16)*.012),dmg:1+.014*(l-1)+(Math.max(0,l-16)*.012)}));
 // Existing saves keep their army, purchases, gold and unlocked levels.
 function migrateCampaign(old){
  const base=JSON.parse(JSON.stringify(START));
@@ -549,7 +554,7 @@ const TREE_POS=[
  [[47,22],[42,10],[55,7]],[[78,17],[88,10],[92,21]],
  [[43,83],[48,93],[58,95]],[[16,47],[7,43],[6,57]]
 ];
-if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,unlockNode,unlocked,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignMap,campaignEnemy,migrateCampaign});
+if(typeof module!='undefined')Object.assign(module.exports,{LEVELS,START,CAP,TREE,TREE_POS,nodeCost,unlockNode,unlocked,recruitCost,RECRUIT_SCALE,modsOf,enemyMods,reward,CAMPAIGN,campaignBudget,campaignForce,campaignMap,campaignEnemy,migrateCampaign});
 // All sound is made here from maths: no audio files. makeAudio(ctx) works on a live AudioContext and,
 // for tests/audio.py, on an OfflineAudioContext.
 const SR=44100;
@@ -900,7 +905,11 @@ const reocc=()=>{occ.clear();for(const u of units)for(const c of cells(u.t,u.x,u
 const at=(t,x,y)=>{const s=foot(t);return[Math.round(x-s/2)+s/2,Math.round(y-s/2)+s/2]};
 const mine=u=>u.team==me,placed=t=>{let n=0;for(const u of units)if(mine(u)&&(u.t==t||(t==0&&u.t==KING)))n++;return n};
 const spent=()=>{let n=0;for(const u of units)if(mine(u))n+=U[u.t].cost;return n};
-const left=t=>net.on?Math.floor((net.budget-spent())/U[t].cost):S.own[t]-placed(t);
+// both modes share one rule: an army may not cost more than the budget. In the campaign you also need to own the troops
+const cap=()=>net.on?net.budget:campaignBudget(S.level),room=()=>cap()-spent();
+const spare=t=>net.on?Infinity:S.own[t]-placed(t);
+const left=t=>Math.min(spare(t),Math.floor(room()/U[t].cost));
+const brief=()=>{const o=-room();return o>0?`Level ${S.level} has a budget of ${fmt(cap())}. You are ${fmt(o)} over, so remove some troops.`:CAMPAIGN[S.level-1].hint};
 const okAt=(t,x,y,skip)=>{const s=foot(t)/2;if(x<s+1||x>W-s-1)return false;if(me?(y-s<H-DEPLOY||y>H-s-1):(y+s>DEPLOY||y<s+1))return false;return cells(t,x,y).every(c=>{if(blk[c])return false;const o=occ.get(c);return!o||(skip&&skip.has(o))})};
 function put(t,x,y,o=null){if(units.length>=MAXU-1)return;[x,y]=at(t,x,y);if(!okAt(t,x,y))return;const u={t,x,y,team:me,b:now(),o};units.push(u);for(const c of cells(t,x,y))occ.set(c,u);return u}
 const push=()=>{undo.push(units.filter(mine).map(u=>({...u})));if(undo.length>40)undo.shift()};
@@ -909,16 +918,16 @@ const back=()=>{const s=undo.pop();if(s&&mode=='plan')setMine(s)};
 let noted=-1;
 function loadLevel(n){S.level=clamp(n,1,S.open);const mp=S.map??campaignMap(S.level);ter=makeMap(S.map??campaignMap(S.level),S.level);g.terrain(ter);blk=shore(ter);const b=now();units=[...settle(units.filter(mine),blk,me),...campaignEnemy(S.level,blk).map(u=>({...u,b:b+Math.random()*.25}))];sel.clear();undo=[];reocc();sync();save();if(noted!=mp&&terNote())tip(terNote(),4500);noted=mp}
 function crown(u){if(!net.on&&S.open<5)return tip('The King joins after level 4. Recruit troops first.',4000);push();const old=units.find(v=>mine(v)&&v.t==KING);if(u.t==KING){u.t=0;reocc();sync();save();return}
-  if(net.on&&net.budget<U[KING].cost){undo.pop();return tip('The King costs '+U[KING].cost)}
+  if(cap()<U[KING].cost){undo.pop();return tip('The King costs '+U[KING].cost)}
   if(old)old.t=0;const [x,y]=[clamp(u.x,2.5,W-2.5),me?clamp(u.y,H-DEPLOY+1.5,H-2.5):clamp(u.y,2.5,DEPLOY-1.5)],near=new Set(cells(KING,x,y));units=units.filter(v=>v==u||!mine(v)||!cells(v.t,v.x,v.y).some(c=>near.has(c)));u.t=KING;u.x=x;u.y=y;u.b=now();
   // a full budget still gets its King: the furthest circles make way, then other cheap troops
-  let gone=0,over=net.on?spent()-net.budget:0;if(over>0){const far=v=>(v.x-x)**2+(v.y-y)**2,out=new Set();for(const v of units.filter(v=>mine(v)&&v!=u).sort((p,q)=>U[p.t].cost-U[q.t].cost||far(q)-far(p))){if(over<=0)break;out.add(v);over-=U[v.t].cost}gone=out.size;units=units.filter(v=>!out.has(v))}
+  let gone=0,over=-room();if(over>0){const far=v=>(v.x-x)**2+(v.y-y)**2,out=new Set();for(const v of units.filter(v=>mine(v)&&v!=u).sort((p,q)=>U[p.t].cost-U[q.t].cost||far(q)-far(p))){if(over<=0)break;out.add(v);over-=U[v.t].cost}gone=out.size;units=units.filter(v=>!out.has(v))}
   sel.clear();reocc();play('crown');tip(gone?`King crowned for ${U[KING].cost}. ${gone} ${gone==1?'troop':'troops'} made way in your budget`:'King crowned. Troops near him are faster and stronger',gone?4000:undefined);sync();save()}
 // ---- tools ----
 function lineup(x0,y0,x1,y1){const s=foot(ut),o=[],xa=Math.min(x0,x1),xb=Math.max(x0,x1),ya=Math.min(y0,y1),yb=Math.max(y0,y1);const n=Math.max(0,left(ut));
   const ys=[];for(let y=ya;y<=yb+.01;y+=s)ys.push(y);if(!me)ys.reverse();for(const y of ys)for(let x=xa;x<=xb+.01;x+=s){if(o.length>=n)return o;o.push([x,y])}return o}
 const brush=(x,y)=>{const s=foot(ut),o=[],n=Math.max(1,Math.round(size/s));for(let j=0;j<n;j++)for(let i=0;i<n;i++)o.push([Math.round((x+(i-(n-1)/2)*s)/s)*s,Math.round((y+(j-(n-1)/2)*s)/s)*s]);return o};
-let dry=0;function dab(x,y){let n=left(ut);for(const[a,b]of brush(x,y)){if(n<=0){if(now()-dry>2){dry=now();tip(net.on?'Not enough budget left for that':'No more of those. Recruit more in Upgrades')}return}if(put(ut,a,b)){n--;play('put',{rate:1.25-foot(ut)*.18})}}}
+let dry=0;function dab(x,y){let n=left(ut);for(const[a,b]of brush(x,y)){if(n<=0){if(now()-dry>2){dry=now();tip(spare(ut)>0?'Not enough budget left for that. Remove something to make room':'No more of those. Recruit more in Upgrades')}return}if(put(ut,a,b)){n--;play('put',{rate:1.25-foot(ut)*.18})}}}
 function wipe(x,y){const r=size*.55+.3,n=units.length;units=units.filter(u=>!mine(u)||(u.x-x)**2+(u.y-y)**2>(r+U[u.t].r*.5)**2);if(n!=units.length){reocc();play('wipe')}}
 const stroke=(a,b,f)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/.7));for(let i=1;i<=n;i++)f(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)};
 const setTool=t=>{tool=t;pasting=false;arm=false;if(t!='select')sel.clear();sync()};
@@ -1013,7 +1022,7 @@ $('#slow').onclick=()=>tip(`Triangles, Needles and Nonagons cost over ${SHOTCAP.
 $('#bud').onclick=()=>{if(PHONE.matches&&net.on&&!net.me)showRules()};$('#undo').onclick=back;$('#clear').onclick=()=>{push();setMine([])};
 $('#all').onclick=()=>{tool='select';pasting=false;sel=new Set(units.filter(mine));sync()};
 $('#paste').onclick=()=>{if(sel.size){const c=mid();clip=list().filter(u=>u.t!=KING).map(u=>({t:u.t,x:u.x-Math.round(c[0]),y:u.y-Math.round(c[1]),o:u.o&&!u.o.m?u.o:null}));sel.clear();pasting=true;tool='select';tip('Click where to paste')}else if(clip){pasting=!pasting}else tip('Select some troops first');sync()};
-function pasteAt(w){push();let n=0;const L=Array.from({length:10},(_,t)=>left(t));let cash=net.budget-spent();for(const u of clip){if(net.on?cash<U[u.t].cost:L[u.t]<=0)continue;if(put(u.t,u.x+Math.round(w[0]),u.y+Math.round(w[1]),u.o)){L[u.t]--;cash-=U[u.t].cost;n++}}if(n<clip.length)tip(n?`Pasted ${n} of ${clip.length}. The rest did not fit or ran out`:'No room, or no troops left');if(!n)undo.pop();sync();save()}
+function pasteAt(w){push();let n=0;const L=Array.from({length:10},(_,t)=>spare(t));let cash=room();for(const u of clip){if(cash<U[u.t].cost||L[u.t]<=0)continue;if(put(u.t,u.x+Math.round(w[0]),u.y+Math.round(w[1]),u.o)){L[u.t]--;cash-=U[u.t].cost;n++}}if(n<clip.length)tip(n?`Pasted ${n} of ${clip.length}. The rest did not fit or ran out`:'No room, or no troops left');if(!n)undo.pop();sync();save()}
 $('#wait').oninput=e=>{setWait(WAITS[e.target.value])};$('#lurk').oninput=e=>setLurk(WAITS[e.target.value]);$('#noord').onclick=()=>give(()=>null);$('#del').onclick=()=>{push();units=units.filter(u=>!sel.has(u));sel.clear();reocc();sync();save()};
 const armSend=()=>{if(!sel.size)return tip('Select some troops first');arm=!arm;if(arm)tip('Click where to send them. Hold and drag to bend the path');sync()};$('#send').onclick=$('#fsend').onclick=armSend;
 $('#fall').onclick=()=>{sel.clear();for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me)sel.add(i);sync()};$('#fhold').onclick=()=>give(()=>({h:FOREVER,m:null}));$('#fgo').onclick=()=>give(()=>null);
@@ -1027,10 +1036,11 @@ function sync(){const plan=mode=='plan',N=net.on,C=campaign();document.body.data
   $('#paste span').textContent=sel.size||!clip?'Copy':'Paste selection';$('#pause').textContent=paused?'Resume':'Pause';$('#undo').disabled=!undo.length;$('#upgrades').disabled=!C||!plan;
   $('#lvl').textContent=N?`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:'Level '+S.level;$('#lvl').disabled=!N;$('#lvl').title=N?'See past battles':'';
   if(plan&&N){const c=net.budget-spent();$('#bud').classList.toggle('bad',c<0);$('#budl').textContent=c<0?fmt(-c)+' over budget':fmt(c)+' left';$('#budo').textContent=`of ${fmt(net.budget)}${c<0?', remove some troops':net.me?', set by your friend':''}`;$('#budh').hidden=!!net.me;if(document.activeElement!=$('#budi'))$('#budi').value=net.budget;$('#budm').disabled=net.budget<=200;$('#budp').disabled=net.budget>=5000}
+  const over=room()<0;$('#cbud').hidden=!plan||!C;if(plan&&C){const c=room();$('#cbud').classList.toggle('bad',over);$('#cbudl').textContent=over?fmt(-c)+' over':fmt(c)+' left';$('#cbudo').textContent='Budget '+fmt(cap())}
   const by=Array(NT).fill(0);if(plan)for(const u of units)if(mine(u))by[u.t]+=U[u.t].cost;const fr=fireRate(by);$('#slow').hidden=!plan||fr>.98;$('#slow').textContent=`Too many shooters: ${Math.round(100-fr*100)}% slower`;
-  if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,n[t]));b.classList.toggle('out',n[t]<=0)});
-    const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=N?net.budget:en;$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
-    const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
+  if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,N?n[t]:spare(t)));b.classList.toggle('out',n[t]<=0)});
+    const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=cap();$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
+    const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.classList.toggle('over',C&&over);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
     if(sel.size){const h=new Set(list().map(u=>u.o?u.o.h:0)),v=h.size==1?[...h][0]:null;$('#seln').textContent=fmt(sel.size)+' selected';$('#waitv').textContent=v==null?'mixed':waitTxt(v);if(v!=null)$('#wait').value=Math.max(0,WAITS.indexOf(v));$('#noord').disabled=!list().some(u=>u.o);
       const go=list().filter(u=>u.o&&u.o.m),L=new Set(go.map(u=>u.o.w||0)),w=L.size==1?[...L][0]:null;$('#lurkl').hidden=!go.length;$('#waitl').textContent=go.length?'Leave after':'Wait';$('#lurkv').textContent=w==null?'mixed':waitTxt(w);if(w!=null)$('#lurk').value=Math.max(0,WAITS.indexOf(w))}}
   else['#fhold','#fsend','#fgo'].forEach(q=>$(q).disabled=!sel.size||mode!='fight');
@@ -1117,14 +1127,14 @@ $$('.troop').forEach((b,t)=>{let w;const off=()=>{clearTimeout(w);uncard()},soon
 // ---- battles ----
 function begin(all,seed,opt){$('#big').classList.remove('on');$('#big').textContent='';sel.clear();drag=null;arm=pasting=false;g.clearBlots();sim=new Sim(all,ter,seed,opt);mode='fight';fxl=[];paused=false;if(net.on)speed=1;acc=0;closeAll();sync();fit();rate=heat=0;tune('war',.55,.4);if(Au)Au.sting('go')}
 function toPlan(){sim=null;mode='plan';document.body.classList.remove('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}sel.clear();arm=false;g.clearBlots();fxl=[];blots=[];$('#v-end').hidden=true;const b=now();for(const u of units)u.b=b+Math.random()*.15;sync();fit()}
-$('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first');if(net.on){ready(!net.mine);return}save();begin(units,Math.random()*1e9|0,{mods:[modsOf(S.up),enemyMods(S.level)]})};
+$('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first');if(net.on){ready(!net.mine);return}if(room()<0)return tip(brief(),4000);save();begin(units,Math.random()*1e9|0,{mods:[modsOf(S.up),enemyMods(S.level)]})};
 // in a match both players look at the stats first, then the host starts the next battle
 function endKeys(){if(!net.on||mode!='over')return;const b=$('#again'),both=net.seen==net.round;b.disabled=net.me?both:!both;$('#endm').hidden=!!net.me;$('#endm').disabled=!both;b.textContent=net.me?(both?'Waiting for host':'Done looking'):both?'Next battle':'Waiting for your friend to look'}
-$('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}toPlan();if(net.on)matchMap();else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit()}};$('#endu').onclick=()=>{if(!campaign())return;$('#again').click();$('#upgrades').click()};
+$('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}toPlan();if(net.on)matchMap();else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit();tip(brief(),6500)}};$('#endu').onclick=()=>{if(!campaign())return;$('#again').click();$('#upgrades').click()};
 function finish(){mode='over';sel.clear();arm=false;const w=sim.over,won=w==me,sec=Math.round(sim.time);$('#endg').hidden=$('#endu').hidden=net.on;$('#endh').hidden=$('#endl').hidden=!net.on;$('#endm').hidden=true;const st=sim.stats();statRows($('#endst'),st);$('#again').disabled=false;
   if(net.on){$('#again').classList.add('go');if(w<2)net.score[w]++;net.round++;net.mine=net.theirs=null;$('#endt').textContent=w==2?'Nobody left standing':won?'You win':'Your friend wins';$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]} after ${net.round} ${net.round==1?'battle':'battles'}.`;net.hist.push({w,st,map:net.map,sec,budget:net.budget});endKeys()}
   else{const first=won&&!S.cleared[S.level],gold=reward(sim.worth[0],won,first,S.level,S.up,sim.stats()[0].spent);S.attempts[S.level]=(S.attempts[S.level]||0)+1;if(won)S.cleared[S.level]=1;S.gold+=gold;const lastOne=S.level==LEVELS;if(first&&!lastOne)S.open=Math.max(S.open,S.level+1);result={won,next:won&&!lastOne};save();
-    $('#endt').textContent=w==2?'Nobody left standing':won?(lastOne?'You beat every level':'Victory'):'Defeat';$('#ends').textContent=won?`${fmt(sim.cnt[0])} of ${fmt(sim.start[0])} troops still standing after ${sec} seconds. They all come back for the next battle.`:(S.level==1&&!S.cleared[1]?'Outnumbered, not finished. Relief gold buys your first reinforcements. Recruit, deploy, and retry.':'Your whole army returns. Invest this gold in recruits or permanent upgrades, then try again.');$('#endgv').textContent='+'+fmt(gold);$('#endu').textContent=won?'Invest gold':'Recruit & upgrade';$('#endu').classList.toggle('go',!won);$('#again').classList.toggle('go',won);$('#again').textContent=won&&!lastOne?'Next level':'Try again';if(won&&lastOne)$('#again').textContent='Back to map'}
+    $('#endt').textContent=w==2?'Nobody left standing':won?(lastOne?'You beat every level':'Victory'):'Defeat';$('#ends').textContent=won?`${fmt(sim.cnt[0])} of ${fmt(sim.start[0])} troops still standing after ${sec} seconds. They all come back for the next battle.`:(S.level==1&&!S.cleared[1]?'Outnumbered, not finished. Relief gold buys your first reinforcements. Recruit, deploy, and retry.':'Your army returns. The budget will not grow, so change your plan: mix other troops, or select a group and use Wait and Send to. '+CAMPAIGN[S.level-1].hint);$('#endgv').textContent='+'+fmt(gold);$('#endu').textContent=won?'Invest gold':'Recruit & upgrade';$('#endu').classList.toggle('go',!won);$('#again').classList.toggle('go',won);$('#again').textContent=won&&!lastOne?'Next level':'Try again';if(won&&lastOne)$('#again').textContent='Back to map'}
   $('#v-end').hidden=false;$('#v-end .box').scrollTop=0;(net.on||result&&result.won?$('#again'):$('#endu')).focus({preventScroll:true});tune(null,0,.7);if(Au){Au.sting(won?'win':'lose');Au.bed(0)}setTimeout(()=>{if(mode=='over')tune('plan')},5200);sync()}
 function statRows(el,st){const a=st[me],b=st[1-me],best=s=>{const v=document.createElement('span');v.className='bst';if(s.best<0)v.textContent='None';else v.append(mk(U[s.best].k,css(s==a?me:1-me)),U[s.best].n);return v};el.innerHTML='';
   const row=(n,x,y,c)=>{const r=document.createElement('div');r.className='str'+(c||'');for(const v of[n,x,y]){const q=document.createElement('span');q.append(v);r.append(q)}el.append(r)};
@@ -1140,7 +1150,7 @@ function home(){sim=null;mode='demo';sel.clear();arm=pasting=false;$('#v-end').h
 function demoNext(){demoAt=demoAt<0?[1,3,5,21][Math.random()*4|0]:(demoAt+7)%MAPS.length;demoN++;const m=makeMap(demoAt,demoN),b=shore(m),kinds=['line','wedge','flanks','deep'],army=(team)=>{const v=()=>.5+Math.random(),c=[90*v(),40*v(),36*v(),16*v(),3*v(),14*v(),4*v(),8*v(),2.5*v(),2.5*v(),1].map(Math.round),l=arrange(c,kinds[Math.random()*4|0]);return settle(team?l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})):l,b,team)};
   ter=m;blk=b;g.terrain(ter);g.clearBlots();fxl=[];blots=[];paused=false;speed=1;acc=0;sim=new Sim([...army(0),...army(1)],m,demoN*77+(Math.random()*1e6|0));for(let i=0;i<40;i++)sim.step();sim.ev.length=0;demoT=0;const c=g.cam;zg=0;c.tilt=.5;$('#h-map').textContent=MAPS[demoAt].n}
 function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.max(innerWidth/105,innerHeight/62)*(1+.18*q);const off=innerWidth>800?innerWidth*.13/c.z:0;c.x=W/2-off+s*(q-.5)*22;c.y=H/2+Math.sin(q*2.2)*3;const f=$('#fade');f.style.opacity=demoT>28.8||sim.over>=0?1:demoT<.9?0:0;if(sim.over>=0&&demoT<28.8)demoT=28.8;if(demoT>30)demoNext()}
-const enter=()=>{toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]?'Place your five Circles on your side of the line, then press Fight.':CAMPAIGN[S.level-1].hint,6500)};
+const enter=()=>{toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]&&room()>=0?'Place your five Circles on your side of the line, then press Fight.':brief(),6500)};
 $('#h-play').onclick=enter;$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
 // ---- friend matches ----
 const netUi=(a)=>{$('#invite-fallback').hidden=true;$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};

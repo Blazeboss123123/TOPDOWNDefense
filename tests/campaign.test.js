@@ -23,13 +23,15 @@ for(let seed=1;seed<=8;seed++){
  assert.equal(sim.over,1,'opening five lose to a real stronger army');
  const relief=P.reward(sim.worth[0],false,false,1,{},sim.stats()[0].spent);
  assert(relief>=24,'loss funds meaningful reinforcements');
- const {sim:retry}=fight(1,[5+relief,...Array(10).fill(0)],{},seed);
+ assert(5+relief>=P.campaignBudget(1),'relief fills the level 1 budget');
+ const {sim:retry}=fight(1,[P.campaignBudget(1),...Array(10).fill(0)],{},seed);
  assert.equal(retry.over,0,'spending relief can win the retry');
 }
 for(let l=1;l<=25;l++){
  assert.equal(P.campaignMap(l),l-1);assert(P.CAMPAIGN[l-1].name.length);
  if(l>1)assert(P.campaignBudget(l)>P.campaignBudget(l-1));
- const e=P.campaignEnemy(l);assert(e.length>0);
+ const e=P.campaignEnemy(l),worth=e.reduce((v,u)=>v+S.U[u.t].cost,0);assert(e.length>0);
+ if(l>4)assert(worth>P.campaignBudget(l),'the enemy is always worth more than your budget');
  const reward=P.reward(0,false,false,l,{},5);
  if(l>1)assert(reward<=5,'tiny armies do not farm late-level relief');
 }
@@ -50,8 +52,9 @@ for(let t=1;t<10;t++){
 }
 const points=P.TREE_POS.flat();assert.equal(new Set(points.map(p=>p.join(','))).size,36);
 for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++)assert(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])>7,'nodes do not overlap');
-// A fully invested auto-formation can still beat the final boss; no manual
-// deployment workaround or save reset is needed to finish.
-const fullUp={};for(let b=0;b<12;b++)for(let i=0;i<3;i++)fullUp[b+'.'+i]=1;
-for(const seed of [1,17,99])assert.equal(fight(25,[...P.CAP,0],fullUp,seed).sim.over,0);
+// The budget must force choices: from level 6 on, spending it all on Circles never wins, even
+// with every upgrade a player could plausibly have by then.
+const {upsAt,rnd}=require('./balance.js');
+for(const l of [6,8,12,16,20,25])for(const kind of ['line','deep','wedge','flanks'])
+ assert.equal(fight(l,[P.campaignBudget(l),...Array(10).fill(0)],upsAt(l,rnd(l)),3,kind).sim.over,1,`all Circles loses level ${l}`);
 console.log('campaign regressions: 25 encounters, migration, 8 opening losses + funded wins, rewards and tree layout PASS');

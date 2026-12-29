@@ -21,11 +21,14 @@ PeerJS and ws are MIT licensed, see `vendor/`.
 25 named encounters, one on each map. A fresh save starts with five Circles and no gold.
 The first opponent is stronger: lose the opening fight, collect relief gold, recruit,
 then place your recruits by hand and retry. Troops and permanent upgrades survive every defeat.
+Every level has a fixed budget (top right) that caps the value of the army you place, however
+many troops you own. From level 5 the enemy is worth more than your budget.
 The King becomes available after level 4; friend matches remain unrestricted.
 Old saves retain recruits, gold, upgrades and unlocked levels.
 
 Campaign checks: `node tests/campaign.test.js`; investment/difficulty playthrough:
-`node tests/campaign.js 1 balanced` (also `infantry` and `upgrades`).
+`node tests/campaign.js 1 thinker` (also `random` and `circles`). Tune a level with
+`node tests/balance.js LEVEL 80 --tune`.
 
 Recruit prices rise with the number of that shape already owned (the first
 reinforcements keep the original prices). This keeps late gold useful: compare

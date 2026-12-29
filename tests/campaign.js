@@ -1,41 +1,30 @@
-// Deterministic investment playthrough. Usage: node tests/campaign.js [seed] [strategy]
-// Strategies exercise a balanced force, infantry-heavy force, and upgrade-first force.
-const assert=require('assert'),fs=require('fs'),S=require('../src/sim.js');
-const P=(()=>{const m={exports:{}};new Function('module',...Object.keys(S),'NT','KING',fs.readFileSync(__dirname+'/../src/progress.js','utf8'))(m,...Object.values(S),11,10);return m.exports})();
-const seed=+process.argv[2]||1,strategy=process.argv[3]||'balanced',st=JSON.parse(JSON.stringify(P.START));
-let fights=0,losses=0;const rows=[];let investment={upgrades:0,recruits:0};
-function spend(){
- investment={upgrades:0,recruits:0};
- let pot=st.gold*(strategy=='upgrades'?.55:.28);
- for(let z=0;z<36;z++){
-  const options=P.TREE.flatMap((b,i)=>b.s.map((s,j)=>({i,j,k:i+'.'+j,c:P.nodeCost(i,j),t:b.t}))).filter(n=>!st.up[n.k]&&(!n.j||st.up[n.i+'.'+(n.j-1)])&&(n.t<0||n.t==10&&st.open>=5||n.t<10&&(!n.j||st.own[n.t]>0))).sort((a,b)=>a.c-b.c);
-  const n=options[0];if(!n||n.c>pot)break;st.gold-=n.c;investment.upgrades+=n.c;pot-=n.c;st.up[n.k]=1;
- }
- const mix=strategy=='infantry'?[0,0,1,0,1,3,5,0,4,6,8,2]:[0,1,0,3,1,5,2,0,6,4,1,7,8,9];
- for(let q=0,idle=0;idle<mix.length;q++){
-  const t=mix[q%mix.length];if(P.unlocked(t,st.up)&&st.own[t]<P.CAP[t]&&st.gold>=P.recruitCost(t,st.own[t])){const price=P.recruitCost(t,st.own[t]);st.own[t]++;st.gold-=price;investment.recruits+=price;idle=0}else idle++;
- }
-}
-for(let lv=1;lv<=25;lv++){
- let won=false,tries=0;
- while(!won&&tries<15){
-  tries++;fights++;if(fights>1)spend();
-  const terrain=S.makeMap(P.campaignMap(lv),lv),blk=S.shore(terrain),c=[...st.own,0];
-  if(st.open>=5&&c[0]){c[0]--;c[10]=1}
-  const a=S.settle(S.arrange(c,['line','deep','flanks'][(tries-1)%3]),blk,0),e=P.campaignEnemy(lv,blk);
-  const sim=new S.Sim([...a,...e],terrain,seed*1000+fights,{mods:[P.modsOf(st.up),P.enemyMods(lv)]});
-  while(sim.over<0&&sim.tick<30*240){sim.step();sim.ev.length=0}
-  assert(sim.over>=0,`L${lv} stalled`);
-  if(process.env.CAMPAIGN_SNAPSHOTS){
-   fs.mkdirSync(process.env.CAMPAIGN_SNAPSHOTS,{recursive:true});
-   fs.writeFileSync(process.env.CAMPAIGN_SNAPSHOTS+'/'+lv+'-'+tries+'.json',JSON.stringify({...st,level:lv,campaign:1,v:3,maps:25,cleared:Object.fromEntries(Array.from({length:lv-1},(_,i)=>[i+1,1])),army:null}));
-  }
-  won=sim.over==0;if(!won)losses++;
-  st.gold+=P.reward(sim.worth[0],won,won,lv,st.up,sim.stats()[0].spent);
-  const row={level:lv,try:tries,won,player:a.length,owned:st.own.reduce((a,b)=>a+b,0),reserve:st.own.reduce((a,b)=>a+b,0)-a.length,playerValue:a.reduce((v,u)=>v+S.U[u.t].cost,0),enemy:e.length,enemyValue:e.reduce((v,u)=>v+S.U[u.t].cost,0),investment:{...investment},left:sim.cnt[0],seconds:Math.round(sim.time),upgrades:Object.keys(st.up).length,gold:st.gold};
-  rows.push(row);console.log(JSON.stringify(row));
- }
- assert(won,`${strategy} stuck on ${lv}`);
- st.open=Math.min(25,lv+1);
-}
-console.log(JSON.stringify({strategy,seed,levels:25,fights,losses,maxTries:Math.max(...rows.map(r=>r.try)),lateLosses:rows.filter(r=>r.level>=17&&!r.won).length,lateInvestment:rows.filter(r=>r.level>=17).reduce((a,r)=>a+r.investment.upgrades+r.investment.recruits,0),finalUpgrades:Object.keys(st.up).length,finalGold:st.gold}));
+// Whole-campaign playthrough under the level budgets, starting from 5 Circles and no gold.
+// Usage: node tests/campaign.js [seed] [strategy]
+//   random   a new affordable army and formation every try, learning nothing
+//   thinker  weighs up 4 affordable armies before each try, like a player who reads the enemy
+//   circles  only ever buys Circles: must get stuck, or the budget is not doing its job
+const assert=require('assert'),{P,S,army,fight,rnd}=require('./balance.js');
+const seed=+process.argv[2]||1,who=process.argv[3]||'thinker',st=JSON.parse(JSON.stringify(P.START)),R=rnd(seed*77),KINDS=['line','deep','wedge','flanks'];
+const MAX=60,tries=[];let fights=0;
+// gold needed to field army c: unlock its troops, then recruit the ones missing. The King is a crowned Circle
+function price(c){let g=0;for(let t=0;t<10;t++){const need=c[t]+(t==0&&c[10]?1:0);if(need>P.CAP[t])return Infinity;if(need&&!P.unlocked(t,st.up))g+=P.nodeCost(P.unlockNode(t),0);for(let n=st.own[t];n<need;n++)g+=P.recruitCost(t,n)}return g}
+function buy(c){st.gold-=price(c);for(let t=0;t<10;t++){const need=c[t]+(t==0&&c[10]?1:0);if(need&&!P.unlocked(t,st.up))st.up[P.unlockNode(t)+'.0']=1;st.own[t]=Math.max(st.own[t],need)}}
+function owned(B){const c=Array(11).fill(0);let left=B;const o=[0,1,2,3,4,5,6,7,8,9].map(t=>[R(),t]).sort((a,b)=>a[0]-b[0]);
+ for(const[,t]of o){const n=Math.min(st.own[t],Math.floor(left/S.U[t].cost));c[t]=n;left-=n*S.U[t].cost}
+ while(left>0){c[0]++;if(price(c)>st.gold){c[0]--;break}left--}return c}
+function upgrades(pot){for(;;){const n=P.TREE.flatMap((b,i)=>b.s.map((s,j)=>({k:i+'.'+j,i,j,t:b.t,c:P.nodeCost(i,j)}))).filter(n=>!st.up[n.k]&&(!n.j||st.up[n.i+'.'+(n.j-1)])&&(n.t<0||n.t==10&&st.open>=5||n.t<10&&st.own[n.t]>0)).sort((a,b)=>a.c-b.c)[0];if(!n||n.c>pot)return;st.gold-=n.c;pot-=n.c;st.up[n.k]=1}}
+for(let l=1;l<=25;l++){const B=P.campaignBudget(l);let won=false,n=0;
+ while(!won&&n<MAX){n++;fights++;let c,kind=KINDS[Math.floor(R()*4)];
+  if(fights==1)c=[...st.own,0];
+  else if(who=='circles')c=owned(B);
+  else{const pick=()=>{for(let i=0;i<60;i++){const a=army(l,B,R);if((!a[10]||st.open>=5)&&price(a)<=st.gold)return a}return owned(B)};
+   const opts=Array.from({length:who=='thinker'?4:1},()=>[pick(),KINDS[Math.floor(R()*4)]]);let best=-Infinity;
+   for(const[a,k]of opts){let v=0;if(opts.length>1){const s=fight(l,a,k,st.up,5000+n);v=s.over==0?1e6+s.worth[1]:s.worth[0]}if(v>best){best=v;c=a;kind=k}}}
+  assert(price(c)<=st.gold);buy(c);
+  const sim=fight(l,c,kind,st.up,seed*1000+fights),dep=sim.stats()[0].spent;assert(sim.over>=0,`level ${l} stalled`);assert(dep<=B,`level ${l} over budget`);
+  won=sim.over==0;st.gold+=P.reward(sim.worth[0],won,won,l,st.up,dep);upgrades(st.gold*(won?.5:.25))}
+ tries.push(n);if(!won){console.log(JSON.stringify({who,seed,stuck:l,tries,gold:st.gold}));process.exit(who=='circles'?0:1)}
+ st.open=Math.min(25,l+1)}
+const mean=a=>+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1);
+console.log(JSON.stringify({who,seed,fights,tries:tries.join(' '),early:mean(tries.slice(0,5)),mid:mean(tries.slice(5,15)),late:mean(tries.slice(15)),gold:st.gold,upgrades:Object.keys(st.up).length}));
+if(who=='circles')assert.fail('all Circles must not finish the campaign');
