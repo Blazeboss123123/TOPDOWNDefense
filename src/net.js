@@ -1,9 +1,9 @@
 // Play a friend: a room code connects two browsers directly (PeerJS). Both run the same battle and only
 // swap armies and orders. Every turn is 3 steps; a turn runs once both players' orders for it are in.
 const TURN=3,DELAY=3,net={on:false,conn:null,peer:null,me:0,code:'',round:0,seed:1,budget:1500,map:0,rev:0,score:[0,0],mine:null,theirs:null,turn:0,q:[new Map(),new Map()],out:[],wait:0,bad:false};
-const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',ROOM='blotfield2-';
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',ROOM='blotfield3-';
 const netTx=o=>{if(!net.conn||!net.conn.open)return;const s=JSON.stringify(o),n=Math.ceil(s.length/9000);for(let i=0;i<n;i++)net.conn.send({i,n,s:s.slice(i*9000,(i+1)*9000)})};
-const setRules=o=>{net.budget=Math.max(100,Math.min(6000,o.budget|0));net.map=Math.max(0,Math.min(MAPS.length-1,o.map|0))};
+const setRules=o=>{net.budget=Math.max(100,Math.min(5000,o.budget|0));net.map=Math.max(0,Math.min(MAPS.length-1,o.map|0))};
 function netClose(){const p=net.peer;net.on=false;net.conn=null;net.peer=null;net.mine=net.theirs=null;if(p)try{p.destroy()}catch(e){}}
 // on: {status(text), start(), msg(o), lost(text)}
 function netOpen(code,opt,on){
@@ -21,7 +21,7 @@ function netOpen(code,opt,on){
   p.on('open',()=>{if(host)on.status('');else{wire(p.connect(ROOM+net.code,{reliable:true,serialization:'json'}));setTimeout(()=>{if(net.peer==p&&!done){netClose();on.lost('Found the code but could not connect. One of your networks may be blocking it.')}},20000)}});
   p.on('connection',c=>{if(!host||net.conn){c.on('open',()=>c.close());return}wire(c)});
   p.on('disconnected',()=>{if(net.peer==p&&!p.destroyed)try{p.reconnect()}catch(e){}});
-  p.on('error',e=>{if(net.peer!=p||net.on)return;netClose();on.lost(e.type=='peer-unavailable'?'No match with that code. Check it with your friend.':e.type=='unavailable-id'?'That code was taken. Try again.':'Could not reach the online service. Check your connection.')});
+  p.on('error',e=>{if(net.peer!=p||net.on)return;netClose();on.lost(e.type=='peer-unavailable'?'No match with that code. Check it, and both refresh the page.':e.type=='unavailable-id'?'That code was taken. Try again.':'Could not reach the online service. Check your connection.')});
 }
 // armies travel as [type,x,y,orderIndex] so both sides build exactly the same battle
 const packArmy=u=>{const os=[],a=u.map(v=>{let i=-1;if(v.o){i=os.indexOf(v.o);if(i<0)i=os.push(v.o)-1}return[v.t,v.x,v.y,i]});return{a,o:os.map(o=>({h:o.h,m:o.m,w:o.w||0}))}};

@@ -1,7 +1,7 @@
 // Blotfield battle simulation. No DOM: also runs in node for tests.
 // Online matches run this on both computers at once, so anything that changes a result must be
 // identical in every browser: only + - * / and Math.sqrt/floor here, never Math.sin/cos/hypot/pow.
-const W=160,H=100,DEPLOY=46,MAXU=9000,MAXP=6000,DT=1/30;
+const W=160,H=100,DEPLOY=46,MAXU=10400,MAXP=6000,DT=1/30;
 const T={WOODS:1,WATER:2,HILL:3};
 const TSPEED=[1,.72,.36,.55],TCOST=[1,1.5,4.5,2.2];
 const hy=(x,y)=>Math.sqrt(x*x+y*y);

@@ -29,7 +29,7 @@ async def main():
     ok('guest gets the new cap','of 900' in await T(g,'#budo'),await T(g,'#budo'));ok('guest is told they are over','over' in await T(g,'#budl'),await T(g,'#budl'));ok('guest is no longer ready','Ready' in await T(g,'#go'))
     await g.screenshot(path=O/'over.png');await g.click('#go');await g.wait_for_timeout(400);ok('cannot ready up while over','Waiting' not in await T(g,'#go'),await T(g,'#tip'))
     await h.click('#budp');await g.wait_for_timeout(700);ok('plus adds 100','1,000' in await T(g,'#budo'))
-    for v,x in(('99999',6000),('5',200),('1500',1500)):
+    for v,x in(('99999',5000),('5',200),('1500',1500)):
         await h.fill('#budi',v);await h.press('#budi','Enter');await g.wait_for_timeout(500);ok(f'typing {v} gives {x}',num((await T(g,'#budo')).split('set')[0])==x)
     for p in P:await p.click('#clear')
     # paint until the money is gone
