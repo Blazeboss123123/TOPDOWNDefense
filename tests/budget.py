@@ -63,7 +63,7 @@ async def main():
     ok('host waits for the guest to look',await h.is_disabled('#again'),await T(h,'#again'))
     await h.screenshot(path=O/'stats-host.png');await g.screenshot(path=O/'stats-guest.png');await g.click('#again');await h.wait_for_selector('#again:not(:disabled)',timeout=5000)
     ok('guest waits for the host',await g.is_disabled('#again') and await T(h,'#again')=='Next battle',await T(g,'#again'))
-    ok('only the host can pick a new map',await h.is_enabled('#endm') and not await g.is_visible('#endm'));await h.screenshot(path=O/'both-seen.png');await h.click('#endm');await h.wait_for_selector('#v-rules:visible');await h.screenshot(path=O/'map.png');name=await T(h,'#r-maps .map >> nth=15');await h.click('#r-maps .map >> nth=15');await h.click('#r-ok');await g.wait_for_timeout(900)
+    ok('only the host can pick a new map',await h.is_enabled('#endm') and not await g.is_visible('#endm'));await h.screenshot(path=O/'both-seen.png');await h.click('#endm');await h.wait_for_selector('#v-rules:visible');await h.screenshot(path=O/'map.png');name=await T(h,'#r-maps .map >> nth=21');await h.click('#r-maps .map >> nth=21');await h.click('#r-ok');await g.wait_for_timeout(900)
     ok('new map reaches the guest',name in await T(g,'#tip'),await T(g,'#tip'));await g.screenshot(path=O/'newmap-guest.png')
     await g.wait_for_selector('#v-end',state='hidden',timeout=5000);ok('host moves both on',await g.is_visible('#bud') and await h.is_visible('#bud'))
     for p in P:
@@ -72,13 +72,13 @@ async def main():
     for p in P:await p.click('#v-his [data-close]')
     await h.fill('#budi','2000');await h.press('#budi','Enter');await g.wait_for_timeout(1000)
     ok('new cap next round reaches the guest','2,000' in await T(g,'#budo') and await g.is_visible('#bud'))
-    # a second battle on a map with swamp and mountains stays in step too
+    # a second battle on a sea map stays in step too
     await h.fill('#budi','700');await h.press('#budi','Enter');await g.wait_for_timeout(600)
     for p in P:await form(p)
     for p in P:await p.click('#go')
-    await h.wait_for_selector('#score:visible',timeout=10000);await h.wait_for_timeout(9000);await h.screenshot(path=O/'swamp-fight.png')
+    await h.wait_for_selector('#score:visible',timeout=10000);await h.wait_for_timeout(9000);await h.screenshot(path=O/'sea-fight.png')
     for p in P:await p.wait_for_selector('#v-end:visible',timeout=280000)
-    A,B=await nums(h,'#endst'),await nums(g,'#endst');ok('swamp and mountain battle ends the same on both sides',A==[[n,y,x] for n,x,y in B],A)
+    A,B=await nums(h,'#endst'),await nums(g,'#endst');ok('island and bridge battle ends the same on both sides',A==[[n,y,x] for n,x,y in B],A)
     ok('no page errors',not errs,errs[:2])
     await b.close()
 asyncio.run(main())

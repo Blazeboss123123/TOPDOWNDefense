@@ -12,15 +12,19 @@ const U=[
  {k:'circle',n:'Circle',role:'Cheap, fast basic infantry',hp:42,dmg:7,cd:.7,rng:1.2,sp:5,r:0.4,f:1,cost:1,kind:'melee'},
  {k:'square',n:'Square',role:'Durable defensive unit',hp:135,dmg:9,cd:.9,rng:1.4,sp:3.3,r:0.5,f:1,cost:3,kind:'melee'},
  {k:'triangle',n:'Triangle',role:'Archer. Long-range ranged support, shoots arrows',hp:30,dmg:10,cd:1.6,rng:23,sp:3.7,r:0.47,f:1,cost:3,kind:'shot',pv:27},
- {k:'diamond',n:'Diamond',role:'Fast charging unit. The first hit after a run-up lands four times harder',hp:115,dmg:17,cd:.75,rng:1.5,sp:6.8,r:0.84,f:2,cost:5,kind:'melee',charge:1},
+ {k:'diamond',n:'Diamond',role:'Fast charging unit. The first hit after a run-up lands four times harder, and shots barely hurt him while he charges',hp:115,dmg:17,cd:.75,rng:1.5,sp:6.8,r:0.84,f:2,cost:5,kind:'melee',charge:.45},
  {k:'heptagon',n:'Heptagon',role:'Heavy area support. Every slam hits everyone around it',hp:640,dmg:19,cd:1.3,rng:2.4,sp:2.9,r:1.22,f:3,cost:24,kind:'pulse',aoe:3.2},
  {k:'crescent',n:'Crescent',role:'Sweeps a wide melee arc',hp:90,dmg:12,cd:1,rng:1.9,sp:4,r:0.82,f:2,cost:5,kind:'arc',aoe:2.8},
  {k:'ring',n:'Ring',role:'Boosts nearby allies: 20% faster and stronger',hp:270,dmg:12,cd:1.1,rng:11,sp:4.4,r:0.8,f:2,cost:8,kind:'shot',pv:22,aura:7,gives:.2},
- {k:'needle',n:'Needle',role:'Long-range precision unit. One heavy shot at a time',hp:46,dmg:78,cd:1.75,rng:36,sp:3,r:0.86,f:2,cost:5,kind:'snipe'},
+ {k:'needle',n:'Needle',role:'Long-range precision unit. One heavy shot at a time',hp:46,dmg:66,cd:1.75,rng:30,sp:3,r:0.86,f:2,cost:5,kind:'snipe'},
  {k:'octagon',n:'Octagon',role:'Heavy defensive fortress. Very slow, very hard to kill',hp:1200,dmg:36,cd:1.1,rng:1.9,sp:1.8,r:1.2,f:3,cost:30,kind:'melee'},
- {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:150,dmg:72,cd:3.6,rng:46,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
+ {k:'nonagon',n:'Nonagon',role:'Long-range area attack. Helpless up close',hp:150,dmg:60,cd:3.6,rng:38,sp:2.4,r:1.2,f:3,cost:22,kind:'lob',aoe:3.4,pv:17,min:9},
  {k:'king',n:'King',role:'Double-click a circle to crown him. Nearby troops are 30% faster and stronger',hp:1500,dmg:40,cd:.8,rng:2,sp:3.8,r:1.02,f:3,cost:40,kind:'arc',aoe:3,aura:10,gives:.3},
 ];
+const COVER=.55;
+// spam guard: shooters past this share of an army's cost add no more firepower, they all just fire slower
+const SHOTCAP={share:.3},SHOOTERS=[TRIANGLE,NEEDLE,NONAGON];
+const fireRate=spent=>{let a=0,s=0;spent.forEach((c,t)=>{a+=c;if(SHOOTERS.includes(t))s+=c});return s>a*SHOTCAP.share?a*SHOTCAP.share/s:1};
 // one loop: each troop counters the next. Hits on the troop you counter do x times the damage, hits back are weakened.
 const COUNTERS={beats:[NONAGON,DIAMOND,CRESCENT,TRIANGLE,RING,CIRCLE,NEEDLE,SQUARE,HEPTAGON,OCTAGON],king:TRIANGLE,x:2};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -38,18 +42,18 @@ const MAPS=[
  {n:'Mountain pass',id:17,d(p){for(const q of[[3,50,6],[15,51,6.5],[52,49,6],[62,51,5.5]])p.peak(...q);p.blob(T.WOODS,33,36,6);p.blob(T.WOODS,80,30,5)}},
  {n:'Old forest',id:6,d(p){for(const q of[[18,48],[44,42],[66,52],[30,24],[80,38]])p.blob(T.WOODS,q[0],q[1],7)}},
  {n:'Twin peaks',id:10,d(p){p.blob(T.HILL,44,50,11);p.blob(T.WOODS,80,44,5);p.blob(T.WOODS,12,30,6);p.peak(44,50,6)}},
- {n:'One bridge',id:8,d(p){p.river(50,0,3.5,[80],10);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
+ {n:'One bridge',id:8,d(p){p.river(50,0,3.5,[80],15);p.blob(T.WOODS,40,30,6);p.blob(T.WOODS,120,28,6)}},
  {n:'Deep swamp',id:18,d(p){p.river(50,2,9,[46,114],6,T.SWAMP);p.blob(T.SWAMP,80,36,7);p.blob(T.WOODS,20,36,6);p.blob(T.WOODS,64,50,3.5)}},
  {n:'High ground',id:5,d(p){p.blob(T.HILL,40,36,9);p.river(50,1.5,2.4,[24,58,102,136],7);p.blob(T.WOODS,80,28,5)}},
  {n:'Crags',id:20,d(p){for(const q of[[16,43,4.5],[42,50,5],[66,38,4.5],[80,50,5],[100,33,4]])p.peak(...q);p.blob(T.WOODS,30,30,5)}},
  {n:'Big lake',id:9,d(p){p.blob(T.WATER,80,50,12);p.blob(T.HILL,28,46,7)}},
- {n:'Lone mountain',id:19,d(p){p.peak(80,50,12);p.peak(66,47,7.5);p.blob(T.WOODS,26,42,8);p.blob(T.WOODS,50,28,5)}},
+ {n:'Lone mountain',id:19,d(p){p.peak(80,50,9.5);p.peak(68,47,6);p.blob(T.WOODS,26,42,8);p.blob(T.WOODS,50,28,5)}},
  {n:'Three lanes',id:11,d(p){for(let y=34;y<=50;y+=6){p.blob(T.WATER,54,y,4.5);p.blob(T.WATER,106,y,4.5)}}},
- {n:'Swamp valley',id:21,d(p){p.blob(T.SWAMP,80,50,16);p.blob(T.SWAMP,60,50,10);for(const q of[[4,49,7],[17,48,7],[31,50,7],[43,51,5]])p.peak(...q);p.blob(T.WOODS,80,28,4)}},
+ {n:'Swamp valley',id:21,d(p){p.blob(T.SWAMP,80,50,12);p.blob(T.SWAMP,60,50,8);for(const q of[[4,49,7],[17,48,7],[31,50,7],[43,51,5]])p.peak(...q);p.blob(T.WOODS,80,28,4)}},
  {n:'Hill forest',id:13,d(p){p.blob(T.HILL,80,50,17);p.blob(T.WOODS,80,50,8);p.blob(T.WATER,16,42,6)}},
  {n:'Pine ridge',id:22,d(p){p.blob(T.WOODS,80,50,8);p.blob(T.WOODS,40,34,8);p.blob(T.WOODS,14,44,7);for(const q of[[32,44,5],[43,48,6],[54,52,5]])p.peak(...q)}},
  {n:'Causeway',id:15,d(p){for(let x=0;x<=60;x+=10)p.blob(T.WATER,x,50,7);p.blob(T.WOODS,80,34,4);p.peak(34,32,5)}},
- {n:'Flooded pass',id:23,d(p){p.river(50,2,3,[34,80,126],9);p.blob(T.SWAMP,34,50,8);p.blob(T.SWAMP,80,50,8);p.peak(58,42,5);p.peak(12,42,5);p.blob(T.WOODS,80,32,4)}},
+ {n:'Flooded pass',id:23,d(p){p.river(50,2,3,[34,80,126],12);p.blob(T.SWAMP,34,50,8);p.blob(T.SWAMP,80,50,8);p.peak(58,42,5);p.peak(12,42,5);p.blob(T.WOODS,80,32,4)}},
  // sea maps: only the bridges cross. Wide ones carry an army, narrow ones are for sneaking round
  {n:'Three bridges',id:24,d(p){p.sea(9);p.bridge(80,6,38,62);p.bridge(28,4.5,38,62);p.blob(T.WOODS,54,30,5);p.blob(T.WOODS,10,28,5)}},
  {n:'Island hop',id:25,d(p){p.sea(12);p.isle(80,50,10);p.isle(34,50,9);p.bridge(80,5,34,44);for(const y of[34,55])p.bridge(34,5,y,y+11);p.across(50,3,41,72);p.blob(T.WOODS,58,28,5)}},
@@ -123,6 +127,7 @@ class Sim{
     for(let i=0;i<n;i++){const u=units[i];this.t[i]=u.t;this.team[i]=u.team;this.x[i]=this.px[i]=u.x;this.y[i]=this.py[i]=u.y;
       this.a[i]=u.team?-Math.PI/2:Math.PI/2;this.hp[i]=this.mx[i]=U[u.t].hp*this.m[u.team][u.t].hp;this.cd[i]=this.R()*.8;this.cnt[u.team]++;this.spent[u.team][u.t]+=U[u.t].cost;
       if(u.o){const k=u.o;if(!by.has(k))by.set(k,[]);by.get(k).push(i)}}
+    this.rate=this.spent.map(q=>opt.freeFire?1:fireRate(q));
     for(const[o,ids]of by)this.order(ids,o);
     this.start=this.cnt.slice();
     this.head=[new Int32Array(GN+1),new Int32Array(GN+1)];this.list=[new Int32Array(n),new Int32Array(n)];
@@ -189,7 +194,7 @@ class Sim{
       const rngE=u.rng*(u.rng>5?M.rng*(ter==T.HILL?1.25:1):1);
       let j=tg[i];if(j>=0&&hp[j]<=0)j=-1;
       if((tk+i)%10==0||(j<0&&(tk+i)%3==0))j=this.seek(i,Math.max(rngE,9),u.min||0);
-      tg[i]=j;cd[i]-=dt*up*M.cd;
+      tg[i]=j;cd[i]-=dt*up*M.cd*(u.rng>20?this.rate[k]:1);
       let sp=u.sp*M.sp*TSPEED[ter]*up,mx=0,my=0,fx=0,fy=0,d=1e9,inReach=false;
       if(j>=0){const dx=x[j]-x[i],dy=y[j]-y[i];d=hy(dx,dy)||.01;fx=dx;fy=dy;
         const reach=u.rng>5?rngE:u.rng+U[t[j]].r*.8+u.r*.4;inReach=d<=reach;
@@ -245,13 +250,15 @@ class Sim{
       const ld=Math.min(tt,2.5)*27,tx=x[j]+(x[j]-this.px[j])*ld+(this.R()-.5)*s,ty=y[j]+(y[j]-this.py[j])*ld+(this.R()-.5)*s; // aim ahead of a moving target
      
       this.p.push({k:lob?1:0,x:x[i],y:y[i],vx:(tx-x[i])/tt,vy:(ty-y[i])/tt,l:tt,l0:tt,dm,team:k,by,aoe:u.aoe,arch:lob?9:d*.09});this.ev.push({e:lob?'thump':'shoot',x:x[i],y:y[i],t:by})}}
+  // trees and swamp hide troops from shots, and a charging Diamond is hard to hit
+  cover(j){const c=this.ter[Math.min(H-1,this.y[j]|0)*W+Math.min(W-1,this.x[j]|0)];return(c==T.WOODS||c==T.SWAMP?COVER:1)*(U[this.t[j]].charge&&this.run[j]>.3?U[this.t[j]].charge:1)}
   shots(dt){const P=this.p;let w=0;
     for(let q=0;q<P.length;q++){const s=P[q];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;
       if(this.sight&&s.k!=1&&this.sight.core[Math.max(0,Math.min(H-1,s.y|0))*W+Math.max(0,Math.min(W-1,s.x|0))]){this.ev.push({e:'chip',x:s.x,y:s.y});continue}
       if(s.l>0){P[w++]=s;continue}
-      if(s.k==1){this.near(1-s.team,s.x,s.y,s.aoe,(j,dx,dy)=>{const l=hy(dx,dy);this.hit(j,s.dm*(1-.5*l/s.aoe),s.by);if(U[this.t[j]].r<1)this.go(j,this.x[j]+dx/(l+.2)*.6,this.y[j]+dy/(l+.2)*.6)});this.ev.push({e:'boom',x:s.x,y:s.y,r:s.aoe,team:s.team})}
+      if(s.k==1){this.near(1-s.team,s.x,s.y,s.aoe,(j,dx,dy)=>{const l=hy(dx,dy);this.hit(j,s.dm*(1-.5*l/s.aoe)*this.cover(j),s.by);if(U[this.t[j]].r<1)this.go(j,this.x[j]+dx/(l+.2)*.6,this.y[j]+dy/(l+.2)*.6)});this.ev.push({e:'boom',x:s.x,y:s.y,r:s.aoe,team:s.team})}
       else{if(s.k==0&&s.by==TRIANGLE)this.ev.push({e:'land',x:s.x,y:s.y,a:Math.atan2(s.vy,s.vx),team:s.team});let b=-1,bd=99;this.near(1-s.team,s.x,s.y,1.6,(j,dx,dy)=>{const d=hy(dx,dy)-U[this.t[j]].r;if(d<.5&&d<bd){bd=d;b=j}});
-        if(b>=0){const c=this.ter[Math.min(H-1,this.y[b]|0)*W+Math.min(W-1,this.x[b]|0)]==T.WOODS?.6:1;this.hit(b,s.dm*c,s.by)}}}
+        if(b>=0)this.hit(b,s.dm*this.cover(b),s.by)}}
     P.length=w}
 }
-if(typeof module!='undefined')module.exports={shore,settle,Sim,U,COUNTERS,makeMap,MAPS,levelMap,makeEnemy,arrange,levelBudget,W,H,DEPLOY,T,FOREVER,DT};
+if(typeof module!='undefined')module.exports={fireRate,SHOTCAP,shore,settle,Sim,U,COUNTERS,makeMap,MAPS,levelMap,makeEnemy,arrange,levelBudget,W,H,DEPLOY,T,FOREVER,DT};

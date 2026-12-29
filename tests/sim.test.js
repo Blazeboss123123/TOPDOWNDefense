@@ -4,7 +4,7 @@ const army=(t,gold,team)=>{const c=Array(11).fill(0);c[t]=Math.max(1,Math.round(
 const fight=(u,ter=flat,opt)=>{const s=new Sim(u,ter,3,opt);while(s.over<0)s.step();for(let i=0;i<s.n;i++)assert(Number.isFinite(s.x[i]+s.y[i]+s.hp[i]));return s};
 let bad=0;const left=(s,k)=>(100*s.cnt[k]/s.start[k]).toFixed(0)+'%';
 // a counter must win at equal gold, from either side (shooters start behind the line, where you'd put them)
-for(const gold of[240,900])COUNTERS.beats.forEach((b,t)=>{for(const k of[0,1]){const s=fight([...army(k?b:t,gold,0),...army(k?t:b,gold,1)]),ok=s.over==k;if(!ok)bad++;console.log(ok?'ok  ':'FAIL',gold,U[t].n,'beats',U[b].n,left(s,k),s.time.toFixed(0)+'s')}});
+for(const gold of[240,900])COUNTERS.beats.forEach((b,t)=>{for(const k of[0,1]){const s=fight([...army(k?b:t,gold,0),...army(k?t:b,gold,1)],flat,{freeFire:1}),ok=s.over==k;if(!ok)bad++;console.log(ok?'ok  ':'FAIL',gold,U[t].n,'beats',U[b].n,left(s,k),s.time.toFixed(0)+'s')}});
 // king: same troops with him beat the same gold without him
 {const z=[0,0,0,0,0,0,0],c=[120,40,30,...z,1],d=[160,40,30,...z,0];const s=fight([...arrange(c),...arrange(d).map(u=>({...u,team:1,x:W-u.x,y:H-u.y}))]);console.log('king side wins',s.over,s.cnt);if(s.over)bad++}
 // orders
