@@ -80,7 +80,7 @@ function Gfx(cv){
   // swamp: mud with darker pools
   if(T.a>.02){float n=sin(w.x*.5+.8*sin(w.y*.3))+sin(w.y*.8+.8*sin(w.x*.23+2.));c=mix(c,vec3(.79,.795,.67),st(T.a,.5));c=mix(c,vec3(.735,.75,.62),st(T.a,.93));c=mix(c,vec3(.6,.69,.63),st(n,1.05)*step(.96,T.a));}
   // watercolour: pigment tints the paper, pools darker along the outer edge of a stain, and settles into the grain
-  vec4 b=texture(blots,w/sz);if(b.a>.004){vec3 k=b.rgb/b.a;float e=smoothstep(.05,.17,b.a)*smoothstep(.42,.19,b.a),g=.5+.25*(sin(w.x*3.1+2.*sin(w.y*1.7))+sin(w.y*3.7+2.*sin(w.x*2.3))),a=smoothstep(0.,.75,b.a)*.5+e*.16;
+  vec4 b=texture(blots,w/sz);if(b.a>.004){vec3 q=b.rgb/b.a,k=mix(ca,cb,smoothstep(.36,.64,q.g/max(q.r+q.g,.001)));k=mix(k*.86,mix(k,vec3(1.),.24),clamp(q.b,0.,1.));float e=smoothstep(.05,.17,b.a)*smoothstep(.42,.19,b.a),g=.5+.25*(sin(w.x*3.1+2.*sin(w.y*1.7))+sin(w.y*3.7+2.*sin(w.x*2.3))),a=smoothstep(0.,.75,b.a)*.62+e*.16;
    c=mix(c,mix(k,c*k,.35),a*(.88+.12*g));}
   if(plan>.0){float y=me>.5?sz.y-w.y:w.y,L=${DEPLOY}.;c=mix(c,me>.5?cb:ca,step(y,L)*.07*plan);c=mix(c,me>.5?cb:ca,(1.-smoothstep(.06,.14,abs(y-L)))*step(.45,fract(w.x*.5))*plan*.7);}
   o=vec4(c,1.);}`);

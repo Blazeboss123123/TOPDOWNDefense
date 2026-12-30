@@ -320,9 +320,9 @@ function flags(gs){const hide=mode=='over'||mode=='demo'||$$('.page').some(p=>!p
     const left=v=>v>1e5?'':Math.ceil(v)+'s',h=q.o?q.o.h:q.st==HOLD?q.G.until-sim.time:0,lk=q.st==LURK,m=lk?null:q.o?q.o.m:q.G.m,w=lk?q.G.lurk-sim.time:m?(q.o||q.G).w||0:0,txt=(i<9?`<kbd>${i+1}</kbd>`:'')+(h>0?HOLDI+left(h):'')+(m?GOI:'')+(w>0?HOLDI+left(w):'');if(b._t!=txt){b._t=txt;b.innerHTML=txt;b.setAttribute('aria-label','Group '+(i+1))}
     b.classList.toggle('on',sel.has(q.ids[0]));const s=g.screen(q.x,q.y);b.style.transform=`translate(-50%,-50%) translate(${s[0]|0}px,${s[1]|0}px)`})}
 const dots=(c,m,col,al=1)=>{const G={cx:c[0],cy:c[1],m},L=Math.hypot(m[0]-c[0],m[1]-c[1])+Math.hypot(m[2]-m[0],m[3]-m[1]),px=1/g.cam.z,n=clamp(Math.round(L*g.cam.z/11),2,160);for(let i=1;i<n;i++){const b=bez(G,i/n);g.fx(6,b[0],b[1],.12,0,2.3*px,2.3*px,al,...col)}g.fx(1,m[2],m[3],.12,0,11*px,11*px,al,...col);g.fx(6,m[2],m[3],.12,0,3.5*px,3.5*px,al,...col)};
-// Wet paint: each fallen troop leaves drops that spread for a few seconds, laying thin washes that mix where they meet. Looks only, never touches the battle.
-const TINT=[[0,0,0,0],[.25,.35,.95,.5],[.95,.8,.2,.4],[.9,.2,.55,.42],[.5,.25,.85,.38]],WASH=16,SOAK=5;
-function drip(x,y,r,team){const big=clamp(Math.sqrt(260/Math.max(1,sim.n)),1,2.2),R=Math.random;for(let i=0;i<3;i++){const w=R()*6.28,d=i?r*big*(2.2+R()*4):0,q=TINT[R()*TINT.length|0],c=g.col[team].map((v,j)=>v+(q[j]-v)*q[3]);
+// Wet paint: each fallen troop leaves drops that spread for a few seconds, laying thin washes in their team's colour. Stored as team shares (plus a light/dark value), so the ground always paints them in the current colour theme. Looks only, never touches the battle.
+const WASH=16,SOAK=5;
+function drip(x,y,r,team){const big=clamp(Math.sqrt(260/Math.max(1,sim.n)),1,2.2),R=Math.random;for(let i=0;i<3;i++){const w=R()*6.28,d=i?r*big*(2.2+R()*4):0,c=[team?0:1,team?1:0,R()];
   blots.push({x:x+Math.cos(w)*d,y:y+Math.sin(w)*d,r:r*big*(i?1.2+R()*1.6:4.2+R()*2.4),c,a:w,e:R()*6.28,t:0,n:0,al:.075})}}
 function soak(dt){if(!blots.length)return;const wet=[];let k=0;for(const b of blots){b.t+=dt;const n=Math.min(WASH,1+b.t/SOAK*WASH|0);for(;b.n<n;b.n++)wet.push({...b,s:b.r*(.3+.7*Math.sqrt((b.n+1)/WASH))});if(b.n<WASH)blots[k++]=b}blots.length=k;g.bake(wet)}
 function frame(){requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(.05,(t-pt)/1000);pt=t;draw(dt)}
