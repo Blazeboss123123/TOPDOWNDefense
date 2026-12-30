@@ -786,7 +786,10 @@ function Gfx(cv){
   const fib=buf(fxd.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(i+1,1)}
   const tex=(w,h,d,fl)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
   const BW=2048,BH=1280,terT=tex(W,H,null),blT=tex(BW,BH,null),fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,blT,0);
-  const G={cam:{x:W/2,y:H/2,z:8,tilt:0},gl,flip:1,me:0,col:[[.07,.62,.6],[.96,.45,.2]]};
+  // paint is laid in very thin layers every frame, which 8-bit colour rounds away, so use half floats where the device can draw to them
+  let fine=false;if(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')){gl.bindTexture(gl.TEXTURE_2D,blT);const as=(f,t)=>{gl.texImage2D(gl.TEXTURE_2D,0,f,BW,BH,0,gl.RGBA,t,null);return gl.checkFramebufferStatus(gl.FRAMEBUFFER)==gl.FRAMEBUFFER_COMPLETE};fine=as(gl.RGBA16F,gl.HALF_FLOAT);if(!fine)as(gl.RGBA8,gl.UNSIGNED_BYTE)}
+  
+  const G={fine,cam:{x:W/2,y:H/2,z:8,tilt:0},gl,flip:1,me:0,col:[[.07,.62,.6],[.96,.45,.2]]};
   G.clearBlots=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};G.clearBlots();
   G.terrain=g=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const X=Math.max(0,Math.min(W-1,x+i)),Y=Math.max(0,Math.min(H-1,y+j)),t=g[Y*W+X]==6?2:g[Y*W+X];if(t&&t<5)d[(y*W+x)*4+t-1]+=10}}
     gl.bindTexture(gl.TEXTURE_2D,terT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,d);
@@ -1203,11 +1206,13 @@ function flags(gs){const hide=mode=='over'||mode=='demo'||$$('.page').some(p=>!p
     const left=v=>v>1e5?'':Math.ceil(v)+'s',h=q.o?q.o.h:q.st==HOLD?q.G.until-sim.time:0,lk=q.st==LURK,m=lk?null:q.o?q.o.m:q.G.m,w=lk?q.G.lurk-sim.time:m?(q.o||q.G).w||0:0,txt=(i<9?`<kbd>${i+1}</kbd>`:'')+(h>0?HOLDI+left(h):'')+(m?GOI:'')+(w>0?HOLDI+left(w):'');if(b._t!=txt){b._t=txt;b.innerHTML=txt;b.setAttribute('aria-label','Group '+(i+1))}
     b.classList.toggle('on',sel.has(q.ids[0]));const s=g.screen(q.x,q.y);b.style.transform=`translate(-50%,-50%) translate(${s[0]|0}px,${s[1]|0}px)`})}
 const dots=(c,m,col,al=1)=>{const G={cx:c[0],cy:c[1],m},L=Math.hypot(m[0]-c[0],m[1]-c[1])+Math.hypot(m[2]-m[0],m[3]-m[1]),px=1/g.cam.z,n=clamp(Math.round(L*g.cam.z/11),2,160);for(let i=1;i<n;i++){const b=bez(G,i/n);g.fx(6,b[0],b[1],.12,0,2.3*px,2.3*px,al,...col)}g.fx(1,m[2],m[3],.12,0,11*px,11*px,al,...col);g.fx(6,m[2],m[3],.12,0,3.5*px,3.5*px,al,...col)};
-// Wet paint: each fallen troop leaves drops that spread for a few seconds, laying thin washes in their team's colour. Stored as team shares (plus a light/dark value), so the ground always paints them in the current colour theme. Looks only, never touches the battle.
-const WASH=16,SOAK=5;
-function drip(x,y,r,team){const big=clamp(Math.sqrt(260/Math.max(1,sim.n)),1,2.2),R=Math.random;for(let i=0;i<3;i++){const w=R()*6.28,d=i?r*big*(2.2+R()*4):0,c=[team?0:1,team?1:0,R()];
-  blots.push({x:x+Math.cos(w)*d,y:y+Math.sin(w)*d,r:r*big*(i?1.2+R()*1.6:4.2+R()*2.4),c,a:w,e:R()*6.28,t:0,n:0,al:.075})}}
-function soak(dt){if(!blots.length)return;const wet=[];let k=0;for(const b of blots){b.t+=dt;const n=Math.min(WASH,1+b.t/SOAK*WASH|0);for(;b.n<n;b.n++)wet.push({...b,s:b.r*(.3+.7*Math.sqrt((b.n+1)/WASH))});if(b.n<WASH)blots[k++]=b}blots.length=k;g.bake(wet)}
+// Wet paint: a fallen troop leaves one blot, centred exactly where it died, that spreads a little every frame. Stored as team shares (plus a light/dark value), so the ground always paints it in the current colour theme. Looks only, never touches the battle.
+const SOAK=5,FLOW=.25,WET=500;let wetN=0;
+function drip(x,y,r,team){const R=Math.random;blots.push({x,y,r:r*clamp(Math.sqrt(260/Math.max(1,sim.n)),1,2.2)*(4.6+R()*2.4),c:[team?0:1,team?1:0,R()],a:R()*6.28,e:R()*6.28,t:0,n:0,i:wetN++})}
+// thickness laid depends on time passed, not frame count; past WET blots they take turns, and 8-bit devices use fewer, thicker layers
+let turn=0;function soak(dt){if(!blots.length||!dt)return;turn++;const wet=[],k=Math.ceil(blots.length/WET),gap=g.fine?0:.12;let m=0;
+  for(const b of blots){b.t=Math.min(SOAK,b.t+dt);const end=b.t>=SOAK,q=b.t/SOAK;if(end||((b.i+turn)%k==0&&b.t-b.n>=gap)){wet.push({...b,s:b.r*(.14+.86*(1-(1-q)*(1-q))),al:1-Math.exp(-FLOW*(b.t-b.n)*(g.fine?Math.min(1,(1-q)*5):1))});b.n=b.t}if(!end)blots[m++]=b}
+  blots.length=m;g.bake(wet)}
 function frame(){requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(.05,(t-pt)/1000);pt=t;draw(dt)}
 function draw(dt){const n=now(),c=g.cam,INK=[.14,.16,.2];g.size();const tg=mode=='demo'?.5:view[mode=='plan'?'plan':'fight']==3?.62:0;c.tilt+=(tg-c.tilt)*Math.min(1,dt*5);if(Math.abs(tg-c.tilt)<.002)c.tilt=tg;
   if(zg){const z=c.z+(zg-c.z)*Math.min(1,dt*16);zoomAt(Math.abs(zg-z)<.01?zg:z,za);if(c.z==zg)zg=0}

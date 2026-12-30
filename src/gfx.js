@@ -118,7 +118,10 @@ function Gfx(cv){
   const fib=buf(fxd.byteLength,gl.DYNAMIC_DRAW);for(let i=0;i<3;i++){gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(i+1,1)}
   const tex=(w,h,d,fl)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
   const BW=2048,BH=1280,terT=tex(W,H,null),blT=tex(BW,BH,null),fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,blT,0);
-  const G={cam:{x:W/2,y:H/2,z:8,tilt:0},gl,flip:1,me:0,col:[[.07,.62,.6],[.96,.45,.2]]};
+  // paint is laid in very thin layers every frame, which 8-bit colour rounds away, so use half floats where the device can draw to them
+  let fine=false;if(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')){gl.bindTexture(gl.TEXTURE_2D,blT);const as=(f,t)=>{gl.texImage2D(gl.TEXTURE_2D,0,f,BW,BH,0,gl.RGBA,t,null);return gl.checkFramebufferStatus(gl.FRAMEBUFFER)==gl.FRAMEBUFFER_COMPLETE};fine=as(gl.RGBA16F,gl.HALF_FLOAT);if(!fine)as(gl.RGBA8,gl.UNSIGNED_BYTE)}
+  
+  const G={fine,cam:{x:W/2,y:H/2,z:8,tilt:0},gl,flip:1,me:0,col:[[.07,.62,.6],[.96,.45,.2]]};
   G.clearBlots=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};G.clearBlots();
   G.terrain=g=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const X=Math.max(0,Math.min(W-1,x+i)),Y=Math.max(0,Math.min(H-1,y+j)),t=g[Y*W+X]==6?2:g[Y*W+X];if(t&&t<5)d[(y*W+x)*4+t-1]+=10}}
     gl.bindTexture(gl.TEXTURE_2D,terT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,d);
