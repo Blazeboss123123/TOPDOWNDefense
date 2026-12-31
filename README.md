@@ -48,3 +48,5 @@ bar. If clipboard access is blocked, the host gets a selectable link field.
 Rules for both are in `src/modes.js`, tests in `tests/modes.test.js` (`play 6` lets a bot play six Endless runs).
 Endless: 3 lives, its own gold and tree per run, random maps; difficulty is `E_CAP`, `E_RATIO` and `waveMods`.
 Draft (friend matches): each player picks 5 shapes, then 1 of 3 cards before every round. Cards are the `CARDS` list.
+
+Four-player matches (1v1v1v1, chosen when creating a room): rooms on `server.js` hold 4, maps are `MAPS4` in `src/sim.js` (ids from 100), test with `node tests/four.test.js`. They need the online version, not a file opened from disk.
