@@ -8,7 +8,7 @@ const bar=html.slice(html.indexOf('<div id="bar">'),html.indexOf('<div id="bar2"
 assert(top.includes('id="lvb"')&&top.includes('id="menu"'));
 assert(!bar.includes('id="lvb"')&&!bar.includes('id="form"'));
 assert(ui.includes("if(!campaign()||mode=='fight')return"),'campaign guards exist');
-assert(ui.includes("$('#lvb').hidden=$('#upgrades').hidden=!C"),'campaign tabs hidden outside campaign');
+assert(ui.includes("$('#lvb').hidden=!campaign();$('#upgrades').hidden=!C"),'campaign tabs hidden outside campaign');
 assert(html.includes('id="n-invite"')&&html.includes('id="n-copy"')&&html.includes('id="invite-url"'));
 assert(ui.includes("url.searchParams.delete('join')")&&ui.includes("$('#join').value=code;join()"),'invite consumed through typed path');
 assert(ui.includes("navigator.clipboard.writeText(link)")&&ui.includes("$('#invite-fallback').hidden=false"));

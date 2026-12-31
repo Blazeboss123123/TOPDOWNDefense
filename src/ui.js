@@ -6,8 +6,11 @@ const WAITS=[0,3,5,8,10,15,20,25,30,40,50,60,90,FOREVER],waitTxt=h=>h>=FOREVER?'
 // ---- saved state ----
 const fresh=()=>({...JSON.parse(JSON.stringify(START)),pal:0,mute:false,big:false,army:null,seen:0});
 let S=fresh();try{const s=JSON.parse(localStorage.blotfield2);S={...S,...migrateCampaign(s)}}catch(e){}
+S.run=fixRun(S.run);S.best=Math.max(0,Math.floor(+S.best||0));
+// Endless runs keep their own troops, gold, tree and army; everything solo reads them through pl()
+let endless=false;const pl=()=>endless&&S.run?S.run:S;
 let me=0,units=[],ter,blk=new Uint8Array(W*H),mode='plan',tool='paint',ut=0,size=4,sim=null,speed=1,paused=false,undo=[],sel=new Set(),drag=null,mouse=null,clip=null,pasting=false,arm=false,view={plan:3,fight:2},fxl=[],blots=[],acc=0,solo=null,result=null;
-const save=()=>{if(!net.on)S.army=packArmy(units.filter(u=>u.team==me));try{localStorage.blotfield2=JSON.stringify(S)}catch(e){}};
+const save=()=>{if(!net.on)pl().army=packArmy(units.filter(u=>u.team==me));try{localStorage.blotfield2=JSON.stringify(S)}catch(e){}};
 // ---- sound ----
 let Au=null,heat=0,rate=0;const noop=()=>{},play=(k,o)=>{if(Au&&!S.mute)Au.play(k,o)};
 (function build(){if(SOUND.step())setTimeout(build,15)})(); // make the sounds bit by bit while the menu is up
@@ -26,10 +29,11 @@ const at=(t,x,y)=>{const s=foot(t);return[Math.round(x-s/2)+s/2,Math.round(y-s/2
 const mine=u=>u.team==me,placed=t=>{let n=0;for(const u of units)if(mine(u)&&(u.t==t||(t==0&&u.t==KING)))n++;return n};
 const spent=()=>{let n=0;for(const u of units)if(mine(u))n+=U[u.t].cost;return n};
 // both modes share one rule: an army may not cost more than the budget. In the campaign you also need to own the troops
-const cap=()=>net.on?net.budget:campaignBudget(S.level),room=()=>cap()-spent();
-const spare=t=>net.on?Infinity:S.own[t]-placed(t);
+const cap=()=>net.on?bud(me):endless?waveCap(S.run.wave):campaignBudget(S.level),room=()=>cap()-spent();
+const bud=p=>net.dr?draftBudget(net.dr,net.budget,p):net.budget;
+const spare=t=>t==KING?1-placed(KING):net.on?(net.dr&&!net.dr.picks[me].includes(t)?0:Infinity):pl().own[t]-placed(t);
 const left=t=>Math.min(spare(t),Math.floor(room()/U[t].cost));
-const brief=()=>{const o=-room();return o>0?`Level ${S.level} has a budget of ${fmt(cap())}. You are ${fmt(o)} over, so remove some troops.`:CAMPAIGN[S.level-1].hint};
+const brief=()=>{const o=-room();return o>0?`${endless?'Wave '+S.run.wave:'Level '+S.level} has a budget of ${fmt(cap())}. You are ${fmt(o)} over, so remove some troops.`:endless?`Wave ${S.run.wave}: ${waveText(S.run)}. Budget ${fmt(cap())}. ${terNote()}`:CAMPAIGN[S.level-1].hint};
 const okAt=(t,x,y,skip)=>{const s=foot(t)/2;if(x<s+1||x>W-s-1)return false;if(me?(y-s<H-DEPLOY||y>H-s-1):(y+s>DEPLOY||y<s+1))return false;return cells(t,x,y).every(c=>{if(blk[c])return false;const o=occ.get(c);return!o||(skip&&skip.has(o))})};
 function put(t,x,y,o=null){if(units.length>=MAXU-1)return;[x,y]=at(t,x,y);if(!okAt(t,x,y))return;const u={t,x,y,team:me,b:now(),o};units.push(u);for(const c of cells(t,x,y))occ.set(c,u);return u}
 const push=()=>{undo.push(units.filter(mine).map(u=>({...u})));if(undo.length>40)undo.shift()};
@@ -37,7 +41,8 @@ const setMine=l=>{units=[...units.filter(u=>!mine(u)),...l];sel.clear();reocc();
 const back=()=>{const s=undo.pop();if(s&&mode=='plan')setMine(s)};
 let noted=-1;
 function loadLevel(n){S.level=clamp(n,1,S.open);const mp=S.map??campaignMap(S.level);ter=makeMap(S.map??campaignMap(S.level),S.level);g.terrain(ter);blk=shore(ter);const b=now();units=[...settle(units.filter(mine),blk,me),...campaignEnemy(S.level,blk).map(u=>({...u,b:b+Math.random()*.25}))];sel.clear();undo=[];reocc();sync();save();if(noted!=mp&&terNote())tip(terNote(),4500);noted=mp}
-function crown(u){if(!net.on&&S.open<5)return tip('The King joins after level 4. Recruit troops first.',4000);push();const old=units.find(v=>mine(v)&&v.t==KING);if(u.t==KING){u.t=0;reocc();sync();save();return}
+function loadWave(){const w=waveOf(S.run);ter=makeMap(w.map,S.run.wave);g.terrain(ter);blk=shore(ter);const b=now();units=[...settle(units.filter(mine),blk,me),...waveEnemy(S.run,blk).map(u=>({...u,b:b+Math.random()*.25}))];sel.clear();undo=[];reocc();sync();save();fit()}
+function crown(u){if(endless&&S.run.wave<KING_WAVE)return tip(`The King joins at wave ${KING_WAVE}`,4000);if(!net.on&&!endless&&S.open<5)return tip('The King joins after level 4. Recruit troops first.',4000);push();const old=units.find(v=>mine(v)&&v.t==KING);if(u.t==KING){u.t=0;reocc();sync();save();return}
   if(cap()<U[KING].cost){undo.pop();return tip('The King costs '+U[KING].cost)}
   if(old)old.t=0;const [x,y]=[clamp(u.x,2.5,W-2.5),me?clamp(u.y,H-DEPLOY+1.5,H-2.5):clamp(u.y,2.5,DEPLOY-1.5)],near=new Set(cells(KING,x,y));units=units.filter(v=>v==u||!mine(v)||!cells(v.t,v.x,v.y).some(c=>near.has(c)));u.t=KING;u.x=x;u.y=y;u.b=now();
   // a full budget still gets its King: the furthest circles make way, then other cheap troops
@@ -99,7 +104,7 @@ const up=e=>{const s=ptr.get(e.pointerId)||pos(e);if(wait&&ptr.size==1)wait.go(f
   if(pan){const p=pan;pan=null;if(p.right&&Math.hypot(s[0]-p.from[0],s[1]-p.from[1])<5&&sel.size&&mode!='over'&&!(net.on&&net.mine&&mode=='plan'))sendTo(...g.world(...s));return}
   if(!drag)return;const{k,a,b}=drag,d=drag;drag=null;const click=Math.hypot(s[0]-(d.s||s)[0],s[1]-(d.s||s)[1])<6,t=performance.now();
   if((k=='box'||k=='paint'||k=='move'||k=='fill')&&click&&tool!='erase'){const u=pick(a),dbl=lastTap&&t-lastTap.t<380&&Math.hypot(s[0]-lastTap.s[0],s[1]-lastTap.s[1])<14;lastTap=dbl?null:{t,s};
-    if(dbl&&u!=null){if(!fighting()&&(u.t==0||u.t==KING)){crown(u);return}const ty=fighting()?sim.t[u]:u.t;if(!fighting())tool='select';sel.clear();if(fighting()){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me&&sim.t[i]==ty)sel.add(i)}else for(const v of units)if(mine(v)&&v.t==ty)sel.add(v);sync();return}}
+    if(dbl&&u!=null){if(!fighting()&&(u.t==0||u.t==KING)&&!net.dr){crown(u);return}const ty=fighting()?sim.t[u]:u.t;if(!fighting())tool='select';sel.clear();if(fighting()){for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me&&sim.t[i]==ty)sel.add(i)}else for(const v of units)if(mine(v)&&v.t==ty)sel.add(v);sync();return}}
   if(k=='send'){const bent=Math.hypot(b[0]-a[0],b[1]-a[1])>2;arm=false;const c=mid();sendTo(clamp(a[0],1,W-1),clamp(a[1],1,H-1),bent?[clamp(2*b[0]-(c[0]+a[0])/2,1,W-1),clamp(2*b[1]-(c[1]+a[1])/2,1,H-1)]:null);sync();return}
   if(k=='fill')for(const[x,y]of lineup(...a,...b))put(ut,x,y);
   if(k=='box'){if(!d.add)sel.clear();const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
@@ -135,7 +140,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==' ')space=fal
 // shrink the menu a little on narrower screens rather than wrap it
 const scale=()=>{const w=innerWidth;document.documentElement.style.setProperty('--z',w<880?1:Math.min(S.big?1.22:1,(w-24)/1190))};
 const css=k=>PALS[S.pal][1][k],mk=(k,col)=>{const c=document.createElement('canvas');icon(c,k,col);return c};
-for(let t=0;t<10;t++){const b=document.createElement('button');b.className='key troop';b.dataset.t=t;b.setAttribute('aria-label',U[t].n);b.append(mk(U[t].k,'#fff'),document.createElement('span'));b.onclick=()=>{ut=t;if(tool!='fill')tool='paint';pasting=arm=false;sel.clear();sync()};$('#troops').append(b)}
+for(let t=0;t<NT;t++){const b=document.createElement('button');b.className='key troop';b.dataset.t=t;b.setAttribute('aria-label',U[t].n);b.append(mk(U[t].k,'#fff'),document.createElement('span'));b.onclick=()=>{ut=t;if(tool!='fill')tool='paint';pasting=arm=false;sel.clear();sync()};$('#troops').append(b)}
 $$('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));$('#size').oninput=e=>{size=+e.target.value};
 $('#more').onclick=()=>{$('#dock').classList.toggle('more');sync()};$$('.ex').forEach(b=>b.addEventListener('click',()=>{$('#dock').classList.remove('more');sync()}));
 $('#slow').onclick=()=>tip(`Triangles, Needles and Nonagons cost over ${SHOTCAP.share*100}% of your army, so they fire slower. Add other shapes`,4500);
@@ -148,17 +153,17 @@ const armSend=()=>{if(!sel.size)return tip('Select some troops first');arm=!arm;
 $('#fall').onclick=()=>{sel.clear();for(let i=0;i<sim.n;i++)if(sim.hp[i]>0&&sim.team[i]==me)sel.add(i);sync()};$('#fhold').onclick=()=>give(()=>({h:FOREVER,m:null}));$('#fgo').onclick=()=>give(()=>null);
 $('#pause').onclick=()=>{paused=!paused;if(Au)Au.pause(paused);sync()};$$('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;paused=false;if(Au)Au.pause(false);sync()});
 const setView=v=>{view[mode=='plan'?'plan':'fight']=v;sync()};$$('[data-v]').forEach(b=>b.onclick=()=>setView(+b.dataset.v));
-$('#leave').onclick=()=>{if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}else toPlan()};
-const campaign=()=>!net.on&&mode!='demo';
-function sync(){const plan=mode=='plan',N=net.on,C=campaign();document.body.dataset.campaign=String(C);$('#lvb').hidden=$('#upgrades').hidden=!C;$('#lvb').disabled=mode=='fight';$('#matchrules').hidden=!N||!plan;document.body.dataset.mode=mode;flagBox.classList.toggle('thru',plan&&tool!='select');$('#more').setAttribute('aria-expanded',$('#dock').classList.contains('more'));$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=true;
+$('#leave').onclick=()=>{if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}else if(endless){if(mode=='fight'&&confirm('Leaving this battle costs a life. Leave?')){sim.over=1;finish()}}else toPlan()};
+const alone=()=>!net.on&&mode!='demo',campaign=()=>alone()&&!endless;
+function sync(){const plan=mode=='plan',N=net.on,C=alone(),D=N&&net.dr;document.body.dataset.campaign=String(C);document.body.dataset.draft=String(!!D);$('#lvb').hidden=!campaign();$('#upgrades').hidden=!C;$('#squads').hidden=!D||!plan;$('#lvb').disabled=mode=='fight';$('#matchrules').hidden=!N||!plan||!!D&&!!me;document.body.dataset.mode=mode;flagBox.classList.toggle('thru',plan&&tool!='select');$('#more').setAttribute('aria-expanded',$('#dock').classList.contains('more'));$('#bar').hidden=!plan;$('#bar2').hidden=plan;$('#orders').hidden=!plan||!sel.size;$('#brush').hidden=!plan||tool=='select'||tool=='fill';$('#army').hidden=!plan||N;$('#bud').hidden=!plan||!N;$('#score').hidden=plan;$('#spd').hidden=N;$('#fbar').querySelector('.v').hidden=N;$('#friend').hidden=true;
   const on=(q,f)=>$$(q).forEach(b=>{const v=!!f(b);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});
   on('[data-tool]',b=>b.dataset.tool==tool&&!pasting);on('.troop',b=>+b.dataset.t==ut&&(tool=='paint'||tool=='fill'));on('[data-v]',b=>+b.dataset.v==view[plan?'plan':'fight']);on('[data-sp]',b=>+b.dataset.sp==speed&&!paused);on('#paste',()=>pasting);on('#send,#fsend',()=>arm);
   $('#paste span').textContent=sel.size||!clip?'Copy':'Paste selection';$('#pause').textContent=paused?'Resume':'Pause';$('#undo').disabled=!undo.length;$('#upgrades').disabled=!C||!plan;
-  $('#lvl').textContent=N?`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:'Level '+S.level;$('#lvl').disabled=!N;$('#lvl').title=N?'See past battles':'';
-  if(plan&&N){const c=net.budget-spent();$('#bud').classList.toggle('bad',c<0);$('#budl').textContent=c<0?fmt(-c)+' over budget':fmt(c)+' left';$('#budo').textContent=`of ${fmt(net.budget)}${c<0?', remove some troops':net.me?', set by your friend':''}`;$('#budh').hidden=!!net.me;if(document.activeElement!=$('#budi'))$('#budi').value=net.budget;$('#budm').disabled=net.budget<=200;$('#budp').disabled=net.budget>=5000}
+  $('#lvl').textContent=N?D?`Draft  ${net.score[me]} : ${net.score[1-me]}${PHONE.matches?'':'  first to '+D.need}`:`Match ${net.code}  ${net.score[me]} : ${net.score[1-me]}`:endless?`Wave ${S.run.wave} · ${S.run.lives} ${S.run.lives==1?'life':'lives'} left`:'Level '+S.level;$('#lvl').disabled=!N;$('#lvl').title=N?'See past battles':'';
+  if(plan&&N){const c=room();$('#bud').classList.toggle('bad',c<0);$('#budl').textContent=c<0?fmt(-c)+' over budget':fmt(c)+' left';$('#budo').textContent=`of ${fmt(cap())}${c<0?', remove some troops':D?(PHONE.matches?'':', grows every round'):net.me?', set by your friend':''}`;$('#budh').hidden=!!net.me||!!D;if(document.activeElement!=$('#budi'))$('#budi').value=net.budget;$('#budm').disabled=net.budget<=200;$('#budp').disabled=net.budget>=5000}
   const over=room()<0;$('#cbud').hidden=!plan||!C;if(plan&&C){const c=room();$('#cbud').classList.toggle('bad',over);$('#cbudl').textContent=over?fmt(-c)+' over':fmt(c)+' left';$('#cbudo').textContent='Budget '+fmt(cap())}
   const by=Array(NT).fill(0);if(plan)for(const u of units)if(mine(u))by[u.t]+=U[u.t].cost;const fr=fireRate(by);$('#slow').hidden=!plan||fr>.98;$('#slow').textContent=`Too many shooters: ${Math.round(100-fr*100)}% slower`;
-  if(plan){const n=Array.from({length:10},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.lastChild.textContent=fmt(Math.max(0,N?n[t]:spare(t)));b.classList.toggle('out',n[t]<=0)});
+  if(plan){const n=Array.from({length:NT},(_,t)=>left(t));$$('.troop').forEach((b,t)=>{b.hidden=D?t!=KING&&!D.picks[me].includes(t):t==KING;b.lastChild.textContent=fmt(Math.max(0,N?n[t]:spare(t)));b.classList.toggle('out',n[t]<=0)});
     const a=spent(),en=units.reduce((s,u)=>s+(mine(u)?0:U[u.t].cost),0),of=cap();$('#army i b').style.width=Math.min(100,100*a/Math.max(1,of))+'%';$('#army span').innerHTML=N?`Army ${fmt(a)} of ${fmt(of)}`:`Army ${fmt(a)}<span class="x"> · Enemy ${fmt(en)}</span>`;
     const go=$('#go');go.classList.toggle('wait',N&&!!net.mine);go.classList.toggle('over',C&&over);go.style.fontSize=N&&(net.theirs||net.mine)?'15px':'';go.textContent=N?(net.mine?'Waiting for friend':net.theirs?'Ready? Friend is waiting':'Ready'):'Fight';
     if(sel.size){const h=new Set(list().map(u=>u.o?u.o.h:0)),v=h.size==1?[...h][0]:null;$('#seln').textContent=fmt(sel.size)+' selected';$('#waitv').textContent=v==null?'mixed':waitTxt(v);if(v!=null)$('#wait').value=Math.max(0,WAITS.indexOf(v));$('#noord').disabled=!list().some(u=>u.o);
@@ -168,21 +173,21 @@ function sync(){const plan=mode=='plan',N=net.on,C=campaign();document.body.data
 function tally(){if(!sim)return;const b=$$('#score b');b[0].textContent=fmt(sim.cnt[me]);b[1].textContent=fmt(sim.cnt[1-me])}
 // ---- pages ----
 // Leaving Upgrades by any route refreshes the troop counts, so new recruits can be placed straight away.
-const closeAll=()=>{let any=0;const shop=!$('#p-upg').hidden;$$('.page,.veil').forEach(p=>{if(!p.hidden&&p.id!='v-end'&&p.id!='nogl'&&p.id!='v-net'){p.hidden=true;any=1}});if(shop&&campaign())sync();return any},show=id=>{closeAll();$(id).hidden=false;const f=$(id+' button:not(:disabled)');if(f)f.focus({preventScroll:true})};
+const closeAll=()=>{let any=0;const shop=!$('#p-upg').hidden;$$('.page,.veil').forEach(p=>{if(!p.hidden&&p.id!='v-end'&&p.id!='nogl'&&p.id!='v-net'&&(p.id!='v-draft'||drView)){p.hidden=true;any=1}});if(shop&&alone())sync();return any},show=id=>{closeAll();$(id).hidden=false;const f=$(id+' button:not(:disabled)');if(f)f.focus({preventScroll:true})};
 $$('[data-close]').forEach(b=>b.onclick=()=>{closeAll();if(mode=='demo')home2();sync()});const home2=()=>{$('#h-play').focus({preventScroll:true})};
-$('#menu').onclick=()=>{menuText();show('#v-menu')};const menuText=()=>{$('#m-mus').value=S.mus??.7;$('#m-sfx').value=S.sfx??.8;$('#m-home').hidden=mode=='demo';$('#m-col').textContent='Colours: '+PALS[S.pal][0];$('#m-big').textContent='Menu size: '+(S.big?'large':'normal');$('#m-reset').hidden=net.on};
-for(const[q,k]of[['#m-mus','mus'],['#m-sfx','sfx']])$(q).oninput=e=>{S[k]=+e.target.value;S.mute=false;setVol();if(k=='sfx')play('clash')},$(q).onchange=()=>save();$('#m-home').onclick=()=>{closeAll();if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}home()};$('#m-col').onclick=()=>{S.pal^=1;paint();menuText();save()};$('#m-big').onclick=()=>{S.big=!S.big;paint();menuText();save()};$('#m-help').onclick=()=>show('#v-help');
-$('#m-reset').onclick=()=>{if(!confirm('Start solo over from level 1?'))return;const k=S;S=fresh();Object.assign(S,{pal:k.pal,mute:k.mute,mus:k.mus,sfx:k.sfx,v:3,maps:25,big:k.big,seen:1});units=[];closeAll();save();toPlan();home()};
+$('#menu').onclick=()=>{menuText();show('#v-menu')};const menuText=()=>{$('#m-mus').value=S.mus??.7;$('#m-sfx').value=S.sfx??.8;$('#m-home').hidden=mode=='demo';$('#m-col').textContent='Colours: '+PALS[S.pal][0];$('#m-big').textContent='Menu size: '+(S.big?'large':'normal');$('#m-reset').hidden=net.on;$('#m-reset').textContent=endless&&mode!='demo'?'Start a new run':'Reset solo progress'};
+for(const[q,k]of[['#m-mus','mus'],['#m-sfx','sfx']])$(q).oninput=e=>{S[k]=+e.target.value;S.mute=false;setVol();if(k=='sfx')play('clash')},$(q).onchange=()=>save();$('#m-home').onclick=()=>{closeAll();if(net.on){if(!confirm('Leave the match with your friend?'))return;netClose();endNet()}else if(endless&&mode=='fight'&&!confirm('Leaving this battle costs a life. Leave?'))return;home()};$('#m-col').onclick=()=>{S.pal^=1;paint();menuText();save()};$('#m-big').onclick=()=>{S.big=!S.big;paint();menuText();save()};$('#m-help').onclick=()=>show('#v-help');
+$('#m-reset').onclick=()=>{if(endless&&mode!='demo'){if(!confirm('End this run and start again from wave 1?'))return;closeAll();S.run=null;return enterEndless()}if(!confirm('Start the campaign over from level 1?'))return;const k=S;endless=false;S=fresh();Object.assign(S,{pal:k.pal,mute:k.mute,mus:k.mus,sfx:k.sfx,v:3,maps:25,big:k.big,seen:1,run:k.run,best:k.best});units=[];closeAll();save();toPlan();home()};
 function paint(){const c=PALS[S.pal][1],r=document.documentElement.style;g.col=c.map(hex);r.setProperty('--me',c[me]);r.setProperty('--foe',c[1-me]);scale();$$('.troop canvas').forEach((v,t)=>icon(v,U[t].k,'#'+hex(c[me]).map(x=>Math.round((x*.72+.28)*255).toString(16).padStart(2,'0')).join('')))}
 // upgrade tree
 
 let node=null;const NP=(b,i)=>TREE_POS[b][i];
-const nst=(b,i)=>S.up[b+'.'+i]?'have':i&&!S.up[b+'.'+(i-1)]?'no':'can';
+const nst=(b,i)=>pl().up[b+'.'+i]?'have':i&&!pl().up[b+'.'+(i-1)]?'no':'can';
 function upgrades(){
- $('#gold').textContent=fmt(S.gold);
- $('#upg-note').textContent=S.gold==0&&S.open==1&&!S.attempts[1]?
+ $('#gold').textContent=fmt(pl().gold);
+ $('#upg-note').textContent=!endless&&pl().gold==0&&S.open==1&&!S.attempts[1]?
   '':
-  (S.level==1&&!S.cleared[1]?'Your first 24 gold buys 24 Circles. Buy a troop\'s first upgrade in the tree to unlock it. Hold to buy faster.':'Recruits stay with you. Larger armies cost more to expand: compare the next recruit price with permanent upgrades. Swipe the tree on a phone.');
+  endless?'These troops, gold and upgrades last for this run only. Buy a troop\'s first upgrade in the tree to unlock it. Hold to buy faster.':(S.level==1&&!S.cleared[1]?'Your first 24 gold buys 24 Circles. Buy a troop\'s first upgrade in the tree to unlock it. Hold to buy faster.':'Recruits stay with you. Larger armies cost more to expand: compare the next recruit price with permanent upgrades. Swipe the tree on a phone.');
  const T=$('#tree');T.innerHTML='';
  const box=T.getBoundingClientRect(),sc=Math.min(box.width,box.height)-60;
  const f=p=>[(p[0]-50)*sc/100+box.width/2,(p[1]-50)*sc/100+box.height/2];
@@ -204,11 +209,11 @@ function upgrades(){
  }));
  if(node)about(...node);else{$('#nd-copy').innerHTML='<h3>Build your advantage</h3><p>Follow any crooked branch. Each shape has three permanent upgrades.</p>';$('#buy-node').hidden=true}
  const R=$('#recs');R.innerHTML='';for(let t=0;t<10;t++){
-  const d=document.createElement('div'),full=S.own[t]>=CAP[t],price=recruitCost(t,S.own[t]),open=unlocked(t,S.up);d.className='rec'+(open?'':' locked');
+  const d=document.createElement('div'),full=pl().own[t]>=CAP[t],price=recruitCost(t,pl().own[t]),open=unlocked(t,pl().up);d.className='rec'+(open?'':' locked');
   d.append(mk(U[t].k,'#3a4048'));
-  d.insertAdjacentHTML('beforeend',`<span>${U[t].n}</span><span>${fmt(S.own[t])} <small>/ ${fmt(CAP[t])}</small></span>`);
+  d.insertAdjacentHTML('beforeend',`<span>${U[t].n}</span><span>${fmt(pl().own[t])} <small>/ ${fmt(CAP[t])}</small></span>`);
   const b=document.createElement('button');b.className='key';b.dataset.rec=t;
-  b.innerHTML=full?'Full':`<span class="pr">${price}</span>`;b.disabled=full||S.gold<price;
+  b.innerHTML=full?'Full':`<span class="pr">${price}</span>`;b.disabled=full||pl().gold<price;
   b.setAttribute('aria-label',`Recruit one ${U[t].n} for ${price} gold`);
   if(open)hold(b,t);else{b.textContent='Locked';b.disabled=false;b.setAttribute('aria-label',`${U[t].n} locked. Show its unlock in the tree`);b.onclick=()=>{node=[unlockNode(t),0];upgrades();$('#nd-copy').scrollIntoView({block:'nearest'})}}
   d.append(b);R.append(d)
@@ -217,15 +222,15 @@ function upgrades(){
 const about=(b,i)=>{
  const a=TREE[b].s[i],st=nst(b,i),t=TREE[b].t,c=nodeCost(b,i);
  $('#nd-copy').innerHTML=`<h3>${a[0]}</h3><p>${t>0&&t<10&&i==0?`Unlocks ${U[t].n}s for recruiting. `:''}${a[1]}.${t>=0&&i==0?' '+U[t].role+'.':''}</p>`;
- const buy=$('#buy-node');buy.hidden=false;buy.disabled=st!='can'||S.gold<c;
+ const buy=$('#buy-node');buy.hidden=false;buy.disabled=st!='can'||pl().gold<c;
  buy.textContent=st=='have'?'Owned':st=='no'?'Requires previous upgrade':`Buy upgrade · ${fmt(c)} gold`;
 };
 $('#buy-node').onclick=()=>{if(node)buyNode()};
 $('#return-recruits').onclick=()=>{closeAll();fit();tip('Choose a shape, then Paint or Fill to place your recruits.',3500)};
-function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(S.gold<c)play('no'),tip('Not enough gold. Even defeats earn gold.');else{S.gold-=c;S.up[b+'.'+i]=1;play('buy');save()}}upgrades()}
-let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{const price=recruitCost(t,S.own[t]);if(!unlocked(t,S.up)||S.own[t]>=CAP[t]||S.gold<price)return false;S.own[t]++;S.gold-=price;b.innerHTML=`<span class="pr">${recruitCost(t,S.own[t])}</span>`;$('#gold').textContent=fmt(S.gold);b.previousSibling.firstChild.textContent=fmt(S.own[t])+' ';play('coin');return true};
+function buyNode(){const[b,i]=node,c=nodeCost(b,i),st=nst(b,i);if(st=='can'){if(pl().gold<c)play('no'),tip('Not enough gold. Even defeats earn gold.');else{pl().gold-=c;pl().up[b+'.'+i]=1;play('buy');save()}}upgrades()}
+let ht;const stopHold=()=>{clearTimeout(ht);if(!$('#p-upg').hidden)upgrades()};function hold(b,t){const one=()=>{const price=recruitCost(t,pl().own[t]);if(!unlocked(t,pl().up)||pl().own[t]>=CAP[t]||pl().gold<price)return false;pl().own[t]++;pl().gold-=price;b.innerHTML=`<span class="pr">${recruitCost(t,pl().own[t])}</span>`;$('#gold').textContent=fmt(pl().gold);b.previousSibling.firstChild.textContent=fmt(pl().own[t])+' ';play('coin');return true};
   b.onpointerdown=e=>{e.preventDefault();let d=260;const go=()=>{if(one()){d=Math.max(12,d*.8);ht=setTimeout(go,d)}else save()};clearTimeout(ht);go();const done=()=>{save();stopHold();removeEventListener('pointerup',done);removeEventListener('pointercancel',done);removeEventListener('blur',done)};addEventListener('pointerup',done,{once:true});addEventListener('pointercancel',done,{once:true});addEventListener('blur',done,{once:true})};b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();one();save();upgrades();const n=$(`[data-rec="${t}"]`);if(n)n.focus()}}}
-$('#upgrades').onclick=()=>{if(!campaign()||mode=='fight')return;show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
+$('#upgrades').onclick=()=>{if(!alone()||mode=='fight')return;show('#p-upg');upgrades();const p=$('#tree-scroll');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
 $('#lvb').onclick=()=>{
  if(!campaign()||mode=='fight')return;
  mapGrid($('#lvmaps'),S.map??campaignMap(S.level),i=>{S.map=i;if(mode=='demo')save();else loadLevel(S.level);$('#lvb').click()});
@@ -239,7 +244,7 @@ $('#lvb').onclick=()=>{
 };
 // what a troop does, what it beats and what beats it: shown when you point at it
 const LOSES=t=>t==KING?COUNTERS.king:COUNTERS.beats.indexOf(t);
-function describe(t,el){el.innerHTML='';const u=U[t],h=document.createElement('h3'),p=document.createElement('p');h.innerHTML=`<span>${u.n}</span><span class="pr">${u.cost}</span>`;h.className='cost';p.textContent=u.role+'.'+(SHOOTERS.includes(t)?` Keep shooters under ${SHOTCAP.share*100}% of your army or they all fire slower.`:'');el.append(h,p);const r=document.createElement('div');r.className='vs';const row=(w,q,c)=>{const d=document.createElement('span');d.className=c;d.append(w,mk(U[q].k,'currentColor'),U[q].n);r.append(d)};row('Beats',COUNTERS.beats[t],'good');row('Loses to',LOSES(t),'bad');el.append(r);if(t==0){const k=document.createElement('p');k.className='k';k.textContent='Double-click one on the map to crown him King.';el.append(k)}}
+function describe(t,el){el.innerHTML='';const u=U[t],h=document.createElement('h3'),p=document.createElement('p');h.innerHTML=`<span>${u.n}</span><span class="pr">${u.cost}</span>`;h.className='cost';p.textContent=u.role+'.'+(SHOOTERS.includes(t)?` Keep shooters under ${SHOTCAP.share*100}% of your army or they all fire slower.`:'');el.append(h,p);const r=document.createElement('div');r.className='vs';const row=(w,q,c)=>{const d=document.createElement('span');d.className=c;d.append(w,mk(U[q].k,'currentColor'),U[q].n);r.append(d)};if(t!=KING)row('Beats',COUNTERS.beats[t],'good');row('Loses to',LOSES(t),'bad');el.append(r);if(t==0&&!net.dr){const k=document.createElement('p');k.className='k';k.textContent='Double-click one on the map to crown him King.';el.append(k)}}
 let cardT;const card=(t,b)=>{clearTimeout(cardT);const c=$('#hover');describe(t,c);c.hidden=false;const r=b.getBoundingClientRect(),w=c.offsetWidth;c.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';c.style.top=r.top-c.offsetHeight-12+'px'},uncard=(ms=0)=>{clearTimeout(cardT);cardT=setTimeout(()=>$('#hover').hidden=true,ms)};
 // a mouse has to rest on a shape, a finger has to hold it: picking one never covers the battlefield
 $$('.troop').forEach((b,t)=>{let w;const off=()=>{clearTimeout(w);uncard()},soon=ms=>{clearTimeout(w);w=setTimeout(()=>card(t,b),ms)};b.onpointerenter=e=>{if(e.pointerType=='mouse')soon(450)};b.onpointerdown=e=>{off();if(e.pointerType!='mouse')soon(400)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.onfocus=()=>{if(b.matches(':focus-visible'))card(t,b)};b.onblur=off;
@@ -247,13 +252,16 @@ $$('.troop').forEach((b,t)=>{let w;const off=()=>{clearTimeout(w);uncard()},soon
 // ---- battles ----
 function begin(all,seed,opt){$('#big').classList.remove('on');$('#big').textContent='';sel.clear();drag=null;arm=pasting=false;g.clearBlots();blots=[];sim=new Sim(all,ter,seed,opt);mode='fight';fxl=[];paused=false;if(net.on)speed=1;acc=0;closeAll();sync();fit();rate=heat=0;tune('war',.55,.4);if(Au)Au.sting('go')}
 function toPlan(){sim=null;mode='plan';document.body.classList.remove('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}sel.clear();arm=false;g.clearBlots();fxl=[];blots=[];$('#v-end').hidden=true;const b=now();for(const u of units)u.b=b+Math.random()*.15;sync();fit()}
-$('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first');if(net.on){ready(!net.mine);return}if(room()<0)return tip(brief(),4000);save();begin(units,Math.random()*1e9|0,{mods:[modsOf(S.up),enemyMods(S.level)]})};
+$('#go').onclick=()=>{if(!units.some(mine))return tip('Place some troops first');if(net.on){ready(!net.mine);return}if(room()<0)return tip(brief(),4000);if(endless)S.run.live=1;save();begin(units,Math.random()*1e9|0,{mods:[modsOf(pl().up),endless?waveMods(S.run.wave):enemyMods(S.level)]})};
 // in a match both players look at the stats first, then the host starts the next battle
-function endKeys(){if(!net.on||mode!='over')return;const b=$('#again'),both=net.seen==net.round;b.disabled=net.me?both:!both;$('#endm').hidden=!!net.me;$('#endm').disabled=!both;b.textContent=net.me?(both?'Waiting for host':'Done looking'):both?'Next battle':'Waiting for your friend to look'}
-$('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}toPlan();if(net.on)matchMap();else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit();tip(brief(),6500)}};$('#endu').onclick=()=>{if(!campaign())return;$('#again').click();$('#upgrades').click()};
-function finish(){mode='over';sel.clear();arm=false;const w=sim.over,won=w==me,sec=Math.round(sim.time);$('#endg').hidden=$('#endu').hidden=net.on;$('#endh').hidden=$('#endl').hidden=!net.on;$('#endm').hidden=true;const st=sim.stats();statRows($('#endst'),st);$('#again').disabled=false;
-  if(net.on){$('#again').classList.add('go');if(w<2)net.score[w]++;net.round++;net.mine=net.theirs=null;$('#endt').textContent=w==2?'Nobody left standing':won?'You win':'Your friend wins';$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]} after ${net.round} ${net.round==1?'battle':'battles'}.`;net.hist.push({w,st,map:net.map,sec,budget:net.budget});endKeys()}
-  else{const first=won&&!S.cleared[S.level],gold=reward(sim.worth[0],won,first,S.level,S.up,sim.stats()[0].spent);S.attempts[S.level]=(S.attempts[S.level]||0)+1;if(won)S.cleared[S.level]=1;S.gold+=gold;const lastOne=S.level==LEVELS;if(first&&!lastOne)S.open=Math.max(S.open,S.level+1);result={won,next:won&&!lastOne};save();
+function endKeys(){if(!net.on||mode!='over')return;const b=$('#again'),both=net.seen==net.round;b.disabled=net.me?both:!both;$('#endm').hidden=!!net.me||!!net.dr;$('#endm').disabled=!both;b.textContent=net.me?(both?'Waiting for host':'Done looking'):both?(net.dr&&net.dr.won>=0?'New draft':'Next battle'):'Waiting for your friend to look'}
+$('#again').onclick=()=>{const r=result;if(net.on){if(net.me){net.seen=net.round;netTx({k:'seen',r:net.round});return endKeys()}if(net.seen!=net.round)return;netTx({k:'next',r:net.round})}if(endless&&S.run.over){S.run=newRun(Math.random()*4294967295);units=[]}toPlan();if(net.on){matchMap();drNext()}else if(endless){loadWave();tip(brief(),6500)}else if(r&&r.won&&r.next){S.map=null;loadLevel(S.level+1);fit();tip(brief(),6500)}};$('#endw').onclick=()=>home();$('#endu').onclick=()=>{if(!alone())return;$('#again').click();$('#upgrades').click()};
+function finish(){mode='over';sel.clear();arm=false;const w=sim.over,won=w==me,sec=Math.round(sim.time);$('#endg').hidden=$('#endu').hidden=net.on;$('#endh').hidden=$('#endl').hidden=!net.on;$('#endm').hidden=$('#endw').hidden=true;const st=sim.stats();statRows($('#endst'),st);$('#again').disabled=false;
+  if(net.on){$('#again').classList.add('go');if(w<2)net.score[w]++;net.round++;net.mine=net.theirs=null;$('#endt').textContent=w==2?'Nobody left standing':won?'You win':'Your friend wins';$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]} after ${net.round} ${net.round==1?'battle':'battles'}.`;net.hist.push({w,st,map:net.map,sec,budget:cap()});const d=net.dr;if(d){d.won=w<2&&net.score[w]>=d.need?w:-1;$('#ends').textContent=`${net.score[me]} : ${net.score[1-me]}, first to ${d.need}.`+(d.won<0?' You both pick a new card next.':'');if(d.won>=0)$('#endt').textContent=won?'You win the match':'Your friend wins the match'}endKeys()}
+  else if(endless){const run=S.run,n=run.wave,gold=waveDone(run,won),best=n>S.best;S.best=Math.max(S.best,run.wave);result={won:won||run.over};save();
+    $('#endt').textContent=run.over?`You made it to wave ${n}`:won?`Wave ${n} cleared`:'Defeat';$('#ends').textContent=run.over?`Out of lives. ${best?'That is a new best.':`Your best is wave ${S.best}.`}`:won?`${fmt(sim.cnt[0])} of ${fmt(sim.start[0])} troops still standing. They all come back, and the budget grows.`:`${run.lives} ${run.lives==1?'life':'lives'} left. Same enemy and map again, so change your plan.`;
+    $('#endgv').textContent='+'+fmt(gold);$('#endg').hidden=$('#endu').hidden=!!run.over;$('#endw').hidden=!run.over;$('#endu').textContent='Recruit & upgrade';$('#endu').classList.toggle('go',!won);$('#again').classList.toggle('go',won||!!run.over);$('#again').textContent=run.over?'New run':won?'Next wave':'Try again'}
+  else{const first=won&&!S.cleared[S.level],gold=reward(sim.worth[0],won,first,S.level,pl().up,sim.stats()[0].spent);S.attempts[S.level]=(S.attempts[S.level]||0)+1;if(won)S.cleared[S.level]=1;pl().gold+=gold;const lastOne=S.level==LEVELS;if(first&&!lastOne)S.open=Math.max(S.open,S.level+1);result={won,next:won&&!lastOne};save();
     $('#endt').textContent=w==2?'Nobody left standing':won?(lastOne?'You beat every level':'Victory'):'Defeat';$('#ends').textContent=won?`${fmt(sim.cnt[0])} of ${fmt(sim.start[0])} troops still standing after ${sec} seconds. They all come back for the next battle.`:(S.level==1&&!S.cleared[1]?'Outnumbered, not finished. Relief gold buys your first reinforcements. Recruit, deploy, and retry.':'Your army returns. The budget will not grow, so change your plan: mix other troops, or select a group and use Wait and Send to. '+CAMPAIGN[S.level-1].hint);$('#endgv').textContent='+'+fmt(gold);$('#endu').textContent=won?'Invest gold':'Recruit & upgrade';$('#endu').classList.toggle('go',!won);$('#again').classList.toggle('go',won);$('#again').textContent=won&&!lastOne?'Next level':'Try again';if(won&&lastOne)$('#again').textContent='Back to map'}
   $('#v-end').hidden=false;$('#v-end .box').scrollTop=0;(net.on||result&&result.won?$('#again'):$('#endu')).focus({preventScroll:true});tune(null,0,.7);if(Au){Au.sting(won?'win':'lose');Au.bed(0)}setTimeout(()=>{if(mode=='over')tune('plan')},5200);sync()}
 function statRows(el,st){const a=st[me],b=st[1-me],best=s=>{const v=document.createElement('span');v.className='bst';if(s.best<0)v.textContent='None';else v.append(mk(U[s.best].k,css(s==a?me:1-me)),U[s.best].n);return v};el.innerHTML='';
@@ -266,11 +274,14 @@ function pastList(){const h=net.hist,n=h.length;$('#hist').textContent='Past bat
 const past=()=>{if(!net.on)return;pastList();show('#v-his')};$('#lvl').onclick=past;$('#endh').onclick=past;$('#hisb').onclick=pastList;$('#endm').onclick=()=>{$('#again').click();showRules()};$('#endl').onclick=()=>$('#leave').click();
 // ---- home screen: real battles on different maps play behind the menu ----
 let demoAt=-1,demoT=0,demoN=0;
-function home(){sim=null;mode='demo';sel.clear();arm=pasting=false;$('#v-end').hidden=true;document.body.classList.add('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}$('#h-play').textContent=S.level>1||S.army&&S.army.a.length?'Continue: level '+S.level:'Play';demoNext();sync();if(demoN>1)$('#h-play').focus({preventScroll:true})}
+function home(){sim=null;mode='demo';sel.clear();arm=pasting=false;$('#v-end').hidden=true;document.body.classList.add('home');tune('plan',.2);if(Au){Au.pause(false);Au.bed(0)}$('#h-play').textContent=S.level>1||S.army&&S.army.a.length?'Campaign: level '+S.level:'Campaign';$('#h-end').textContent=S.run&&!S.run.over?'Endless: wave '+S.run.wave:'Endless';demoNext();sync();if(demoN>1)$('#h-play').focus({preventScroll:true})}
 function demoNext(){demoAt=demoAt<0?[1,3,5,21][Math.random()*4|0]:(demoAt+7)%MAPS.length;demoN++;const m=makeMap(demoAt,demoN),b=shore(m),kinds=['line','wedge','flanks','deep'],army=(team)=>{const v=()=>.5+Math.random(),c=[90*v(),40*v(),36*v(),16*v(),3*v(),14*v(),4*v(),8*v(),2.5*v(),2.5*v(),1].map(Math.round),l=arrange(c,kinds[Math.random()*4|0]);return settle(team?l.map(u=>({...u,team:1,x:W-u.x,y:H-u.y})):l,b,team)};
   ter=m;blk=b;g.terrain(ter);g.clearBlots();fxl=[];blots=[];paused=false;speed=1;acc=0;sim=new Sim([...army(0),...army(1)],m,demoN*77+(Math.random()*1e6|0));for(let i=0;i<40;i++)sim.step();sim.ev.length=0;demoT=0;const c=g.cam;zg=0;c.tilt=.5;$('#h-map').textContent=MAPS[demoAt].n}
 function demoCam(dt){demoT+=dt;const c=g.cam,q=demoT/30,s=demoN%2?1:-1;c.z=Math.max(innerWidth/105,innerHeight/62)*(1+.18*q);const off=innerWidth>800?innerWidth*.13/c.z:0;c.x=W/2-off+s*(q-.5)*22;c.y=H/2+Math.sin(q*2.2)*3;const f=$('#fade');f.style.opacity=demoT>28.8||sim.over>=0?1:demoT<.9?0:0;if(sim.over>=0&&demoT<28.8)demoT=28.8;if(demoT>30)demoNext()}
-const enter=()=>{toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]&&room()>=0?'Place your five Circles on your side of the line, then press Fight.':brief(),6500)};
+const enterEndless=()=>{let was=0;const live=S.run&&S.run.live;if(live){was=S.run.wave;waveDone(S.run,false)}const ended=live&&S.run.over;if(!S.run||S.run.over)S.run=newRun(Math.random()*4294967295);endless=true;loadSolo();toPlan();loadWave();
+  tip(ended?`You left wave ${was} mid battle with one life left, so that run ended. This is a new one.`:live?`You left mid battle, so that cost a life. ${S.run.lives} left.`:S.run.wave==1?`3 lives. Place your Circles, buy more in Upgrades, then press Fight.${S.best?' Your best is wave '+S.best+'.':''}`:brief(),6500)};
+$('#h-end').onclick=enterEndless;
+const enter=()=>{if(endless){endless=false;loadSolo()}toPlan();loadLevel(S.level);fit();if(S.migrated){S.migrated=false;save();tip('25-level campaign: your recruits, gold, upgrades and unlocked levels are kept.',6000)}else tip(S.level==1&&!S.attempts[1]&&room()>=0?'Place your five Circles on your side of the line, then press Fight.':brief(),6500)};
 $('#h-play').onclick=enter;$('#h-fr').onclick=()=>$('#friend').click();$('#h-set').onclick=()=>$('#menu').click();
 // ---- friend matches ----
 const netUi=(a)=>{$('#invite-fallback').hidden=true;$('#n-pick').hidden=a!='pick';$('#n-code').hidden=a!='code'};
@@ -284,29 +295,57 @@ const pickMap=()=>mapGrid($('#n-maps'),net.map,i=>{net.map=i;pickMap()});
 // the host can change the map and budget between battles
 const setBud=v=>{if(!net.on||net.me||mode!='plan')return;v=Math.max(200,Math.min(5000,Math.round(v)||net.budget));if(v!=net.budget){setRules({budget:v,map:net.map});net.rev++;net.mine=net.theirs=null;netTx({k:'set',v:net.rev,budget:net.budget,map:net.map})}$('#budi').value=net.budget;sync()};
 $('#budm').onclick=()=>setBud(net.budget-100);$('#budp').onclick=()=>setBud(net.budget+100);$('#budi').onchange=e=>setBud(+e.target.value);$('#budi').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
-function showRules(){$('#r-bud').value=net.budget;$('#r-budv').textContent=fmt(net.budget);let m=net.map;const dr=()=>mapGrid($('#r-maps'),m,i=>{m=i;dr()});dr();$('#r-ok').onclick=()=>{setRules({budget:+$('#r-bud').value,map:m});net.rev++;net.mine=net.theirs=null;netTx({k:'set',v:net.rev,budget:net.budget,map:net.map});closeAll();matchMap();if(terNote())tip(terNote(),4500)};show('#v-rules')}$('#r-bud').oninput=e=>{$('#r-budv').textContent=fmt(e.target.value)};
+function showRules(){$('#r-bud').value=net.budget;$('#r-budv').textContent=fmt(net.budget);let m=net.map;const dr=()=>mapGrid($('#r-maps'),m,i=>{m=i;dr()});dr();$('#r-l').textContent=net.dr?'Starting budget each':'Budget each';$('#r-ok').onclick=()=>{setRules({budget:+$('#r-bud').value,map:m});net.rev++;net.mine=net.theirs=null;netTx({k:'set',v:net.rev,budget:net.budget,map:net.map});closeAll();matchMap();if(terNote())tip(terNote(),4500)};show('#v-rules')}$('#r-bud').oninput=e=>{$('#r-budv').textContent=fmt(e.target.value)};
 $('#friend').onclick=()=>{pickMap();budText();netUi('pick');$('#n-st').textContent='';show('#v-net')};$('#n-x').onclick=()=>{netClose();$('#v-net').hidden=true};
 const hooks={status:s=>{$('#n-st').textContent=s;if(net.me==0&&!s){$('#code').textContent=net.code;netUi('code');$('#n-st').textContent='Waiting for your friend…'}},
-  start(){$('#v-net').hidden=true;closeAll();if(mode=='demo')loadSolo();if(sim)toPlan();solo=units.filter(mine);me=net.me;g.me=me;g.flip=me?-1:1;units=[];undo=[];paint();matchMap();fit();tip('Connected. Build your army, then press Ready. Double-click a circle to make him King',5000)},
+  start(){$('#v-net').hidden=true;closeAll();endless=false;loadSolo();if(sim)toPlan();solo=units.filter(mine);me=net.me;g.me=me;g.flip=me?-1:1;units=[];undo=[];paint();matchMap();fit();if(net.dr)drawDraft();else tip('Connected. Build your army, then press Ready. Double-click a circle to make him King',5000)},
   note(s){tip(s,s?3500:1)},
   lost(s){if($('#v-net').hidden){tip(s,5000);if(solo)endNet()}else{netUi('pick');$('#n-st').textContent=s}},
   msg(o){if(o.k=='set'&&net.me==1){const m0=net.map;setRules(o);net.rev=o.v|0;net.mine=net.theirs=null;if(mode!='plan')toPlan();if(net.map==m0)sync();else matchMap();tip(net.map==m0?`Your friend set the budget to ${fmt(net.budget)} each`:`Your friend picked ${MAPS[net.map].n}, budget ${fmt(net.budget)}. ${terNote()}`,4000);return}
     if(o.k=='army'){const had=net.theirs;net.theirs=o.r==net.round&&o.v==net.rev&&o.a?o.a:null;sync();if(net.theirs&&!had&&!net.mine&&mode=='plan'){shout('Friend is ready!');play('crown')}tryGo()}else if(o.k=='go'&&net.me==1&&o.r==net.round)startMatch(o.a,net.sent);
-    else if(o.k=='seen'&&net.me==0&&Number.isInteger(o.r)){net.seen=o.r;endKeys()}else if(o.k=='next'&&net.me==1&&o.r==net.round&&mode=='over'){toPlan();matchMap();tip('Next battle. Build your army, then press Ready',4000)}
+    else if(o.k=='seen'&&net.me==0&&Number.isInteger(o.r)){net.seen=o.r;endKeys()}else if(o.k=='next'&&net.me==1&&o.r==net.round&&mode=='over'){toPlan();matchMap();if(net.dr)drNext();else tip('Next battle. Build your army, then press Ready',4000)}
+    else if(net.dr&&drHear(o));
     else if(o.k=='t'&&Number.isInteger(o.n)&&Array.isArray(o.c)){if(o.r==net.round)net.q[1-me].set(o.n,o.c);if(o.h!=null)check(o.n,o.h)}}};
-$('#n-host').onclick=()=>{netUi('');netOpen('',{seed:Math.random()*1e6|0,budget:+$('#n-bud').value,map:net.map},hooks)};
+$('#n-host').onclick=()=>{netUi('');netOpen('',{seed:Math.random()*1e6|0,budget:+$('#n-bud').value,map:net.map,dr:dOpt.on?newDraft({need:+$('#n-need').value,uniq:dOpt.uniq}):null},hooks)};
 const join=()=>{const c=$('#join').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!=5)return $('#n-st').textContent='The code has 5 letters or numbers.';netUi('');netOpen(c,null,hooks)};$('#n-join').onclick=join;$('#join').onkeydown=e=>{if(e.key=='Enter')join()};
 const inviteLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('join',net.code);return u.href};
 $('#n-invite').onclick=async()=>{const link=inviteLink();try{await navigator.clipboard.writeText(link);tip('Invite link copied')}catch(e){$('#invite-fallback').hidden=false;const f=$('#invite-url');f.value=link;f.focus();f.select();tip('Select and copy the invite link below',4000)}};
 $('#n-copy').onclick=async()=>{try{await navigator.clipboard.writeText(net.code);tip('Copied')}catch(e){tip('Select the code and copy it')}};
 const shout=s=>{const b=$('#big');b.classList.remove('on');b.textContent=s;void b.offsetWidth;b.classList.add('on')};$('#big').onanimationend=e=>{e.target.classList.remove('on');e.target.textContent=''};
+// ---- draft matches: pick shapes, then a card before every round ----
+const dOpt={on:false,uniq:true};let drView=false,drSel=[];
+const drOpts=()=>{$$('[data-nm]').forEach(b=>{const v=(b.dataset.nm=='1')==dOpt.on;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});$$('[data-du]').forEach(b=>{const v=(b.dataset.du=='1')==dOpt.uniq;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});$('#n-draft').hidden=!dOpt.on;$('#n-budl').textContent=dOpt.on?'Starting budget each':'Budget each';$('#n-needv').textContent=$('#n-need').value;$('#n-dut').textContent=dOpt.uniq?'You pick one shape at a time. Once it is taken, the other player cannot have it.':'You both pick 5 at once, and you can both have the same shapes.'};
+$$('[data-nm]').forEach(b=>b.onclick=()=>{dOpt.on=b.dataset.nm=='1';drOpts()});$$('[data-du]').forEach(b=>b.onclick=()=>{dOpt.uniq=b.dataset.du=='1';drOpts()});$('#n-need').oninput=drOpts;drOpts();
+const cardEl=(c,tag='div')=>{const K=CARDS[c.i],e=document.createElement(tag);e.className='dcard r'+K.r;const a=document.createElement('small'),h=document.createElement('b'),p=document.createElement('span');a.textContent=RARE[K.r];h.textContent=K.n;p.textContent=cardText(c);const i=K.on=='king'?KING:c.t;e.append(a);if(i>=0)e.append(mk(U[i].k,css(K.on=='foe'?1-me:me)));e.append(h,p);return e};
+function drawDraft(view=false){const d=net.dr;if(!d)return;const el=$('#d-body'),T=$('#d-t'),P=$('#d-p'),full=drafted(d),done=full&&chosen(d);drView=view;el.innerHTML='';$('#d-x').hidden=!view;$('#d-l').hidden=view;
+  const squad=(p,l,hide)=>{const b=document.createElement('div'),n=document.createElement('strong'),q=document.createElement('div');b.className='squad';n.textContent=p==me?'You':'Friend';q.className='slots';for(let i=0;i<PICKS;i++){const v=document.createElement('i');if(hide)v.textContent='?';else if(l[i]!=null){v.append(mk(U[l[i]].k,css(p)));v.title=U[l[i]].n}q.append(v)}b.append(n,q);
+    if(full&&(view||d.round)){const c=document.createElement('div');c.className='had';for(const x of d.cards[p].slice(0,done?undefined:d.round)){const s=document.createElement('span');s.className='r'+CARDS[x.i].r;s.textContent=`${CARDS[x.i].n}: ${cardText(x)}`;c.append(s)}b.append(c)}return b};
+  const row=document.createElement('div');row.className='squads';
+  if(!full){const sent=d.picks[me].length==PICKS,turn=!d.uniq?!sent:drafter(d,net.seed)==me,l=d.uniq||sent?d.picks[me]:drSel;T.textContent=turn?(d.uniq?'Your turn to pick':'Pick your 5 shapes'):'Your friend is picking';P.textContent=`You play the whole match with these 5 shapes plus a King. ${d.uniq?'A taken shape is gone for the other player.':''}`;
+    const G=document.createElement('div');G.className='dgrid';for(let t=0;t<10;t++){const b=document.createElement('button'),o=d.uniq&&d.picks[1-me].includes(t),m=l.includes(t);b.className='dp'+(m?' mine':'')+(o?' foe':'');b.dataset.dp=t;b.append(mk(U[t].k,o?css(1-me):m?css(me):'#3a4048'));const n=document.createElement('b'),c=document.createElement('small');n.textContent=U[t].n;if(o||m)c.textContent=o?'Friend':'Yours';else{c.className='pr';c.textContent=U[t].cost}b.append(n,c);b.title=U[t].role;
+      b.disabled=d.uniq?!canPick(d,net.seed,me,t):sent||(!m&&drSel.length>=PICKS);b.onclick=()=>{if(d.uniq){d.picks[me].push(t);netTx({k:'pick',d:d.no,t});play('put');drMove()}else{drSel=m?drSel.filter(x=>x!=t):[...drSel,t];drawDraft()}};G.append(b)}el.append(G);
+    if(!d.uniq){const b=document.createElement('button');b.className='key go';b.id='d-ok';b.disabled=sent||drSel.length<PICKS;b.textContent=sent?'Waiting for your friend':`Use these (${drSel.length} of ${PICKS})`;b.onclick=()=>{d.picks[me]=drSel.slice();netTx({k:'picks',d:d.no,l:d.picks[me]});drMove()};el.append(b)}
+    row.append(squad(me,l),squad(1-me,d.picks[1-me],!d.uniq))}
+  else{if(!done){const sent=d.cards[me].length>d.round;T.textContent=sent?'Your friend is choosing a card':`Round ${d.round+1}: choose a card`;P.textContent='It lasts for the rest of the match. You see what your friend took once you have both chosen.';const C=document.createElement('div');C.className='dcards';(sent?[d.cards[me][d.round]]:offers(d,net.seed,me)).forEach((c,i)=>{const e=cardEl(c,sent?'div':'button');if(!sent)e.onclick=()=>{d.cards[me].push(c);netTx({k:'card',d:d.no,r:d.round,c:i});play('buy');drMove()};C.append(e)});el.append(C)}
+    else{T.textContent='Shapes and cards';P.textContent=`Round ${d.round+1}. Your budget is ${fmt(bud(me))}, your friend has ${fmt(bud(1-me))}.`}
+    row.append(squad(me,d.picks[me]),squad(1-me,d.picks[1-me]))}
+  el.append(row);$('#v-draft').hidden=false}
+// after any pick or card, from either player
+function drMove(){const d=net.dr;if(!drafted(d)||!chosen(d))return drawDraft();$('#v-draft').hidden=true;if(!d.picks[me].includes(ut)&&ut!=KING)ut=d.picks[me][0];tool='paint';units=units.filter(u=>!mine(u)||u.t==KING||d.picks[me].includes(u.t));reocc();sync();fit();const c=d.cards[1-me][d.round];shout('Round '+(d.round+1));tip(`Your friend took ${CARDS[c.i].n}: ${cardText(c)}. Build your army, then press Ready`,6500)}
+function drNext(){const d=net.dr;if(!d)return;drSel=[];if(d.won>=0){net.dr=newDraft({...d,no:d.no+1});net.score=[0,0];net.hist=[];units=[];reocc()}else d.round++;sync();drawDraft()}
+function drHear(o){const d=net.dr,p=1-me;if(o.d!==d.no)return false;
+  if(o.k=='pick'&&d.uniq&&canPick(d,net.seed,p,o.t))d.picks[p].push(o.t);
+  else if(o.k=='picks'&&!d.uniq&&!d.picks[p].length&&validSquad(o.l))d.picks[p]=o.l.slice();
+  else if(o.k=='card'&&drafted(d)&&o.r===d.round&&d.cards[p].length==d.round&&[0,1,2].includes(o.c))d.cards[p].push(offers(d,net.seed,p)[o.c]);
+  else return false;drMove();return true}
+$('#squads').onclick=()=>drawDraft(true);$('#d-x').onclick=()=>{$('#v-draft').hidden=true;drView=false};$('#d-l').onclick=()=>$('#leave').click();
 function matchMap(){ter=makeMap(net.map,net.seed);g.terrain(ter);blk=shore(ter);units=settle(units.filter(mine),blk,me);reocc();sync()}
-function ready(y){if(y&&spent()>net.budget)return tip(`Your army is over the ${fmt(net.budget)} budget. Remove some troops`);net.mine=y?packArmy(units.filter(mine)):null;if(y)net.sent=net.mine;sel.clear();netTx({k:'army',v:net.rev,r:net.round,a:net.mine});sync();tryGo()}
+function ready(y){if(net.dr&&!chosen(net.dr))return;if(y&&room()<0)return tip(`Your army is over the ${fmt(cap())} budget. Remove some troops`);net.mine=y?packArmy(units.filter(mine)):null;if(y)net.sent=net.mine;sel.clear();netTx({k:'army',v:net.rev,r:net.round,a:net.mine});sync();tryGo()}
 function tryGo(){if(net.me==0&&net.mine&&net.theirs&&mode=='plan'){netTx({k:'go',r:net.round,a:net.mine});startMatch(net.mine,net.theirs)}}
 function startMatch(a,b){if(mode!='plan')toPlan();net.turn=0;net.q=[new Map(),new Map()];net.hash=new Map();net.out=[];net.wait=0;for(let i=0;i<DELAY;i++)net.q.forEach(q=>q.set(i,[]));
-  begin([...unpackArmy(a,0,net.budget),...unpackArmy(b,1,net.budget)],net.seed*31+net.round)}
+  const d=net.dr,side=(l,p)=>{const u=unpackArmy(l,p,bud(p));return d?squadOnly(d,p,u):u};begin([...side(a,0),...side(b,1)],net.seed*31+net.round,d?{mods:draftMods(d)}:undefined)}
 const check=(n,h)=>{const m=net.hash&&net.hash.get(n);if(m!=null&&m!=h&&!net.bad){net.bad=true;tip('The two games drifted apart. The next battle resets it',6000)}};
-function endNet(){me=0;g.me=0;g.flip=1;net.on=false;net.mine=net.theirs=null;units=solo||[];solo=null;$('#v-end').hidden=true;result=null;paint();toPlan();loadLevel(S.level)}
+function endNet(){net.dr=null;$('#v-draft').hidden=true;endless=false;me=0;g.me=0;g.flip=1;net.on=false;net.mine=net.theirs=null;units=solo||[];solo=null;$('#v-end').hidden=true;result=null;paint();toPlan();loadLevel(S.level)}
 // one simulation step; in a match, only once both players' orders for this turn are here
 function advance(){if(net.on){if(sim.tick%TURN==0){const n=sim.tick/TURN;if(!net.q[0].has(n)||!net.q[1].has(n))return false;
       const c=net.out.splice(0),h=n%20==0?sim.hash():null;if(h!=null)net.hash.set(n,h);net.q[me].set(n+DELAY,c);netTx({k:'t',r:net.round,n:n+DELAY,c});if(h!=null)netTx({k:'t',n,c:[],h,r:-1});
@@ -370,7 +409,7 @@ function drain(){const heard={},H=(k,e)=>{const q=heard[k]||(heard[k]={n:0,x:0,y
 if(S.v!=3){S.v=3;S.army=null}
 // the map list changed, so a map picked before means a different one now
 if(S.maps!=25){S.maps=25;S.map=null}
-const loadSolo=()=>{units=S.army?unpackArmy(S.army,0,1e9).map(u=>({...u,b:now()})):[]};loadSolo();
+const loadSolo=()=>{units=pl().army?unpackArmy(pl().army,0,1e9).map(u=>({...u,b:now()})):[]};loadSolo();
 paint();const keep=S.army;home();S.army=keep;let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{scale();if(mode!='demo'&&(innerWidth!=vw||Math.abs(innerHeight-vh)>120||!PHONE.matches))fit();vw=innerWidth;vh=innerHeight;if(!$('#p-upg').hidden)upgrades()});frame();
 
 // Consume invite URLs only after the normal home/save setup. Joining uses the

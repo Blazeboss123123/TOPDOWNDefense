@@ -1,7 +1,7 @@
 // Play a friend with a room code. Messages go through our own server (server.js) so phones on mobile data work;
 // where that server is missing (index.html opened as a file) the browsers connect directly with PeerJS. Both run the same battle and only
 // swap armies and orders. Every turn is 3 steps; a turn runs once both players' orders for it are in.
-const TURN=3,DELAY=3,net={on:false,conn:null,link:null,me:0,code:'',round:0,seed:1,budget:1500,map:0,rev:0,score:[0,0],hist:[],seen:0,mine:null,theirs:null,turn:0,q:[new Map(),new Map()],out:[],wait:0,bad:false};
+const TURN=3,DELAY=3,net={on:false,conn:null,link:null,me:0,code:'',round:0,seed:1,budget:1500,map:0,rev:0,score:[0,0],hist:[],seen:0,mine:null,theirs:null,turn:0,q:[new Map(),new Map()],out:[],wait:0,bad:false,dr:null};
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',ROOM='blotfield9-';
 const netTx=o=>{if(net.conn)net.conn.tx(JSON.stringify(o))};
 const setRules=o=>{net.budget=Math.max(100,Math.min(5000,o.budget|0));net.map=Math.max(0,Math.min(MAPS.length-1,o.map|0))};
@@ -11,8 +11,8 @@ function netOpen(code,opt,on){
   netClose();const host=!code;
   if(host){net.code=Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>ABC[v%ABC.length]).join('');net.me=0;Object.assign(net,opt)}else{net.code=code;net.me=1}
   net.round=0;net.rev=0;net.score=[0,0];net.hist=[];net.seen=0;on.status(host?'Getting a code…':'Looking for your friend…');
-  const hello=()=>netTx({k:'hi',seed:net.seed,budget:net.budget,map:net.map}),hear=s=>{let o;try{o=JSON.parse(s)}catch(e){return}
-    if(o.k=='hi'&&!host){net.seed=o.seed|0;setRules(o);netTx({k:'hey'});net.on=true;on.start()}else if(o.k=='hey'&&host){net.on=true;on.start()}else if(net.on)on.msg(o)};
+  const hello=()=>netTx({k:'hi',seed:net.seed,budget:net.budget,map:net.map,d:net.dr&&{need:net.dr.need,uniq:net.dr.uniq}}),hear=s=>{let o;try{o=JSON.parse(s)}catch(e){return}
+    if(o.k=='hi'&&!host){net.seed=o.seed|0;setRules(o);net.dr=o.d?newDraft(o.d):null;netTx({k:'hey'});net.on=true;on.start()}else if(o.k=='hey'&&host){net.on=true;on.start()}else if(net.on)on.msg(o)};
   if(/^http/.test(location.protocol))viaServer(host,on,hello,hear,()=>direct(host,on,hello,hear));else direct(host,on,hello,hear)}
 // Through our server. Messages are numbered and resent after a reconnect, so a locked phone or a network change loses nothing.
 function viaServer(host,on,hello,hear,fallback){

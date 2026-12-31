@@ -43,3 +43,8 @@ the home screen. Friend hosts use Rules to change the existing map/budget settin
 Hosts can copy an invite link alongside the join code. Opening `?join=ABCDE`
 joins through the normal lobby path and removes that parameter from the address
 bar. If clipboard access is blocked, the host gets a selectable link field.
+
+## Endless and Draft
+Rules for both are in `src/modes.js`, tests in `tests/modes.test.js` (`play 6` lets a bot play six Endless runs).
+Endless: 3 lives, its own gold and tree per run, random maps; difficulty is `E_CAP`, `E_RATIO` and `waveMods`.
+Draft (friend matches): each player picks 5 shapes, then 1 of 3 cards before every round. Cards are the `CARDS` list.
